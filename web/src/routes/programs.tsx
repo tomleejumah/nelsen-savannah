@@ -80,7 +80,12 @@ function ProgramsIndexPage() {
                 <h2 className="mt-2 font-display text-2xl font-semibold">{app.name}</h2>
               </div>
               {app.url ? (
-                <a href={app.url} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-ember px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">
+                <a
+                  href={app.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 rounded-full bg-ember px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                >
                   Visit programme
                 </a>
               ) : (
