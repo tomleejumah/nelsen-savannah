@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Four programmes in mentorship, leadership, faith-rooted guidance and practical coding at the Nairobi hub.",
+          "Seven mini apps bringing digital tools together in the Nelsen Savannah ecosystem.",
       },
     ],
   }),
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/")({
 const FEATURED_PROGRAMS = MINI_APPS.slice(0, 3);
 
 const PATHWAYS = [
-  { value: "4", label: "programme pathways", icon: GraduationCap },
+  { value: "7", label: "mini apps", icon: GraduationCap },
   { value: "Nairobi", label: "innovation hub", icon: MapPin },
   { value: String(FACILITATORS.length), label: "lead facilitators", icon: Share2 },
   { value: "Project-based", label: "practical learning", icon: Laptop },
@@ -72,7 +72,7 @@ function Index() {
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
               Explore mentorship, leadership, faith-rooted guidance and practical coding through four
-              programmes built around growth, purpose and real-world experience.
+              a growing collection of mini apps, connected through one home.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
@@ -315,7 +315,7 @@ function Index() {
               A future we&apos;re building toward
             </h2>
             <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              Our 2030 ambitions — targets we are organising our programmes and partnerships to
+              Our 2030 ambitions — targets we are organising our learning ecosystem and partnerships to
               reach, not results already achieved.
             </p>
           </div>
@@ -347,7 +347,7 @@ function Index() {
             to="/programs"
             className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-ochre px-6 py-3 text-sm font-semibold text-ink transition duration-300 hover:-translate-y-0.5 hover:brightness-105"
           >
-            Explore programmes
+            Explore mini apps
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
