@@ -259,7 +259,7 @@ export const ROADMAP = [
   {
     phase: "Live",
     title: "Innovation Hub programmes",
-    body: "Seven connected pathways — Future Safari through Kijiji Hub — with cohort intakes and facilitator-led sessions.",
+    body: "Four programmes — Sela programme, Trailblazers, Scripture Safari, and Go for it Codelab — with cohort intakes and facilitator-led sessions.",
     status: "Live",
   },
   {
@@ -318,7 +318,7 @@ export const LEARNING_TRACKS: LearningTrack[] = PROGRAMS.map((p, i) => ({
 
 export const LMS_FEATURES = [
   {
-    title: "Seven connected pathways",
+    title: "Four connected programmes",
     detail:
       "Future Safari through Kijiji Hub — learners enter through exploration and grow specialist capabilities.",
   },
