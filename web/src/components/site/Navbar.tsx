@@ -96,10 +96,11 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="site-header fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
+      {/* Keep the glass navigation, dropdowns, and scroll transition consistent on every page. */}
       <nav
         className={cn(
-          "site-nav mx-auto flex items-center gap-3 transition-all duration-500 ease-out",
+          "mx-auto flex items-center gap-3 transition-all duration-500 ease-out",
           scrolled
             ? "glass-panel max-w-7xl rounded-full px-5 py-2 shadow-elevated sm:px-6"
             : "glass-panel max-w-7xl rounded-3xl px-3 py-3 sm:px-5",
@@ -115,7 +116,7 @@ export function Navbar() {
           <BrandMark />
         </Link>
 
-        <div className="site-nav-links ml-auto hidden items-center gap-1 lg:flex">
+        <div className="ml-auto hidden items-center gap-1 lg:flex">
           {LINKS.map((link) =>
             "dropdown" in link && link.dropdown ? (
               <div key={link.to} className="group relative">
@@ -133,7 +134,7 @@ export function Navbar() {
                   <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
                 </Link>
                 <div className="invisible absolute left-1/2 top-full w-[min(92vw,34rem)] -translate-x-1/2 pt-3 opacity-0 transition-all duration-300 group-hover:visible group-hover:opacity-100">
-                  <div className="site-nav-dropdown glass-panel grid gap-1 rounded-2xl p-2 shadow-elevated sm:grid-cols-2">
+                  <div className="glass-panel grid gap-1 rounded-2xl p-2 shadow-elevated sm:grid-cols-2">
                     {PROGRAMS.map((p) => (
                       <Link
                         key={p.slug}
@@ -189,7 +190,7 @@ export function Navbar() {
       </nav>
 
       {open && (
-        <div className="site-nav-dropdown glass-panel mx-auto mt-2 max-h-[calc(100vh-6rem)] max-w-7xl overflow-y-auto rounded-2xl p-3 shadow-elevated lg:hidden">
+        <div className="glass-panel mx-auto mt-2 max-h-[calc(100vh-6rem)] max-w-7xl overflow-y-auto rounded-2xl p-3 shadow-elevated lg:hidden">
           {LINKS.map((link) =>
             "dropdown" in link && link.dropdown ? (
               <div key={link.to}>

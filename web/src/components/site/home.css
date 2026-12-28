@@ -30,32 +30,6 @@ body:has(.ns-home) .site-footer {
   display: none;
 }
 
-body:has(.ns-home) .site-header {
-  padding-top: 0;
-}
-
-body:has(.ns-home) .site-nav {
-  max-width: 1200px;
-  background: rgb(255 255 255 / 94%);
-  border: 0;
-  border-bottom: 1px solid #f0f0f0;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 14px 20px;
-}
-
-html.dark body:has(.ns-home) .site-nav {
-  background: rgb(20 20 20 / 94%);
-  border-bottom-color: #303030;
-}
-
-@media (min-width: 1024px) {
-  body:has(.ns-home) .site-nav-links {
-    margin-left: 24px;
-    margin-right: auto;
-  }
-}
-
 .ns-home *,
 .ns-home *::before,
 .ns-home *::after {
@@ -79,14 +53,6 @@ html.dark body:has(.ns-home) .site-nav {
 .ns-home a:focus-visible {
   outline: 3px solid #171717;
   outline-offset: 4px;
-}
-
-body:has(.ns-home) .site-nav-dropdown {
-  background: #ffffff;
-}
-
-html.dark body:has(.ns-home) .site-nav-dropdown {
-  background: #1c1c1c;
 }
 
 .ns-container {
