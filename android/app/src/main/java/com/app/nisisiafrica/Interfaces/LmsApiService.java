@@ -134,6 +134,11 @@ public interface LmsApiService {
             @Header("Authorization") String bearer,
             @Body LmsModels.CheckoutBody body);
 
+    @POST("lms/payments/{purchaseId}/verify")
+    Call<LmsModels.CheckoutEnvelope> verifyPayment(
+            @Header("Authorization") String bearer,
+            @Path("purchaseId") String purchaseId);
+
     @GET("lms/purchases/me")
     Call<LmsModels.PurchasesEnvelope> myPurchases(
             @Header("Authorization") String bearer);
