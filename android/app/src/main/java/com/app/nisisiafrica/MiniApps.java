@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 /** Registry of home-screen mini apps. Edit URLs here. */
 public final class MiniApps {
@@ -56,7 +55,7 @@ public final class MiniApps {
             item.setLayoutParams(lp);
             item.setOnClickListener(v -> {
                 if (app.url.isEmpty()) {
-                    Toast.makeText(v.getContext(), app.name + " is coming soon", Toast.LENGTH_SHORT).show();
+                    new androidx.appcompat.app.AlertDialog.Builder(v.getContext()).setTitle(app.name).setMessage("Uuhm, coming soon 👀").setPositiveButton("OK", null).show();
                     return;
                 }
                 v.getContext().startActivity(new Intent(v.getContext(), MiniAppActivity.class)
