@@ -1,123 +1,89 @@
-import { createFileRoute, Link, Outlet, useChildMatches } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { createFileRoute, Outlet, useChildMatches } from "@tanstack/react-router";
 
-import workshopImg from "@/assets/hero-brand.jpg";
 import {
   AI_FOCUS_AREAS,
   CAMPUS_PHASES,
   LEARNING_FORMAT,
-  LEARNING_MODEL,
   PARTNER_ECOSYSTEM,
-  PROGRAMS,
 } from "@/data/site";
+import { MINI_APPS } from "@/data/mini-apps";
 
 export const Route = createFileRoute("/programs")({
   head: () => ({
     meta: [
-      {
-        title:
-          "Programmes — Future Safari, Robotics, Data & AI, Creative, Software, Sauti, Kijiji | Nelsen Savannah",
-      },
+      { title: "Mini apps | Nelsen Savannah" },
       {
         name: "description",
         content:
-          "Four programmes at Nelsen Savannah: guided mentorship, emerging leadership, faith-rooted guidance, and hands-on coding.",
+          "Explore the digital tools and mini apps in the Nelsen Savannah ecosystem.",
       },
-      { property: "og:title", content: "Programmes | Nelsen Savannah Innovation Hub" },
+      { property: "og:title", content: "Mini apps | Nelsen Savannah" },
       {
         property: "og:description",
-        content:
-          "Sela programme, Trailblazers, Scripture Safari, and Go for it Codelab.",
+        content: "Seven mini apps from the Nelsen Savannah Android experience.",
       },
     ],
   }),
   component: ProgramsLayout,
 });
 
-/** Parent of /programs/$slug — render child detail or the portfolio index. */
+/** Parent of /programs/$slug — render child detail or the mini-app catalogue. */
 function ProgramsLayout() {
   const childMatches = useChildMatches();
   if (childMatches.length > 0) return <Outlet />;
   return <ProgramsIndexPage />;
 }
 
-const toneClass = {
-  brand: "bg-brand/10 text-brand-soft",
-  ember: "bg-ember/10 text-ember",
-  maroon: "bg-maroon/10 text-maroon",
-} as const;
-
 function ProgramsIndexPage() {
   return (
     <div className="pb-24">
-      <section className="relative overflow-hidden bg-background px-5 pb-20 pt-36 sm:px-8 sm:pt-44">
+      <section className="relative overflow-hidden bg-background px-5 pb-16 pt-36 sm:px-8 sm:pt-44">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,oklch(0.52_0.21_25_/_0.08),transparent_55%)]"
         />
         <div className="relative mx-auto max-w-4xl text-center">
-          <p className="eyebrow text-ember">Programme portfolio</p>
+          <p className="eyebrow text-ember">Nelsen Savannah ecosystem</p>
           <h1 className="mt-4 text-4xl font-bold text-foreground sm:text-6xl">
-            Four programmes. One innovation Hub.
+            A growing collection of mini apps.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            {LEARNING_MODEL} Pick the programme that matches where you are — or where you want to
-            grow next.
+            Explore the tools being brought together in the Nelsen Savannah app. Each mini app has
+            its own identity and a place in the wider ecosystem.
           </p>
         </div>
-        <img
-          src={workshopImg}
-          alt="Nelsen Savannah Kenya — learners building and creating"
-          width={1024}
-          height={405}
-          loading="lazy"
-          className="relative mx-auto mt-14 w-full max-w-6xl rounded-3xl border border-border/70 object-cover shadow-elevated"
-        />
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-6 px-5 pb-8 pt-4 sm:px-8 lg:grid-cols-2 lg:[&>article:last-child:nth-child(odd)]:col-span-2 lg:[&>article:last-child:nth-child(odd)]:mx-auto lg:[&>article:last-child:nth-child(odd)]:w-full lg:[&>article:last-child:nth-child(odd)]:max-w-[calc(50%-0.75rem)]">
-        {PROGRAMS.map((p, i) => (
+      <section
+        aria-label="Nelsen Savannah mini apps"
+        className="mx-auto grid max-w-7xl gap-5 px-5 pb-8 pt-4 sm:px-8 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {MINI_APPS.map((app, i) => (
           <article
-            key={p.slug}
-            id={p.slug}
-            className="scroll-mt-28 rounded-3xl border border-border/70 bg-card p-7 transition-shadow hover:shadow-elevated"
+            key={app.id}
+            className="group overflow-hidden rounded-3xl border border-border/70 bg-card transition duration-300 hover:-translate-y-1 hover:shadow-elevated"
           >
-            <div className="flex items-center justify-between gap-4">
-              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${toneClass[p.tone]}`}>
-                {p.audience}
-              </span>
-              <span className="font-display text-sm text-muted-foreground/60">
-                0{i + 1}
+            <div className="flex min-h-56 items-center justify-center bg-muted/40 p-8">
+              <img
+                src={app.image}
+                alt={`${app.name} mini app icon`}
+                width={176}
+                height={176}
+                loading="lazy"
+                className="h-36 w-36 rounded-[2rem] object-contain transition-transform duration-500 group-hover:scale-105 sm:h-40 sm:w-40"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-4 p-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ember">
+                  Mini app · 0{i + 1}
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-semibold">{app.name}</h2>
+              </div>
+              <span className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                Coming soon
               </span>
             </div>
-            <h2 className="mt-5 text-2xl font-bold">
-              <Link
-                to="/programs/$slug"
-                params={{ slug: p.slug }}
-                className="hover:text-ember"
-              >
-                {p.title}
-              </Link>
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.blurb}</p>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-ember">
-              Programme highlights
-            </p>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              {p.checklist.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ember" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/programs/$slug"
-              params={{ slug: p.slug }}
-              className="mt-6 inline-flex items-center gap-1.5 font-display text-sm font-semibold text-foreground hover:text-ember"
-            >
-              About this programme <ArrowRight className="h-4 w-4" />
-            </Link>
           </article>
         ))}
       </section>
@@ -161,14 +127,14 @@ function ProgramsIndexPage() {
             AI solution focus areas: {AI_FOCUS_AREAS.join(" • ")}.
           </p>
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {PARTNER_ECOSYSTEM.map((p) => (
+            {PARTNER_ECOSYSTEM.map((partner) => (
               <article
-                key={p.title}
+                key={partner.title}
                 className="rounded-3xl border border-border/70 bg-card p-6 dark:border-transparent dark:glass-dark"
               >
-                <h3 className="text-base font-bold">{p.title}</h3>
+                <h3 className="text-base font-bold">{partner.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground dark:text-on-dark/70">
-                  {p.detail}
+                  {partner.detail}
                 </p>
               </article>
             ))}
