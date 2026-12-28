@@ -19,7 +19,6 @@ import {
   FACILITATORS,
   GOALS_2030,
   ORG,
-  PROGRAMS,
   WHO_SHOULD_JOIN,
 } from "@/data/site";
 
