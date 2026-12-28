@@ -1,16 +1,16 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
-  Bot,
+  BookOpen,
   Code2,
   Compass,
   GraduationCap,
   Laptop,
   Lightbulb,
   MapPin,
-  Palette,
   Share2,
   Wrench,
+  Users,
 } from "lucide-react";
 
 import heroImg from "@/assets/gallery-learners.jpg";
@@ -19,7 +19,6 @@ import {
   FACILITATORS,
   GOALS_2030,
   ORG,
-  PROGRAMS,
   WHO_SHOULD_JOIN,
 } from "@/data/site";
 
@@ -36,42 +35,17 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Practical digital skills for Africa's next builders. Seven pathways at the Nairobi hub.",
+          "Seven mini apps bringing digital tools together in the Nelsen Savannah ecosystem.",
       },
     ],
   }),
   component: Index,
 });
 
-const FEATURED_PROGRAMS = [
-  {
-    slug: "savannah-robotics-automation-lab",
-    title: "Robotics & IoT",
-    description: "Design and build intelligent systems for real-world challenges.",
-    icon: Bot,
-    tone: "brick",
-    number: "01",
-  },
-  {
-    slug: "savannah-data-ai-academy",
-    title: "Data & AI",
-    description: "Turn data into insight with modern tools and responsible AI.",
-    icon: Lightbulb,
-    tone: "ochre",
-    number: "02",
-  },
-  {
-    slug: "savannah-software-engineering-lab",
-    title: "Software & Design",
-    description: "Create useful digital products, from first idea to deployment.",
-    icon: Code2,
-    tone: "navy",
-    number: "03",
-  },
-] as const;
+const FEATURED_PROGRAMS = MINI_APPS.slice(0, 3);
 
 const PATHWAYS = [
-  { value: "7", label: "programme pathways", icon: GraduationCap },
+  { value: "7", label: "mini apps", icon: GraduationCap },
   { value: "Nairobi", label: "innovation hub", icon: MapPin },
   { value: String(FACILITATORS.length), label: "lead facilitators", icon: Share2 },
   { value: "Project-based", label: "practical learning", icon: Laptop },
@@ -97,15 +71,15 @@ function Index() {
               Practical digital skills for Africa&apos;s next builders.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              Explore robotics, data, software, design and audio through hands-on learning and
-              real-world projects.
+              Explore mentorship, leadership, faith-rooted guidance and practical coding through four
+              a growing collection of mini apps, connected through one home.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 to="/programs"
                 className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ember-gradient px-6 py-3 text-sm font-semibold text-maroon-foreground shadow-ember-glow transition duration-300 hover:-translate-y-0.5 hover:opacity-95"
               >
-                Explore programmes
+                Explore mini apps
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
@@ -186,76 +160,60 @@ function Index() {
         </div>
       </section>
 
-      {/* Featured programmes */}
+      {/* Featured mini apps */}
       <section className="border-b border-hairline">
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="eyebrow text-brick">Find your starting point</p>
+              <p className="eyebrow text-brick">Inside the ecosystem</p>
               <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-                Skills that shape tomorrow
+                One home. Seven mini apps.
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
-                Choose a pathway, learn with practitioners and turn your ideas into work you can
-                demonstrate.
+                A growing collection of tools, each with its own identity, brought together through
+                the Nelsen Savannah app.
               </p>
             </div>
             <Link
               to="/programs"
               className="group inline-flex items-center gap-2 text-sm font-semibold text-brick transition-colors hover:text-ember"
             >
-              View all seven programmes
+              View all mini apps
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
 
           <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {FEATURED_PROGRAMS.map((program) => {
-              const Icon = program.icon;
-              const data = PROGRAMS.find((item) => item.slug === program.slug);
-              return (
-                <article
-                  key={program.slug}
-                  className="group overflow-hidden rounded-2xl border border-hairline bg-card transition duration-300 hover:-translate-y-1 hover:shadow-elevated"
-                >
-                  <div
-                    className={`relative flex h-40 items-center justify-between overflow-hidden px-6 sm:h-48 ${
-                      program.tone === "brick"
-                        ? "bg-brick text-white"
-                        : program.tone === "ochre"
-                          ? "bg-ochre text-ink"
-                          : "bg-navy text-white"
-                    }`}
-                  >
-                    <span className="absolute -right-5 -top-12 h-48 w-48 rounded-full border border-current/15" />
-                    <span className="absolute -right-1 -top-6 h-36 w-36 rounded-full border border-current/15" />
-                    <span className="relative font-display text-6xl font-semibold opacity-20">
-                      {program.number}
-                    </span>
-                    <Icon className="relative mr-5 h-16 w-16" strokeWidth={1.15} />
-                  </div>
-                  <div className="p-6">
+            {FEATURED_PROGRAMS.map((app, index) => (
+              <article
+                key={app.id}
+                className="group overflow-hidden rounded-2xl border border-hairline bg-card transition duration-300 hover:-translate-y-1 hover:shadow-elevated"
+              >
+                <div className="flex h-44 items-center justify-center bg-cream-deep p-7">
+                  <img
+                    src={app.image}
+                    alt={`${app.name} mini app icon`}
+                    width={144}
+                    height={144}
+                    loading="lazy"
+                    className="h-32 w-32 rounded-[1.75rem] object-contain transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-3 p-6">
+                  <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
-                      {data?.audience ?? "Programme"}
+                      Mini app · 0{index + 1}
                     </p>
                     <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">
-                      {program.title}
+                      {app.name}
                     </h3>
-                    <p className="mt-3 min-h-12 text-sm leading-6 text-muted-foreground">
-                      {program.description}
-                    </p>
-                    <Link
-                      to="/programs/$slug"
-                      params={{ slug: program.slug }}
-                      className="group/link mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brick"
-                    >
-                      Explore pathway
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover/link:translate-x-1" />
-                    </Link>
                   </div>
-                </article>
-              );
-            })}
+                  <span className="rounded-full border border-hairline px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                    Coming soon
+                  </span>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -357,7 +315,7 @@ function Index() {
               A future we&apos;re building toward
             </h2>
             <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              Our 2030 ambitions — targets we are organising our programmes and partnerships to
+              Our 2030 ambitions — targets we are organising our learning ecosystem and partnerships to
               reach, not results already achieved.
             </p>
           </div>
@@ -389,7 +347,7 @@ function Index() {
             to="/programs"
             className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-ochre px-6 py-3 text-sm font-semibold text-ink transition duration-300 hover:-translate-y-0.5 hover:brightness-105"
           >
-            Explore programmes
+            Explore mini apps
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>

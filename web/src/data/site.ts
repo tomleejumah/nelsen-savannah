@@ -228,242 +228,24 @@ export const CAREER_AREAS = [
 export type Program = {
   slug: string;
   title: string;
-  subtitle: string;
   blurb: string;
-  /** Short summary cards — one line. */
   audience: string;
-  tone: "brand" | "ember" | "maroon";
-  topics: string[];
-  /** Programme detail page — expanded from Hub catalogue + program overview PDF. */
-  about: string[];
-  forWho: string[];
-  outcomes: string[];
+  tone: "brand" | "maroon";
+  checklist: string[];
+  order: number;
 };
 
 export function getProgramBySlug(slug: string): Program | undefined {
   return PROGRAMS.find((p) => p.slug === slug);
 }
 
+/** Mirrors Android ProgrammeItem.defaults() and the Firebase programmes catalogue. */
 export const PROGRAMS: Program[] = [
-  {
-    slug: "future-safari",
-    title: "Future Safari",
-    subtitle: "Future skills and innovation",
-    blurb:
-      "Entry pathway for digital literacy, emerging tech awareness, design thinking, and innovation challenges.",
-    audience: "Explorers",
-    tone: "brand",
-    topics: [
-      "Digital literacy & AI awareness",
-      "Introduction to coding & robotics",
-      "Design thinking & innovation challenges",
-      "Future careers & entrepreneurship fundamentals",
-    ],
-    about: [
-      "Future Safari is the front door to Nelsen Savannah — a practical introduction to the digital and innovation economy for learners who are curious but not yet specialist.",
-      "Sessions blend online resources with live workshops and community challenges. You explore how technology, creativity, and problem-solving connect before choosing a deeper pathway.",
-      "The programme follows our blended model: learn through experience, build small team projects, connect with mentors and peers, and leave with confidence to take the next step.",
-    ],
-    forWho: [
-      "School leavers and recent graduates exploring tech careers",
-      "Career changers new to digital work",
-      "Educators and community leaders introducing innovation to their groups",
-    ],
-    outcomes: [
-      "Clear map of digital career and entrepreneurship pathways",
-      "Foundational digital literacy and AI awareness",
-      "First portfolio piece from an innovation challenge",
-      "Readiness to enter Robotics, Data & AI, Software, or Kijiji Hub",
-    ],
-  },
-  {
-    slug: "savannah-robotics-automation-lab",
-    title: "Savannah Robotics & Automation Lab",
-    subtitle: "Robotics, IoT and engineering",
-    blurb:
-      "Hands-on robotics, electronics, microcontrollers, sensors, and automation — from builds to competitions.",
-    audience: "Engineering",
-    tone: "ember",
-    topics: [
-      "Arduino, sensors & actuators",
-      "Robotics programming & motor control",
-      "Internet of Things & embedded systems",
-      "Robot design, assembly & engineering challenges",
-    ],
-    about: [
-      "Savannah Robotics & Automation Lab turns theory into physical builds — sensors, actuators, microcontrollers, and autonomous systems you can demonstrate.",
-      "Learners work in teams on real engineering challenges: wiring circuits, programming motor control, connecting IoT devices, and iterating designs through test-and-improve cycles.",
-      "Mentorship comes from practitioners who have shipped hardware projects. The goal is portfolio-ready prototypes that solve local problems in agriculture, climate, public services, and community development.",
-    ],
-    forWho: [
-      "STEM students and engineering enthusiasts",
-      "Makers and hobbyists ready to go beyond tutorials",
-      "Innovation hub teams building physical prototypes",
-    ],
-    outcomes: [
-      "Working robotics or automation prototype",
-      "Embedded systems and IoT fundamentals",
-      "Team engineering and documentation skills",
-      "Competition- or demo-day-ready project",
-    ],
-  },
-  {
-    slug: "savannah-data-ai-academy",
-    title: "Savannah Data & AI Academy",
-    subtitle: "Data science and artificial intelligence",
-    blurb:
-      "From data literacy and visualization to Python, generative AI, and responsible AI capstone projects.",
-    audience: "Data & AI",
-    tone: "maroon",
-    topics: [
-      "Excel, statistics & Power BI",
-      "Python for data analysis",
-      "Generative AI & prompt engineering",
-      "Machine learning fundamentals & data storytelling",
-    ],
-    about: [
-      "Savannah Data & AI Academy equips learners to turn data into decisions — and to build responsible AI solutions aligned with Nelsen Savannah's 2030 focus on education, agriculture, healthcare, climate, finance, and community development.",
-      "You progress from spreadsheets and visualization to Python analysis, generative AI workflows, and capstone projects that address real datasets and business questions.",
-      "Facilitators emphasize evidence-led thinking: every model or dashboard should connect to a problem someone actually faces.",
-    ],
-    forWho: [
-      "Analysts and professionals upskilling into data roles",
-      "Developers adding AI and data skills",
-      "Researchers and students working on applied projects",
-    ],
-    outcomes: [
-      "Data analysis and visualization portfolio",
-      "Python and generative AI workflow skills",
-      "Capstone aligned to a real-world focus area",
-      "Responsible AI and data storytelling practice",
-    ],
-  },
-  {
-    slug: "savannah-creative-lab",
-    title: "Savannah Creative Lab",
-    subtitle: "Design, media and digital creativity",
-    blurb:
-      "Visual communication, UI/UX, photography, video, motion, and portfolio-ready creative output.",
-    audience: "Creative",
-    tone: "brand",
-    topics: [
-      "Graphic design & branding",
-      "UI/UX, wireframing & prototyping",
-      "Photography & video production",
-      "Motion graphics & digital storytelling",
-    ],
-    about: [
-      "Savannah Creative Lab develops visual communicators for Africa's creative industries — design, media, tourism, and digital products that need strong UX and brand storytelling.",
-      "Learners produce portfolio work across graphic design, UI/UX prototypes, photography, video, and motion — not mood boards alone, but shipped assets with briefs and feedback loops.",
-      "Projects often support other Hub programmes: branding an innovation challenge, documenting community work, or designing interfaces for software and AI prototypes.",
-    ],
-    forWho: [
-      "Aspiring designers, photographers, and content creators",
-      "Founders who need to communicate their product visually",
-      "Media students building a professional portfolio",
-    ],
-    outcomes: [
-      "Portfolio of brand, UI, and media work",
-      "End-to-end creative process from brief to delivery",
-      "Collaboration skills with developers and entrepreneurs",
-      "Client-ready presentation and storytelling",
-    ],
-  },
-  {
-    slug: "savannah-software-engineering-lab",
-    title: "Savannah Software Engineering Lab",
-    subtitle: "Coding and software development",
-    blurb:
-      "Full-stack foundations — HTML, JavaScript, Python, databases, React, mobile, and collaborative projects.",
-    audience: "Developers",
-    tone: "ember",
-    topics: [
-      "Programming fundamentals & Git",
-      "Front-end, back-end & APIs",
-      "Databases, SQL & cloud deployment",
-      "Cybersecurity basics & AI-assisted development",
-    ],
-    about: [
-      "Savannah Software Engineering Lab builds developers who can ship — from first commit to deployed applications contributing to our ecosystem goal of 10,000+ connected digital creators across Africa.",
-      "The pathway covers programming fundamentals, version control, front-end and back-end development, databases, APIs, and modern tooling including AI-assisted coding.",
-      "Cohort projects mirror real product teams: sprints, code review, and demos. Learners graduate with repositories and deployed work, not tutorial clones.",
-    ],
-    forWho: [
-      "Beginners committed to a developer career path",
-      "Self-taught coders ready for structured team projects",
-      "Technical founders building their first product",
-    ],
-    outcomes: [
-      "Full-stack project in a public repository",
-      "Git, collaboration, and deployment experience",
-      "API and database integration skills",
-      "Readiness for internships, freelance work, or advanced tracks",
-    ],
-  },
-  {
-    slug: "savannah-sauti-academy",
-    title: "Savannah Sauti Academy",
-    subtitle: "Communication and leadership",
-    blurb:
-      "Public speaking, storytelling, negotiation, emotional intelligence, and professional communication.",
-    audience: "Leaders",
-    tone: "maroon",
-    topics: [
-      "Public speaking & presentation skills",
-      "Debate, active listening & team communication",
-      "Negotiation & conflict resolution",
-      "Interview skills, personal branding & networking",
-    ],
-    about: [
-      "Savannah Sauti Academy — *sauti* means voice — strengthens the human skills that make technical work land: presenting ideas, leading teams, negotiating outcomes, and building trust.",
-      "Every Hub programme produces work that must be explained. Sauti learners practice pitches, feedback sessions, and high-stakes conversations so their projects get heard, funded, and adopted.",
-      "Sessions combine live practice, peer coaching, and recorded review — the same blended, applied format used across Nelsen Savannah.",
-    ],
-    forWho: [
-      "Leaders and facilitators in any discipline",
-      "Founders preparing for pitches and investor conversations",
-      "Professionals improving interview and workplace communication",
-    ],
-    outcomes: [
-      "Confident public speaking and presentation delivery",
-      "Structured storytelling for projects and careers",
-      "Negotiation and conflict-resolution toolkit",
-      "Personal brand and networking plan",
-    ],
-  },
-  {
-    slug: "kijiji-hub",
-    title: "Kijiji Hub",
-    subtitle: "Innovation, entrepreneurship and problem-solving",
-    blurb:
-      "Community innovation from problem identification through MVPs, business models, pitches, and demo days.",
-    audience: "Entrepreneurs",
-    tone: "brand",
-    topics: [
-      "Design thinking & ideation",
-      "Prototype development & MVPs",
-      "Market research & business models",
-      "Pitch development, hackathons & demo days",
-    ],
-    about: [
-      "Kijiji Hub — *kijiji* means community — is where local problems meet structured innovation: identify, research, prototype, test, and launch solutions with measurable community impact.",
-      "Learners work on real business and social challenges using design thinking, MVP development, market validation, and pitch preparation. Demo days connect teams to mentors, partners, and opportunities.",
-      "The programme directly supports our 2030 goal of 500+ community projects and connects to AI, software, and creative pathways when ventures need technical build support.",
-    ],
-    forWho: [
-      "Aspiring entrepreneurs and social innovators",
-      "Community leaders tackling local challenges",
-      "Teams preparing for hackathons and demo days",
-    ],
-    outcomes: [
-      "Validated problem statement and MVP prototype",
-      "Business model and go-to-market outline",
-      "Pitch deck and demo-day presentation",
-      "Pathway to partners, incubation, or technical build teams",
-    ],
-  },
+  { slug: "sela-programme", title: "Sela programme", blurb: "Guided mentorship pathway for young people building clarity, confidence and next steps.", audience: "Mentees", tone: "maroon", checklist: ["Named mentor match", "90-day aims", "Accountability check-ins"], order: 0 },
+  { slug: "trailblazers", title: "Trailblazers", blurb: "For young leaders ready to stretch — peer cohorts, mentor access and real-world exposure.", audience: "Emerging leaders", tone: "brand", checklist: ["Peer cohorts", "Mentor panels", "Real-world exposure"], order: 1 },
+  { slug: "scripture-safari", title: "Scripture Safari", blurb: "Faith-rooted guidance that walks with mentees through life, purpose and community.", audience: "Faith & life", tone: "maroon", checklist: ["Faith & purpose", "Community walks", "Mentor accompaniment"], order: 2 },
+  { slug: "go-for-it-codelab", title: "Go for it Codelab", blurb: "Hands-on coding lab — projects, mentor feedback and skills you can show in a portfolio.", audience: "Aspiring builders", tone: "brand", checklist: ["Build projects", "Mentor feedback", "Portfolio-ready work"], order: 3 },
 ];
-
 export const PRACTICAL_APPLICATION = [
   "Robotics builds and sensor-based systems",
   "Smart-device and automation prototypes",
@@ -477,7 +259,7 @@ export const ROADMAP = [
   {
     phase: "Live",
     title: "Innovation Hub programmes",
-    body: "Seven connected pathways — Future Safari through Kijiji Hub — with cohort intakes and facilitator-led sessions.",
+    body: "Four programmes — Sela programme, Trailblazers, Scripture Safari, and Go for it Codelab — with cohort intakes and facilitator-led sessions.",
     status: "Live",
   },
   {
@@ -502,7 +284,7 @@ export const ROADMAP = [
 
 /** Live platform stats — shown alongside 2030 aspirations on the homepage. */
 export const STATS = [
-  { value: "7", label: "Hub programme pathways" },
+  { value: "4", label: "Hub programme pathways" },
   { value: "Live", label: "Learning platform" },
   { value: "Blended", label: "Online + in-person" },
   { value: "Africa", label: "Community reach" },
@@ -536,7 +318,7 @@ export const LEARNING_TRACKS: LearningTrack[] = PROGRAMS.map((p, i) => ({
 
 export const LMS_FEATURES = [
   {
-    title: "Seven connected pathways",
+    title: "Four connected programmes",
     detail:
       "Future Safari through Kijiji Hub — learners enter through exploration and grow specialist capabilities.",
   },

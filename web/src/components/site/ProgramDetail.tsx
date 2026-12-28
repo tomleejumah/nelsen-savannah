@@ -35,7 +35,6 @@ export function ProgramDetail({ program }: Props) {
             {program.audience}
           </span>
           <h1 className="mt-5 text-4xl font-bold text-foreground sm:text-5xl">{program.title}</h1>
-          <p className="mt-2 text-lg font-medium text-ember">{program.subtitle}</p>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {program.blurb}
           </p>
@@ -60,58 +59,29 @@ export function ProgramDetail({ program }: Props) {
 
       <section className="mx-auto max-w-4xl px-5 sm:px-8">
         <p className="eyebrow text-ember">About this programme</p>
-        <div className="mt-6 space-y-4 text-base leading-relaxed text-muted-foreground">
-          {program.about.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-          ))}
-        </div>
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          {program.blurb}
+        </p>
       </section>
 
       <section className="mx-auto mt-16 max-w-4xl px-5 sm:px-8">
         <p className="eyebrow text-ember">Who it is for</p>
-        <ul className="mt-6 space-y-3">
-          {program.forWho.map((item) => (
-            <li
-              key={item}
-              className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card px-5 py-4 text-sm text-muted-foreground"
-            >
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ember" />
-              {item}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-6 rounded-2xl border border-border/70 bg-card px-5 py-4 text-sm text-muted-foreground">
+          {program.audience}
+        </div>
       </section>
 
       <section className="mx-auto mt-16 max-w-4xl px-5 sm:px-8">
-        <p className="eyebrow text-ember">What you will learn</p>
+        <p className="eyebrow text-ember">Programme highlights</p>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {program.topics.map((item) => (
-            <li
-              key={item}
-              className="flex items-start gap-2 rounded-2xl border border-border/70 bg-card px-5 py-4 text-sm text-muted-foreground"
-            >
+          {program.checklist.map((item) => (
+            <li key={item} className="flex items-start gap-2 rounded-2xl border border-border/70 bg-card px-5 py-4 text-sm text-muted-foreground">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ember" />
               {item}
             </li>
           ))}
         </ul>
       </section>
-
-      <section className="mx-auto mt-16 max-w-4xl px-5 sm:px-8">
-        <p className="eyebrow text-ember">Outcomes</p>
-        <ul className="mt-6 space-y-3">
-          {program.outcomes.map((item) => (
-            <li
-              key={item}
-              className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground"
-            >
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ember" />
-              {item}
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section className="border-y border-border/60 bg-secondary/40 py-16 mt-16">
         <div className="mx-auto max-w-4xl px-5 sm:px-8">
           <p className="eyebrow text-ember">How we deliver it</p>
