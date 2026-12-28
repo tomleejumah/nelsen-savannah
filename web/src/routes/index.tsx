@@ -1,7 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
-  Bot,
   BookOpen,
   Code2,
   Compass,
@@ -9,7 +8,6 @@ import {
   Laptop,
   Lightbulb,
   MapPin,
-  Palette,
   Share2,
   Wrench,
   Users,
