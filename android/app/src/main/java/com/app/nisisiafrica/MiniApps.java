@@ -34,6 +34,8 @@ public final class MiniApps {
             new App("morans", "Morans-dx", R.drawable.mini_morans, "https://morans-dx.nelsen-savannah.co.ke/", false),
             new App("foundation", "Foundation", R.drawable.mini_foundation, "", false),
             new App("morabeza", "Morabeza", R.drawable.mini_morabeza, "", false),
+            new App("kidons", "Kidons", R.drawable.mini_kidons, "", false),
+            new App("nelsaver", "Nelsaver", R.drawable.mini_nelsaver, "", false),
     };
 
     static App find(String id) {
