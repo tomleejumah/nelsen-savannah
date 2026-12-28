@@ -5,7 +5,7 @@ This is the single plan for Nelsen Savannah payments.
 | Platform | Payment method | Status |
 | --- | --- | --- |
 | Web | M-Pesa and cards through Paystack or another third-party provider | Implemented with Paystack; needs live setup |
-| Android | Google Play Billing Library | Planned |
+| Android | Google Play Billing Library only | Planned |
 | API | Shared purchases, entitlements, refunds, and ledger | Existing foundation |
 | Both | Revenue split, premium subscriptions, dashboards | Planned |
 
@@ -49,9 +49,9 @@ Keep the provider adapter so another third-party provider can replace Paystack l
 7. On app launch and resume, query existing purchases and send any unfinished ones to the API to recover interrupted payments.
 8. Process Google Play real-time developer notifications and voided purchases to revoke access after refunds or chargebacks.
 
-Courses are digital goods, so Play Billing is generally required in Kenya. The Google Play version of the app should use only Google Play Billing for digital course purchases and subscriptions, without M-Pesa prompts or links to pay on the web. Recheck the current Play policy before release, including Families rules for under-13s.
+Google Play Billing is the only payment method in the Android app for all digital course purchases and subscriptions, including builds distributed outside Google Play. The API must enforce this for Android checkouts. The app must not offer Paystack, direct M-Pesa, or links to pay on the web.
 
-Android builds distributed outside Google Play should use the same purchase flow initially to keep one Android implementation.
+Courses are digital goods, so Play Billing is generally required in Kenya. Recheck the current Play policy before release, including Families rules for under-13s. Learners can still access courses previously purchased on the web through their account.
 
 **Done when:** license-tester purchases on an internal testing track cover success, cancellation, pending payment, app restart, duplicate tokens, and refunds.
 
@@ -69,7 +69,7 @@ Until this phase is built, web and Android show revenue splits and tutor payouts
 ## Phase 4: Premium subscription
 - Add `subscriptions(uid, plan, status, period_end, provider)`.
 - Web: use Paystack recurring payments where supported. For M-Pesa subscribers, send a reminder before expiry and create a new Paystack checkout for renewal.
-- Android: Google Play subscriptions.
+- Android: Google Play subscriptions only.
 - Give a short grace period for failed renewals, then expire access.
 - `POST` mentor booking checks an active subscription **on the server** (402 otherwise). The UI lock on web and in Android `BookMentor` is only a hint.
 
