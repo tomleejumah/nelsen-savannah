@@ -76,6 +76,8 @@ jobs:
         run: node --test scripts/test-invite-claim-security.mjs
       - name: Live chat cursor pagination tests
         run: node --test scripts/test-live-chat-pagination.mjs
+      - name: School creation script tests
+        run: node --test scripts/test-create-school.mjs
       - name: School directory scope tests
         run: node --test scripts/test-school-directory.mjs
       - name: Chat notification claim/retry tests
