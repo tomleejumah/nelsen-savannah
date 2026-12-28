@@ -53,6 +53,7 @@ public class MentorsArrayAdapter extends RecyclerView.Adapter<MentorsArrayAdapte
 
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
+        com.app.nisisiafrica.Utils.ColorfulCards.apply(h.itemView, position, 2);
         h.bind(items.get(position));
     }
 

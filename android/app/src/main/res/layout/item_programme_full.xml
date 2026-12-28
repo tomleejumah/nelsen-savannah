@@ -5,11 +5,11 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="12dp"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="@dimen/radius_card_lg"
-    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/ns_card_lavender"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="0dp"
     app:strokeColor="@color/line"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -24,6 +24,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:tag="ns_chip"
                 android:id="@+id/tvAudienceTag"
                 style="@style/Nelsen.Tag.Maroon"
                 android:layout_width="wrap_content"

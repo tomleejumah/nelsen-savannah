@@ -79,6 +79,7 @@ public class CommunityAdapter extends RecyclerView.Adapter<CommunityAdapter.View
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 0);
         Community c = items.get(position);
         String name = c.getName() != null ? c.getName() : "";
         if (name.startsWith("r/") || name.startsWith("R/")) name = name.substring(2);

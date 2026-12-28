@@ -711,6 +711,7 @@ public class AllCoursesActivity extends AppCompatActivity {
         @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
             holder.bind(items.get(position));
+            com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position);
         }
 
         @Override

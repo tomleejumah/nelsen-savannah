@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
@@ -21,9 +22,10 @@
         <FrameLayout
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/shape_arc_stamp_circle">
+            android:background="@drawable/bg_ns_circle_coral">
 
             <ImageView
+                app:tint="@color/ns_card_ink"
                 android:layout_width="17dp"
                 android:layout_height="17dp"
                 android:layout_gravity="center"
@@ -39,8 +41,8 @@
             android:gravity="center"
             android:text="@string/home_qa_mentor"
             android:textAllCaps="true"
-            android:textColor="@color/ns_grey"
-            android:textSize="8sp" />
+            android:textColor="@color/ns_ink"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -56,9 +58,10 @@
         <FrameLayout
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/shape_arc_stamp_circle">
+            android:background="@drawable/bg_ns_circle_lime">
 
             <ImageView
+                app:tint="@color/ns_card_ink"
                 android:layout_width="17dp"
                 android:layout_height="17dp"
                 android:layout_gravity="center"
@@ -74,8 +77,8 @@
             android:gravity="center"
             android:text="@string/home_qa_shop"
             android:textAllCaps="true"
-            android:textColor="@color/ns_grey"
-            android:textSize="8sp" />
+            android:textColor="@color/ns_ink"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -91,9 +94,10 @@
         <FrameLayout
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/shape_arc_stamp_circle">
+            android:background="@drawable/bg_ns_circle_lavender">
 
             <ImageView
+                app:tint="@color/ns_card_ink"
                 android:layout_width="17dp"
                 android:layout_height="17dp"
                 android:layout_gravity="center"
@@ -109,8 +113,8 @@
             android:gravity="center"
             android:text="@string/home_qa_who"
             android:textAllCaps="true"
-            android:textColor="@color/ns_grey"
-            android:textSize="8sp" />
+            android:textColor="@color/ns_ink"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -126,9 +130,10 @@
         <FrameLayout
             android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/shape_arc_stamp_circle">
+            android:background="@drawable/bg_ns_circle_blue">
 
             <ImageView
+                app:tint="@color/ns_card_ink"
                 android:layout_width="17dp"
                 android:layout_height="17dp"
                 android:layout_gravity="center"
@@ -144,7 +149,7 @@
             android:gravity="center"
             android:text="@string/home_qa_donate"
             android:textAllCaps="true"
-            android:textColor="@color/ns_grey"
-            android:textSize="8sp" />
+            android:textColor="@color/ns_ink"
+            android:textSize="10sp" />
     </LinearLayout>
 </LinearLayout>

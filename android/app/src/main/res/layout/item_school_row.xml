@@ -5,11 +5,11 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="12dp"
     android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="@dimen/radius_card_md"
+    app:cardBackgroundColor="@color/ns_card_blue"
+    app:cardCornerRadius="24dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/line"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -44,6 +44,7 @@
         </LinearLayout>
 
         <ImageView
+            android:tag="ns_icon"
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:contentDescription="@null"

@@ -38,6 +38,7 @@ class EventAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(events[position], position)
+        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView.findViewById(R.id.eventCard), position, 1)
     }
 
     override fun getItemCount() = events.size

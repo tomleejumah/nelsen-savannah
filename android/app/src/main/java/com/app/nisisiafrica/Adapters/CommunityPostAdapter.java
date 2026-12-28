@@ -72,6 +72,7 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 3);
         CommunityPost p = items.get(position);
         String time = "";
         if (p.getCreatedAt() != null) {
@@ -160,7 +161,7 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
     private void applyUpvoteStyle(ViewHolder holder, boolean upvoted) {
         int color = upvoted
                 ? Color.rgb(229, 57, 53)
-                : ContextCompat.getColor(holder.itemView.getContext(), R.color.ink);
+                : ContextCompat.getColor(holder.itemView.getContext(), R.color.ns_card_ink);
         holder.upvote.setColorFilter(color);
     }
 

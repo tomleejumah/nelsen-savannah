@@ -37,6 +37,7 @@ public class CommunityEventAdapter extends RecyclerView.Adapter<CommunityEventAd
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 3);
         CommunityEvent e = items.get(position);
         holder.title.setText(e.getTitle());
         if (e.getStartsAt() > 0) {

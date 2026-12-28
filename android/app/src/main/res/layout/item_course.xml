@@ -6,12 +6,12 @@
     android:layout_width="@dimen/ns_polaroid_width"
     android:layout_height="wrap_content"
     android:layout_marginEnd="12dp"
-    android:background="@drawable/shape_polaroid_bg"
+    android:background="@drawable/bg_ns_card_coral"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical"
-    android:padding="6dp"
+    android:padding="8dp"
     android:paddingBottom="12dp">
 
     <FrameLayout
@@ -23,7 +23,7 @@
             android:id="@+id/iv_course_image"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/ns_paper_2"
+            android:background="@color/ns_card_chip"
             android:scaleType="centerCrop"
             android:contentDescription="@null" />
 
@@ -52,8 +52,8 @@
             android:ellipsize="end"
             android:fontFamily="@font/font_fraunces"
             android:maxLines="2"
-            android:textColor="@color/ns_ink"
-            android:textSize="12.5sp"
+            android:textColor="@color/ns_card_ink"
+            android:textSize="14sp"
             tools:text="Foundations of Public Speaking" />
 
         <!-- Tutor + lessons as one meta line (avatar kept for profile tap). -->
@@ -83,8 +83,8 @@
                 android:fontFamily="@font/font_plex_mono"
                 android:maxLines="1"
                 android:textAllCaps="true"
-                android:textColor="@color/ns_grey"
-                android:textSize="8sp"
+                android:textColor="@color/ns_card_ink_soft"
+                android:textSize="9sp"
                 tools:text="GRACE ACHIENG" />
         </LinearLayout>
 

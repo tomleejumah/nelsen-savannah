@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared with the website redesign. Cards keep dark text in both themes. -->
+    <color name="ns_card_coral">#FF9E85</color>
+    <color name="ns_card_lime">#DCFB68</color>
+    <color name="ns_card_lavender">#C6B8FF</color>
+    <color name="ns_card_blue">#DCEAFF</color>
+    <color name="ns_card_pink">#F9E2FA</color>
+    <color name="ns_card_peach">#FFE6D8</color>
+    <color name="ns_card_mint">#D9F5E9</color>
+    <color name="ns_card_ink">#171717</color>
+    <color name="ns_card_ink_soft">#343434</color>
+    <color name="ns_card_orange">#ED4318</color>
+    <color name="ns_card_chip">#99FFFFFF</color>
+</resources>

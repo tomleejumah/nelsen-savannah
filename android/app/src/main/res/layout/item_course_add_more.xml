@@ -3,7 +3,7 @@
     android:layout_width="@dimen/ns_polaroid_width"
     android:layout_height="wrap_content"
     android:layout_marginEnd="12dp"
-    android:background="@drawable/shape_polaroid_add_more"
+    android:background="@drawable/bg_ns_card_mint"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
@@ -15,7 +15,7 @@
     <FrameLayout
         android:layout_width="34dp"
         android:layout_height="34dp"
-        android:background="@drawable/shape_add_circle_dashed">
+        android:background="@drawable/bg_ns_circle_lime">
 
         <TextView
             android:layout_width="wrap_content"
@@ -23,7 +23,7 @@
             android:layout_gravity="center"
             android:fontFamily="@font/font_fraunces"
             android:text="+"
-            android:textColor="@color/ns_maroon"
+            android:textColor="@color/ns_card_ink"
             android:textSize="17sp" />
     </FrameLayout>
 
@@ -34,6 +34,6 @@
         android:fontFamily="@font/font_plex_mono"
         android:gravity="center"
         android:text="@string/home_enroll_more"
-        android:textColor="@color/ns_maroon_deep"
-        android:textSize="8.5sp" />
+        android:textColor="@color/ns_card_ink"
+        android:textSize="11sp" />
 </LinearLayout>

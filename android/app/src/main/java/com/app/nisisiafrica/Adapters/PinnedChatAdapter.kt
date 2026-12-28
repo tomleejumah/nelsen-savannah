@@ -23,6 +23,7 @@ class PinnedChatAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 1)
         holder.bind(getItem(position))
     }
 

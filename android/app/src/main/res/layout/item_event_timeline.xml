@@ -29,11 +29,11 @@
         android:id="@+id/eventCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="#FCECEF"
-        app:cardCornerRadius="16dp"
+        app:cardBackgroundColor="@color/ns_card_lime"
+        app:cardCornerRadius="24dp"
         app:cardElevation="0dp"
         app:strokeColor="#F2DDE2"
-        app:strokeWidth="1dp">
+        app:strokeWidth="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -42,6 +42,7 @@
             android:orientation="horizontal">
 
             <LinearLayout
+                android:tag="ns_preserve"
                 android:layout_width="58dp"
                 android:layout_height="match_parent"
                 android:background="@color/ns_maroon"

@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Field Journal programme row — keep ProgrammesAdapter IDs. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    android:padding="16dp"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_marginBottom="10dp"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_row_bottom_divider"
-    android:gravity="top"
-    android:orientation="horizontal"
-    android:paddingVertical="12dp">
+    android:background="@drawable/bg_ns_card_lavender"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
 
     <View
+        android:visibility="gone"
         android:layout_width="6dp"
         android:layout_height="6dp"
         android:layout_marginTop="7dp"
@@ -40,7 +43,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/font_fraunces"
             android:textColor="@color/ns_ink"
-            android:textSize="14sp"
+            android:textSize="16sp"
             tools:text="Rural Youth Fellowship" />
 
         <TextView

@@ -524,6 +524,7 @@ public class TrackLearnActivity extends AppCompatActivity {
             View.OnClickListener openChapter = v -> openChapter(module, chapterIndex, null);
             card.setOnClickListener(openChapter);
             openHint.setOnClickListener(openChapter);
+            com.app.nisisiafrica.Utils.ColorfulCards.apply(card, i, 3);
             modulesContainer.addView(card);
             prefetchChapterLessons(module);
         }

@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    android:padding="16dp"
+    android:layout_marginVertical="5dp"
+    android:layout_marginHorizontal="12dp"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@drawable/bg_ns_card_blue"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="12dp">
+    android:orientation="vertical">
 
     <TextView
         android:id="@+id/tvEventTitle"
@@ -48,6 +51,7 @@
         tools:text="Bring a laptop." />
 
     <View
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="12dp"

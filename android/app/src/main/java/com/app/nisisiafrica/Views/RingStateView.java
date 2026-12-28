@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.SweepGradient;
 import android.util.AttributeSet;
 import android.widget.FrameLayout;
 
@@ -16,7 +17,7 @@ import com.app.nisisiafrica.R;
 
 /**
  * Field Journal story stamp ring.
- * UNSEEN = solid maroon, SEEN = solid grey, MIXED = half maroon / half dashed grey.
+ * UNSEEN = colorful gradient, SEEN = solid grey, MIXED = half gradient / half dashed grey.
  * Prefer {@link #setSegmentSeen(boolean[])} when per-story segments are known.
  */
 public class RingStateView extends FrameLayout {
@@ -35,6 +36,7 @@ public class RingStateView extends FrameLayout {
     @Nullable
     private boolean[] segmentSeen;
     private float strokeWidthPx;
+    private SweepGradient unseenGradient;
 
     public RingStateView(@NonNull Context context) {
         super(context);
@@ -110,8 +112,10 @@ public class RingStateView extends FrameLayout {
         float inset = strokeWidthPx / 2f;
         arcBounds.set(inset, inset, getWidth() - inset, getHeight() - inset);
 
-        int unseen = ContextCompat.getColor(getContext(), R.color.ns_maroon);
+        int unseen = ContextCompat.getColor(getContext(), R.color.ns_card_orange);
         int seen = ContextCompat.getColor(getContext(), R.color.ns_grey);
+        unseenGradient = new SweepGradient(getWidth() / 2f, getHeight() / 2f,
+                new int[]{0xFFED4318, 0xFFFF9E85, 0xFFE56BB5, 0xFF8E73F5, 0xFFED4318}, null);
 
         if (segmentSeen != null && segmentSeen.length > 1) {
             drawSegments(canvas, unseen, seen);
@@ -121,12 +125,15 @@ public class RingStateView extends FrameLayout {
         ringPaint.setPathEffect(null);
         switch (state) {
             case SEEN:
+                ringPaint.setShader(null);
                 ringPaint.setColor(seen);
                 canvas.drawOval(arcBounds, ringPaint);
                 break;
             case MIXED:
                 ringPaint.setColor(unseen);
+                ringPaint.setShader(unseenGradient);
                 canvas.drawArc(arcBounds, -90f, 180f, false, ringPaint);
+                ringPaint.setShader(null);
                 ringPaint.setColor(seen);
                 ringPaint.setPathEffect(dashEffect);
                 canvas.drawArc(arcBounds, 90f, 180f, false, ringPaint);
@@ -135,6 +142,7 @@ public class RingStateView extends FrameLayout {
             case UNSEEN:
             default:
                 ringPaint.setColor(unseen);
+                ringPaint.setShader(unseenGradient);
                 canvas.drawOval(arcBounds, ringPaint);
                 break;
         }
@@ -149,6 +157,7 @@ public class RingStateView extends FrameLayout {
         for (int i = 0; i < n; i++) {
             boolean isSeen = segmentSeen[i];
             ringPaint.setColor(isSeen ? seen : unseen);
+            ringPaint.setShader(isSeen ? null : unseenGradient);
             if (isSeen) ringPaint.setPathEffect(dashEffect);
             else ringPaint.setPathEffect(null);
             canvas.drawArc(arcBounds, start + i * sweep, sweep - gap, false, ringPaint);
