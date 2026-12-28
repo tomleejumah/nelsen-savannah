@@ -4,10 +4,10 @@ const ANDROID_ASSET_ROOT =
 
 export const OTHER_PROGRAMMES = [
   { id: "buffalo", name: "Buffalo", image: `${ANDROID_ASSET_ROOT}/mini_buffalo.png`, url: "https://buffalo.nelsen-savannah.co.ke/" },
-  { id: "fsate", name: "FSATE", image: `${ANDROID_ASSET_ROOT}/mini_fsate.png` },
-  { id: "pomora", name: "Pomora", image: `${ANDROID_ASSET_ROOT}/mini_pomora.png` },
-  { id: "threads", name: "Nelsen Threads", image: `${ANDROID_ASSET_ROOT}/mini_threads.png` },
+  { id: "fsate", name: "FSATE", image: `${ANDROID_ASSET_ROOT}/mini_fsate.png`, url: undefined },
+  { id: "pomora", name: "Pomora", image: `${ANDROID_ASSET_ROOT}/mini_pomora.png`, url: undefined },
+  { id: "threads", name: "Nelsen Threads", image: `${ANDROID_ASSET_ROOT}/mini_threads.png`, url: undefined },
   { id: "morans", name: "Morans-dx", image: `${ANDROID_ASSET_ROOT}/mini_morans.png`, url: "https://morans-dx.nelsen-savannah.co.ke/" },
-  { id: "foundation", name: "Foundation", image: `${ANDROID_ASSET_ROOT}/mini_foundation.png` },
-  { id: "morabeza", name: "Morabeza", image: `${ANDROID_ASSET_ROOT}/mini_morabeza.png` },
+  { id: "foundation", name: "Foundation", image: `${ANDROID_ASSET_ROOT}/mini_foundation.png`, url: undefined },
+  { id: "morabeza", name: "Morabeza", image: `${ANDROID_ASSET_ROOT}/mini_morabeza.png`, url: undefined },
 ] as const;
