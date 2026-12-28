@@ -139,6 +139,11 @@ public interface LmsApiService {
             @Header("Authorization") String bearer,
             @Path("purchaseId") String purchaseId);
 
+    @GET("lms/schools/{schoolId}/money")
+    Call<com.google.gson.JsonObject> schoolMoney(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId);
+
     @GET("lms/purchases/me")
     Call<LmsModels.PurchasesEnvelope> myPurchases(
             @Header("Authorization") String bearer);

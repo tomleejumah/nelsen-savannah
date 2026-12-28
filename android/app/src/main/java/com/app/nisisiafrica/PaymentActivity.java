@@ -218,7 +218,7 @@ public class PaymentActivity extends AppCompatActivity {
             primary.setVisibility(View.GONE);
             secondary.setVisibility(View.GONE);
         } else {
-            status.setText("You'll complete your payment on a secure checkout page. Your course will unlock after the payment is confirmed.");
+            status.setText("Review your order and continue to payment. Your course will unlock after the payment is confirmed.");
             button(primary, "Continue to payment", v -> checkout());
             secondary.setVisibility(View.GONE);
         }
@@ -255,6 +255,7 @@ public class PaymentActivity extends AppCompatActivity {
             }
         }
         setBusy(true);
+        status.setText("Processing your payment…");
         LmsModels.CheckoutBody body = new LmsModels.CheckoutBody(trackId);
         if (amount > 0) {
             body.expectedAmountMinor = amount;
@@ -425,7 +426,6 @@ public class PaymentActivity extends AppCompatActivity {
                     data.currency == null ? "" : data.currency, data.amountMinor / 100.0));
         }
         if (!TextUtils.isEmpty(data.reference)) sb.append("\n\nReference\n").append(data.reference);
-        if ("test".equals(data.mode)) sb.append("\n\nTest payment");
         details.setText(sb.toString());
     }
 

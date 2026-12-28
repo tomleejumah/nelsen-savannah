@@ -127,11 +127,23 @@ function FinancesConsole({ user, me }: { user: User; me: MeDto }) {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">No live course payments yet.</p>
+              <p className="text-sm text-muted-foreground">No course payments yet.</p>
             )}
-            <p className="text-xs text-muted-foreground">{data.note}</p>
+            {data.note ? <p className="text-xs text-muted-foreground">{data.note}</p> : null}
           </>
         ) : null}
+      </section>
+
+      <section className="space-y-3 rounded-2xl border border-border/70 bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-display text-lg font-semibold">Revenue split</h3>
+          <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+            Coming soon
+          </span>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {data?.revenueSplit?.message || "Revenue split coming soon."}
+        </p>
       </section>
 
       <section className="space-y-3 rounded-2xl border border-border/70 bg-card p-5">
@@ -209,7 +221,7 @@ function FinancesConsole({ user, me }: { user: User; me: MeDto }) {
       <section className="space-y-3 rounded-2xl border border-border/70 bg-card p-5">
         <h3 className="font-display text-lg font-semibold">Tutor payouts</h3>
         <p className="text-sm text-muted-foreground">
-          {a.payoutNote || "No tutor payouts have been recorded."}
+          {a.payoutNote || "Tutor payouts coming soon."}
         </p>
       </section>
 

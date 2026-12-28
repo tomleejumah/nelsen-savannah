@@ -149,7 +149,7 @@ export const LMS_TOOLS: LmsTool[] = [
   {
     id: "payments",
     label: "Billing",
-    blurb: "Seats (card coming soon), balance, payouts",
+    blurb: "Course payments, balance, and payouts",
     to: "/school/finances",
     shells: ["school", "admin"],
   },

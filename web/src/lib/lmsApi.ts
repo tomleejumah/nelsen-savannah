@@ -602,7 +602,7 @@ export type PaymentConfig = {
   provider: string;
   displayName: string;
   available: boolean;
-  mode: "live" | "test" | "demo" | null;
+  mode: "live" | "test" | "direct" | "demo" | null;
 };
 
 export type PaymentDto = {
@@ -1747,6 +1747,7 @@ export async function fetchSchoolMoney(idToken: string, schoolId: string) {
     balance: number;
     platformCutBps: number;
     note: string;
+    revenueSplit?: { status: string; message: string };
     totals?: {
       currency: string;
       grossMinor: number;
