@@ -27,6 +27,7 @@ import mentorImg from "@/assets/hero-mentorship.jpg";
 import workshopImg from "@/assets/programs-workshop.jpg";
 import { BrandMark } from "@/components/site/BrandMark";
 import { HangingSkills } from "@/components/site/HangingSkills";
+import { WorldGlobe } from "@/components/site/WorldGlobe";
 import { MINI_APPS } from "@/data/mini-apps";
 import { ORG, PROGRAMS } from "@/data/site";
 import "@/components/site/home.css";
@@ -398,6 +399,8 @@ function Index() {
           ))}
         </div>
       </section>
+
+      <WorldGlobe />
 
       <section className="ns-container ns-community">
         <div className="ns-ribbon ns-ribbon-left" aria-hidden="true">
