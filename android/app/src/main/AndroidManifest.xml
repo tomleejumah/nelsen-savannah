@@ -180,6 +180,18 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity
+            android:name=".PaymentActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nelsensavannah" android:host="payment-result" />
+            </intent-filter>
+        </activity>
+        <activity
             android:name=".ChapterLearnActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />

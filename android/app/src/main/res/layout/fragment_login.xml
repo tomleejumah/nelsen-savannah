@@ -153,14 +153,16 @@
 
         <androidx.appcompat.widget.AppCompatButton
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_below="@+id/checkKeepMeIn"
             android:layout_marginHorizontal="30dp"
             android:layout_marginTop="20dp"
-            android:background="@drawable/bg_card"
-            android:backgroundTint="#03A9F4"
+            android:background="@drawable/bg_auth_pill_maroon"
             android:id="@+id/btnLogin"
-            android:text="Login" />
+            android:text="Sign in"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:id="@+id/orSignInWith"
@@ -197,58 +199,43 @@
         </LinearLayout>
 
         <LinearLayout
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="12dp"
             android:layout_marginBottom="100dp"
             android:id="@+id/OtherOptionSignIn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:padding="16dp"
-            android:weightSum="2"
+            android:orientation="vertical"
+            android:paddingHorizontal="30dp"
             android:layout_below="@+id/orSignInWith">
 
-
             <Button
-                android:layout_marginEnd="8dp"
                 android:id="@+id/googleBtnL"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/edit_text_bg"
+                android:layout_height="48dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_auth_pill_outline"
                 app:backgroundTint="@null"
-                android:text="Google"
+                android:text="Continue with Google"
+                android:textAllCaps="false"
                 android:textStyle="bold"
-                android:drawableLeft="@drawable/ic_google"
-                android:textColor="?attr/colorOnSurface" />
+                android:drawableStart="@drawable/ic_google"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:textColor="@color/maroon_900" />
 
             <Button
-                android:layout_marginEnd="8dp"
-                android:id="@+id/appleBtn"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/edit_text_bg"
-                app:backgroundTint="@null"
-                android:text="AppleID"
-                android:visibility="gone"
-                android:textStyle="bold"
-                android:textSize="12sp"
-                android:drawableLeft="@drawable/ic_apple"
-                android:textColor="?attr/colorOnSurface" />
-
-            <Button
-                android:visibility="gone"
                 android:id="@+id/facebookBtn"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/edit_text_bg"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_auth_pill_outline"
                 app:backgroundTint="@null"
-                android:text="facebook"
+                android:text="Continue with Facebook"
+                android:textAllCaps="false"
                 android:textStyle="bold"
-                android:drawableLeft="@drawable/ic_facebook"
-                android:textColor="?attr/colorOnSurface" />
+                android:drawableStart="@drawable/ic_facebook"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:textColor="@color/maroon_900" />
 
         </LinearLayout>
         <View

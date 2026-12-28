@@ -54,6 +54,8 @@ jobs:
         run: node --test scripts/test-db-safety.mjs
       - name: SQLite schema migration tests
         run: node --test scripts/test-migrations.mjs
+      - name: Payment workflow tests
+        run: node --test scripts/test-payments.mjs
       - name: PostgreSQL document migration tests
         env:
           DATABASE_URL: postgresql://nelsen:test@localhost:5432/nelsen_test

@@ -271,7 +271,7 @@ export const ROADMAP = [
   {
     phase: "Next",
     title: "Cohort milestones & quizzes",
-    body: "Scheduled releases per intake, mentor-authored quizzes, and demo checkout before live payment rails.",
+    body: "Scheduled releases per intake, mentor-authored quizzes, and secure online payments for paid courses.",
     status: "Building",
   },
   {

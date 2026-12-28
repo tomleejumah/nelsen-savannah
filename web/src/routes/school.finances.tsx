@@ -1,10 +1,16 @@
+import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import type { User } from "firebase/auth";
 
 import { RoleShellPage } from "@/components/lms/RoleShellPage";
 import { SchoolAdminChrome } from "@/components/lms/schoolAdmin/SchoolAdminChrome";
 import { useSchoolAdmin } from "@/components/lms/schoolAdmin/useSchoolAdmin";
-import type { MeDto } from "@/lib/lmsApi";
+import {
+  fetchSchoolMoney,
+  paymentStatusLabel,
+  refundPayment,
+  type MeDto,
+} from "@/lib/lmsApi";
 
 export const Route = createFileRoute("/school/finances")({
   head: () => ({
@@ -13,12 +19,21 @@ export const Route = createFileRoute("/school/finances")({
   component: FinancesPage,
 });
 
+type Money = NonNullable<Awaited<ReturnType<typeof fetchSchoolMoney>>["data"]>;
+
+function money(currency: string, amount: number) {
+  return `${currency} ${(amount / 100).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
 function FinancesPage() {
   return (
     <RoleShellPage
       shell="school"
       title="Finances"
-      blurb="School balance, seats, and tutor payouts."
+      blurb="Course payments, refunds, and tutor payouts."
     >
       {({ user, me }) => <FinancesConsole user={user} me={me} />}
     </RoleShellPage>
@@ -27,102 +42,183 @@ function FinancesPage() {
 
 function FinancesConsole({ user, me }: { user: User; me: MeDto }) {
   const a = useSchoolAdmin(user, me);
+  const schoolId = me.activeSchoolId || me.schoolId || "";
+  const [data, setData] = useState<Money | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refunding, setRefunding] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const role = me.globalRole || me.userRole;
+  const canRefund = role === "SuperAdmin" || role === "Admin";
+
+  const load = useCallback(async () => {
+    if (!schoolId) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const result = await fetchSchoolMoney(await user.getIdToken(), schoolId);
+      if (!result.ok || !result.data) {
+        setError(result.error || "Could not load finances");
+        return;
+      }
+      setData(result.data);
+      setError(null);
+    } catch {
+      setError("Could not load finances");
+    } finally {
+      setLoading(false);
+    }
+  }, [schoolId, user]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function submitRefund() {
+    if (!refunding || !reason.trim() || busy) return;
+    setBusy(true);
+    try {
+      const result = await refundPayment(await user.getIdToken(), refunding, reason.trim());
+      if (!result.ok) {
+        setError(result.error || "Could not request the refund");
+        return;
+      }
+      setRefunding(null);
+      setReason("");
+      await load();
+    } catch {
+      setError("Could not request the refund. Refresh to check its status.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <SchoolAdminChrome
       title="Finances"
-      blurb="Revenue, seat purchases, and tutor payouts for this school."
+      blurb="Course payments, refunds, and tutor payouts for this school."
       msg={a.msg}
     >
-      <section className="space-y-3 rounded-2xl border border-dashed border-border/70 bg-card/30 p-5">
-        <h3 className="font-display text-lg font-semibold">Revenue</h3>
-        <p className="text-sm text-muted-foreground">
-          Coming soon. Seat balance shown for ops only:{" "}
-          <span className="font-semibold text-ember">
-            KES {a.balance.toLocaleString()}
-          </span>
-        </p>
-        {a.moneyNote ? (
-          <p className="text-xs text-muted-foreground">{a.moneyNote}</p>
+      <section className="space-y-3 rounded-2xl border border-border/70 bg-card p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-display text-lg font-semibold">Revenue</h3>
+          <button type="button" onClick={() => void load()} className="text-sm underline">
+            Refresh
+          </button>
+        </div>
+        {loading ? <p className="text-sm text-muted-foreground">Loading finances…</p> : null}
+        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+        {data ? (
+          <>
+            {data.totals?.length ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {data.totals.map((t) => (
+                  <div key={t.currency} className="rounded-xl bg-muted/50 p-4">
+                    <p className="text-xs text-muted-foreground">Net payments ({t.currency})</p>
+                    <p className="mt-1 font-display text-2xl font-semibold">
+                      {money(t.currency, t.netMinor)}
+                    </p>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {t.count} payment{t.count === 1 ? "" : "s"} · Gross {money(t.currency, t.grossMinor)} · Refunded {money(t.currency, t.refundedMinor)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No live course payments yet.</p>
+            )}
+            <p className="text-xs text-muted-foreground">{data.note}</p>
+          </>
         ) : null}
       </section>
 
-      <section className="space-y-3 rounded-2xl border border-border/70 bg-card/50 p-5">
+      <section className="space-y-3 rounded-2xl border border-border/70 bg-card p-5">
+        <h3 className="font-display text-lg font-semibold">Recent payments</h3>
+        {data?.recent?.length ? (
+          <ul className="divide-y divide-border">
+            {data.recent.map((p) => (
+              <li key={p.purchaseId} className="py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{p.courseTitle}</p>
+                    <p className="break-all text-xs text-muted-foreground">
+                      {new Date(p.createdAt).toLocaleDateString()} · {p.reference}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-semibold">{money(p.currency, p.amountMinor)}</p>
+                    <p className="text-xs text-muted-foreground">{paymentStatusLabel(p.status)}</p>
+                  </div>
+                </div>
+                {canRefund && ["paid", "duplicate"].includes(p.status) && refunding !== p.purchaseId ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRefunding(p.purchaseId);
+                      setReason("");
+                    }}
+                    className="mt-2 text-xs underline"
+                  >
+                    Refund payment
+                  </button>
+                ) : null}
+                {refunding === p.purchaseId ? (
+                  <div className="mt-3 space-y-2 rounded-xl bg-muted/50 p-3">
+                    <p className="text-sm">
+                      Refund the full amount of {money(p.currency, p.amountMinor)}.
+                      {p.status === "paid" ? " The learner will lose access granted by this payment." : ""}
+                    </p>
+                    <input
+                      aria-label="Refund reason"
+                      value={reason}
+                      maxLength={500}
+                      onChange={(e) => setReason(e.target.value)}
+                      placeholder="Reason for refund"
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={busy || !reason.trim()}
+                        onClick={() => void submitRefund()}
+                        className="rounded-full bg-destructive px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                      >
+                        {busy ? "Requesting…" : "Confirm full refund"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => setRefunding(null)}
+                        className="rounded-full border border-border px-4 py-2 text-xs"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">No transactions to display.</p>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-2xl border border-border/70 bg-card p-5">
         <h3 className="font-display text-lg font-semibold">Tutor payouts</h3>
         <p className="text-sm text-muted-foreground">
-          Mentors/tutors are paid from <em>this school’s</em> balance — not a
-          shared platform pot.
-        </p>
-        {a.payoutNote ? (
-          <p className="text-xs text-muted-foreground">{a.payoutNote}</p>
-        ) : null}
-        <p className="text-sm text-muted-foreground">
-          No payout rows yet (prototype stub).
+          {a.payoutNote || "No tutor payouts have been recorded."}
         </p>
       </section>
 
-      <section className="space-y-3">
-        <h3 className="font-display text-lg font-semibold">
-          Buy seats (prototype)
-        </h3>
+      <section className="space-y-2 rounded-2xl border border-dashed border-border/70 bg-card/30 p-5">
+        <h3 className="font-display text-lg font-semibold">Bulk school seats</h3>
         <p className="text-sm text-muted-foreground">
-          Checkout stub — funds will credit <strong>this school’s</strong>{" "}
-          ledger after the cut.
+          To purchase seats for multiple learners,{" "}
+          <a href="/contact" className="underline">contact Nelsen Savannah</a>.
         </p>
-        <div className="flex flex-wrap gap-2">
-          <label className="text-xs text-muted-foreground">
-            Seats
-            <input
-              type="number"
-              min={1}
-              max={500}
-              value={a.seats}
-              onChange={(e) => a.setSeats(Number(e.target.value) || 1)}
-              className="ml-2 w-24 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground"
-            />
-          </label>
-          <input
-            value={a.phone}
-            onChange={(e) => a.setPhone(e.target.value)}
-            placeholder="M-Pesa phone 254…"
-            className="min-w-[10rem] flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm"
-          />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            disabled
-            title="Card payments coming soon"
-            className="cursor-not-allowed rounded-full bg-ember-gradient/50 px-4 py-2 text-sm font-semibold text-maroon-foreground opacity-70"
-          >
-            Pay with card (coming soon)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              a.setPayMethod("mpesa");
-              if (!a.phone.trim()) {
-                a.setPayMsg("Enter an M-Pesa phone (254…) first.");
-                return;
-              }
-              a.setPayMsg(
-                `M-Pesa STK UI ready for ${a.phone.trim()} · ${a.seats} seats. Provider not wired yet.`,
-              );
-            }}
-            className="rounded-full border border-border px-4 py-2 text-sm font-medium"
-          >
-            Pay with M-Pesa
-          </button>
-        </div>
-        {a.payMsg ? (
-          <p className="rounded-xl border border-border/60 bg-card/40 px-4 py-3 text-sm text-muted-foreground">
-            <span className="font-medium text-ember">
-              {a.payMethod === "mpesa" ? "M-Pesa" : "Card"}
-            </span>
-            {" — "}
-            {a.payMsg}
-          </p>
-        ) : null}
       </section>
     </SchoolAdminChrome>
   );

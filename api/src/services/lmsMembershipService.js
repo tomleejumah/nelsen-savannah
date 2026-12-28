@@ -716,6 +716,26 @@ export async function getLearningAccess(uid, trackId) {
     };
   }
 
+  // Revoked or expired purchases must also block learners who are already enrolled.
+  const paidAccess = await dbGet(
+    `SELECT e.status, e.expires_at, tp.active, tp.amount_minor
+     FROM entitlements e
+     LEFT JOIN track_pricing tp ON tp.track_id = e.track_id
+     WHERE e.uid = ? AND e.track_id = ?`,
+    [uid, tid],
+  );
+  if (paidAccess && Number(paidAccess.active) && Number(paidAccess.amount_minor) > 0 &&
+      (paidAccess.status !== "active" ||
+       (paidAccess.expires_at != null && Number(paidAccess.expires_at) <= Date.now()))) {
+    return {
+      allowed: false,
+      schoolId: track.school_id,
+      role: memberRole,
+      reason: "Your access to this course has ended. Purchase the course to continue.",
+      status: 402,
+    };
+  }
+
   return { allowed: true, schoolId: track.school_id, role: memberRole, staff: false };
 }
 
@@ -729,15 +749,52 @@ export async function assertLearningAccess(uid, trackId) {
   return access;
 }
 
-/** Demo ledger stubs — money belongs to the school institution. */
+/** Recorded live course payments for a school. Payouts are handled separately. */
 export async function schoolMoneyStub(schoolId) {
+  const rows = await dbAll(
+    `SELECT p.purchase_id, p.track_id, p.currency, p.amount_minor, p.status,
+            p.provider, p.provider_reference, p.paid_at, p.created_at,
+            o.refunded_minor, t.title
+     FROM purchases p
+     JOIN payment_orders o ON o.purchase_id = p.purchase_id
+     LEFT JOIN tracks t ON t.track_id = p.track_id
+     WHERE p.school_id = ? AND o.mode = 'live'
+       AND p.status IN ('paid', 'duplicate', 'refund_pending', 'refunded', 'partially_refunded')
+     ORDER BY p.created_at DESC`,
+    [schoolId],
+  );
+  const totals = new Map();
+  for (const row of rows) {
+    const entry = totals.get(row.currency) || {
+      currency: row.currency, grossMinor: 0, refundedMinor: 0, netMinor: 0, count: 0,
+    };
+    entry.grossMinor += Number(row.amount_minor);
+    entry.refundedMinor += Number(row.refunded_minor || 0);
+    entry.netMinor = entry.grossMinor - entry.refundedMinor;
+    entry.count += 1;
+    totals.set(row.currency, entry);
+  }
+  const byCurrency = [...totals.values()];
+  const primary = byCurrency.find((t) => t.currency === "KES") || byCurrency[0];
   return {
     schoolId,
-    currency: "KES",
-    balance: 0,
-    platformCutBps: Number(process.env.PLATFORM_CUT_BPS || 1000), // 10% placeholder
-    note: "Prototype — tuition lands in school ledger; wire M-Pesa/card later.",
-    recent: [],
+    currency: primary?.currency || "KES",
+    balance: primary ? primary.netMinor / 100 : 0,
+    platformCutBps: Number(process.env.PLATFORM_CUT_BPS || 1000),
+    note: "Verified live payments, less refunds. Provider fees and settlements are shown in your payment provider dashboard.",
+    totals: byCurrency,
+    recent: rows.slice(0, 50).map((row) => ({
+      purchaseId: row.purchase_id,
+      trackId: row.track_id,
+      courseTitle: row.title || row.track_id,
+      currency: row.currency,
+      amountMinor: Number(row.amount_minor),
+      refundedMinor: Number(row.refunded_minor || 0),
+      status: row.status,
+      provider: row.provider,
+      reference: row.provider_reference,
+      createdAt: Number(row.paid_at || row.created_at),
+    })),
   };
 }
 
@@ -745,7 +802,7 @@ export async function tutorPayoutsStub(schoolId) {
   return {
     schoolId,
     tutors: [],
-    note: "Prototype — tutor payout dashboard; schools pay mentors from their balance.",
+    note: "No tutor payouts have been recorded.",
   };
 }
 

@@ -582,7 +582,7 @@ export async function enrollInTrack(idToken: string, trackId: string) {
     code?: string;
     trackId?: string;
     price?: { isPaid: boolean; amountMinor: number; currency: string };
-    payment?: { provider: string; checkoutEndpoint: string; method: string };
+    payment?: Partial<PaymentConfig> & { provider: string; checkoutEndpoint: string; method: string };
   }>("/lms/enrollments", idToken, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -598,19 +598,88 @@ export async function unenrollFromTrack(idToken: string, trackId: string) {
   );
 }
 
-export async function checkoutTrack(idToken: string, trackId: string) {
-  return lmsFetch<{
-    purchaseId: string;
-    trackId: string;
-    status: string;
-    amountMinor?: number;
-    currency?: string;
-    alreadyOwned?: boolean;
-  }>("/lms/checkout", idToken, {
+export type PaymentConfig = {
+  provider: string;
+  displayName: string;
+  available: boolean;
+  mode: "live" | "test" | "demo" | null;
+};
+
+export type PaymentDto = {
+  purchaseId: string;
+  trackId: string;
+  courseTitle?: string;
+  status: string;
+  amountMinor?: number;
+  currency?: string;
+  provider?: string;
+  providerName?: string;
+  reference?: string;
+  mode?: string;
+  platform?: string;
+  channel?: string | null;
+  checkoutUrl?: string | null;
+  createdAt?: number;
+  paidAt?: number | null;
+  refundedMinor?: number;
+  enrolled?: boolean;
+  message?: string | null;
+  alreadyOwned?: boolean;
+  code?: string;
+};
+
+export async function checkoutTrack(
+  idToken: string,
+  trackId: string,
+  options: { expectedAmountMinor?: number; expectedCurrency?: string; email?: string } = {},
+) {
+  return lmsFetch<PaymentDto>("/lms/checkout", idToken, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ trackId }),
+    body: JSON.stringify({ trackId, platform: "web", ...options }),
   });
+}
+
+export async function fetchPaymentConfig(idToken: string) {
+  return lmsFetch<PaymentConfig>("/lms/payments/config", idToken);
+}
+
+export async function verifyPayment(idToken: string, purchaseId: string) {
+  return lmsFetch<PaymentDto>(
+    `/lms/payments/${encodeURIComponent(purchaseId)}/verify`,
+    idToken,
+    { method: "POST" },
+  );
+}
+
+export async function refundPayment(idToken: string, purchaseId: string, reason: string) {
+  return lmsFetch<PaymentDto>(
+    `/lms/payments/${encodeURIComponent(purchaseId)}/refund`,
+    idToken,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reason }),
+    },
+  );
+}
+
+export function paymentStatusLabel(status: string) {
+  const labels: Record<string, string> = {
+    initializing: "Starting checkout",
+    initialization_unknown: "Awaiting confirmation",
+    initialization_failed: "Checkout failed",
+    pending: "Pending",
+    paid: "Paid",
+    failed: "Failed",
+    expired: "Expired",
+    review: "Under review",
+    duplicate: "Duplicate payment",
+    refund_pending: "Refund pending",
+    refunded: "Refunded",
+    partially_refunded: "Partially refunded",
+  };
+  return labels[status] || status;
 }
 
 export type PurchaseDto = {
@@ -622,8 +691,11 @@ export type PurchaseDto = {
   currency: string;
   status: string;
   provider: string;
+  providerReference?: string | null;
+  channel?: string | null;
   createdAt: number;
   paidAt: number | null;
+  entitlement?: { status: string; grantedAt: number; expiresAt: number | null } | null;
 };
 
 export async function fetchMyPurchases(idToken: string) {
@@ -1675,6 +1747,25 @@ export async function fetchSchoolMoney(idToken: string, schoolId: string) {
     balance: number;
     platformCutBps: number;
     note: string;
+    totals?: {
+      currency: string;
+      grossMinor: number;
+      refundedMinor: number;
+      netMinor: number;
+      count: number;
+    }[];
+    recent?: {
+      purchaseId: string;
+      trackId: string;
+      courseTitle: string;
+      currency: string;
+      amountMinor: number;
+      refundedMinor: number;
+      status: string;
+      provider: string;
+      reference: string;
+      createdAt: number;
+    }[];
   }>(`/lms/schools/${encodeURIComponent(schoolId)}/money`, idToken);
 }
 

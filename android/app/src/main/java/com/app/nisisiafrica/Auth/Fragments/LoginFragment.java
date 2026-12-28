@@ -25,7 +25,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.app.nisisiafrica.Auth.FacebookAuthHelper;
-import com.app.nisisiafrica.Auth.GoogleSignInMode;
 import com.app.nisisiafrica.Constants;
 import com.app.nisisiafrica.data.remote.FirebaseRemoteDataSource;
 import com.app.nisisiafrica.data.remote.ApiClient;

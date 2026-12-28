@@ -4,6 +4,7 @@
  */
 
 import fs from "fs";
+import { AsyncLocalStorage } from "node:async_hooks";
 import path from "path";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
@@ -647,6 +648,52 @@ async function ensureMigrations() {
       FOREIGN KEY (track_id) REFERENCES tracks(track_id),
       FOREIGN KEY (purchase_id) REFERENCES purchases(purchase_id)
     )`,
+    `CREATE TABLE IF NOT EXISTS payment_orders (
+      purchase_id TEXT PRIMARY KEY,
+      reference TEXT NOT NULL UNIQUE,
+      uid TEXT NOT NULL,
+      track_id TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      mode TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      email TEXT NOT NULL,
+      checkout_url TEXT,
+      provider_transaction_id TEXT,
+      channel TEXT,
+      failure_reason TEXT,
+      refund_reference TEXT,
+      refunded_minor BIGINT NOT NULL DEFAULT 0,
+      enrollment_done INTEGER NOT NULL DEFAULT 0,
+      last_checked_at BIGINT,
+      created_at BIGINT NOT NULL,
+      updated_at BIGINT NOT NULL,
+      FOREIGN KEY (purchase_id) REFERENCES purchases(purchase_id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS payment_events (
+      event_id TEXT PRIMARY KEY,
+      provider TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      payload TEXT NOT NULL,
+      status TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      last_error TEXT,
+      created_at BIGINT NOT NULL,
+      updated_at BIGINT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS payment_audit (
+      audit_id TEXT PRIMARY KEY,
+      purchase_id TEXT NOT NULL,
+      action TEXT NOT NULL,
+      actor TEXT NOT NULL,
+      details TEXT,
+      created_at BIGINT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS payment_refunds (
+      refund_key TEXT PRIMARY KEY,
+      purchase_id TEXT NOT NULL,
+      amount_minor BIGINT NOT NULL,
+      created_at BIGINT NOT NULL
+    )`,
     `CREATE TABLE IF NOT EXISTS event_reservations (
       reservation_id TEXT PRIMARY KEY,
       event_id TEXT NOT NULL,
@@ -796,6 +843,9 @@ CREATE TABLE IF NOT EXISTS school_applications (
   }
 
   const indexes = [
+    "CREATE INDEX IF NOT EXISTS idx_payment_orders_user ON payment_orders(uid, track_id, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_payment_events_status ON payment_events(status, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_payment_audit_purchase ON payment_audit(purchase_id, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_media_assets_school ON media_assets(school_id)",
     "CREATE INDEX IF NOT EXISTS idx_media_assets_scope ON media_assets(scope, scope_id)",
     "CREATE INDEX IF NOT EXISTS idx_media_assets_status_created ON media_assets(status, created_at)",
@@ -965,32 +1015,95 @@ function sqliteAll(sql, params = []) {
   return rows;
 }
 
+const transactionContext = new AsyncLocalStorage();
+let activeSqliteTx = null;
+
+function sqliteBlocked() {
+  return activeSqliteTx && transactionContext.getStore() !== activeSqliteTx;
+}
+
+function currentPgTransaction() {
+  const ctx = transactionContext.getStore();
+  return ctx?.active && ctx.client ? ctx.client : null;
+}
+
 /** Run a SELECT that returns one row or null */
 export async function dbGet(sql, params = []) {
   if (engine === "sqlite") {
+    while (sqliteBlocked()) await activeSqliteTx.done;
     return sqliteGet(sql, params);
   }
-  const res = await pgPool.query(toPg(sql), params);
+  const res = await (currentPgTransaction() || pgPool).query(toPg(sql), params);
   return res.rows[0] ?? null;
 }
 
 /** Run a SELECT that returns many rows */
 export async function dbAll(sql, params = []) {
   if (engine === "sqlite") {
+    while (sqliteBlocked()) await activeSqliteTx.done;
     return sqliteAll(sql, params);
   }
-  const res = await pgPool.query(toPg(sql), params);
+  const res = await (currentPgTransaction() || pgPool).query(toPg(sql), params);
   return res.rows;
 }
 
 /** Run INSERT/UPDATE/DELETE */
 export async function dbRun(sql, params = []) {
   if (engine === "sqlite") {
+    while (sqliteBlocked()) await activeSqliteTx.done;
     sqlite.run(sql, params);
-    persistSqlite();
-    return { changes: sqlite.getRowsModified() };
+    const changes = sqlite.getRowsModified();
+    if (!activeSqliteTx) persistSqlite();
+    return { changes };
   }
-  return pgPool.query(toPg(sql), params);
+  return (currentPgTransaction() || pgPool).query(toPg(sql), params);
+}
+
+/**
+ * Atomic, serialized transaction for financial state changes.
+ * PostgreSQL uses a transaction-scoped advisory lock across API instances.
+ * Do not perform external network requests inside the callback.
+ */
+export async function dbTransaction(fn) {
+  const existing = transactionContext.getStore();
+  if (existing?.active) return fn();
+
+  if (engine === "sqlite") {
+    while (activeSqliteTx) await activeSqliteTx.done;
+    let release;
+    const ctx = { active: true, done: new Promise((resolve) => { release = resolve; }) };
+    activeSqliteTx = ctx;
+    try {
+      sqlite.run("BEGIN");
+      const result = await transactionContext.run(ctx, fn);
+      sqlite.run("COMMIT");
+      persistSqlite();
+      return result;
+    } catch (err) {
+      try { sqlite.run("ROLLBACK"); } catch { /* already committed or not started */ }
+      throw err;
+    } finally {
+      ctx.active = false;
+      activeSqliteTx = null;
+      release();
+    }
+  }
+
+  const client = await pgPool.connect();
+  const ctx = { active: true, client };
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(78451231)");
+    const result = await transactionContext.run(ctx, fn);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    ctx.active = false;
+    client.release();
+  }
 }
 
 /** Convert ? placeholders to $1, $2 for Postgres */

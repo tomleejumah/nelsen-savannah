@@ -1419,42 +1419,33 @@ public class TrackLearnActivity extends AppCompatActivity {
                 }));
     }
 
+    private static final int REQUEST_COURSE_PAYMENT = 7401;
+
     private void showPaywall(LmsModels.TrackPrice price) {
         new AlertDialog.Builder(this)
                 .setTitle("Unlock this track")
-                .setMessage("Demo checkout — no live card or M-Pesa yet.\n\n"
-                        + formatPrice(price)
-                        + "\n\nPaying records access so you can enroll.")
-                .setPositiveButton("Pay (demo) & enroll", (d, w) -> payAndEnroll())
+                .setMessage(formatPrice(price)
+                        + "\n\nPay securely online. You'll be enrolled after your payment is confirmed.")
+                .setPositiveButton("Continue to payment", (d, w) -> {
+                    Intent intent = new Intent(this, PaymentActivity.class);
+                    intent.putExtra(PaymentActivity.EXTRA_TRACK_ID, trackId);
+                    intent.putExtra(PaymentActivity.EXTRA_TITLE, tvTitle.getText().toString());
+                    intent.putExtra(PaymentActivity.EXTRA_AMOUNT, price.amountMinor);
+                    intent.putExtra(PaymentActivity.EXTRA_CURRENCY, price.currency);
+                    startActivityForResult(intent, REQUEST_COURSE_PAYMENT);
+                })
                 .setNeutralButton("My purchases", (d, w) -> showPurchases())
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
-    private void payAndEnroll() {
-        withBearer(bearer -> ApiClient.getLmsService()
-                .checkout(bearer, new LmsModels.CheckoutBody(trackId))
-                .enqueue(new Callback<>() {
-                    @Override
-                    public void onResponse(Call<LmsModels.CheckoutEnvelope> call,
-                                           Response<LmsModels.CheckoutEnvelope> response) {
-                        LmsModels.CheckoutEnvelope body = response.body();
-                        if (!response.isSuccessful() || body == null || !body.ok) {
-                            Toast.makeText(TrackLearnActivity.this,
-                                    "Checkout failed", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        Toast.makeText(TrackLearnActivity.this,
-                                "Payment recorded", Toast.LENGTH_SHORT).show();
-                        enroll();
-                    }
-
-                    @Override
-                    public void onFailure(Call<LmsModels.CheckoutEnvelope> call, Throwable t) {
-                        Toast.makeText(TrackLearnActivity.this,
-                                "Checkout failed", Toast.LENGTH_SHORT).show();
-                    }
-                }));
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_COURSE_PAYMENT) {
+            if (resultCode == RESULT_OK) enroll();
+            else loadTrack();
+        }
     }
 
     private void showPurchases() {
@@ -1471,19 +1462,31 @@ public class TrackLearnActivity extends AppCompatActivity {
                                     "No purchases yet", Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        StringBuilder sb = new StringBuilder();
-                        for (LmsModels.PurchaseDto p : body.data.purchases) {
+                        final List<LmsModels.PurchaseDto> purchases = body.data.purchases;
+                        String[] items = new String[purchases.size()];
+                        for (int i = 0; i < purchases.size(); i++) {
+                            LmsModels.PurchaseDto p = purchases.get(i);
                             String title = p.courseTitle != null ? p.courseTitle : p.trackId;
-                            sb.append("• ").append(title)
-                                    .append(" · ").append(p.currency != null ? p.currency : "USD")
-                                    .append(" ")
-                                    .append(String.format(Locale.US, "%.2f", p.amountMinor / 100.0))
-                                    .append(" · ").append(p.status != null ? p.status : "")
-                                    .append("\n");
+                            items[i] = title + " · " + (p.currency != null ? p.currency : "USD")
+                                    + " " + String.format(Locale.US, "%.2f", p.amountMinor / 100.0)
+                                    + " · " + PaymentActivity.label(p.status);
                         }
                         new AlertDialog.Builder(TrackLearnActivity.this)
                                 .setTitle("My purchases")
-                                .setMessage(sb.toString().trim())
+                                .setItems(items, (dialog, which) -> {
+                                    LmsModels.PurchaseDto p = purchases.get(which);
+                                    if ("demo".equals(p.provider)) {
+                                        new AlertDialog.Builder(TrackLearnActivity.this)
+                                                .setTitle(p.courseTitle != null ? p.courseTitle : p.trackId)
+                                                .setMessage("This is a previous demo purchase.")
+                                                .setPositiveButton("OK", null).show();
+                                        return;
+                                    }
+                                    Intent intent = new Intent(TrackLearnActivity.this, PaymentActivity.class);
+                                    intent.putExtra(PaymentActivity.EXTRA_PURCHASE_ID, p.purchaseId);
+                                    intent.putExtra(PaymentActivity.EXTRA_TRACK_ID, p.trackId);
+                                    startActivityForResult(intent, REQUEST_COURSE_PAYMENT);
+                                })
                                 .setPositiveButton("OK", null)
                                 .show();
                     }

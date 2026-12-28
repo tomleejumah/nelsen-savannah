@@ -145,6 +145,10 @@ public final class LmsModels {
 
     public static class CheckoutBody {
         public String trackId;
+        public String platform = "android";
+        public Integer expectedAmountMinor;
+        public String expectedCurrency;
+        public String email;
         public CheckoutBody(String trackId) { this.trackId = trackId; }
     }
 
@@ -155,6 +159,17 @@ public final class LmsModels {
         public Integer amountMinor;
         public String currency;
         public Boolean alreadyOwned;
+        public String courseTitle;
+        public String provider;
+        public String providerName;
+        public String reference;
+        public String mode;
+        public String checkoutUrl;
+        public String message;
+        public String channel;
+        public Long paidAt;
+        public Boolean enrolled;
+        public String code;
     }
 
     public static class CheckoutEnvelope {
