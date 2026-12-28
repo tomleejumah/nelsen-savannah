@@ -22,6 +22,28 @@ From `api/`: `npm ci && npm start`. Firebase Admin credentials and
 Without `DATABASE_URL`, the LMS uses sql.js SQLite stored in
 `LMS_DATA_DIR/lms.sqlite`. Catalog seeding is opt-in.
 
+## Create a school
+
+Run from the API directory on the API host:
+
+```bash
+cd /home/server/Apis/nelsen-savannah
+node scripts/lms-create-school.mjs
+```
+
+The interactive script prompts for the school name, an optional school ID, and
+optional emails of existing users to assign as SchoolAdmins. Those admins switch
+to the new school while retaining their memberships in other schools.
+
+```bash
+node scripts/lms-create-school.mjs "Sunrise Academy"
+node scripts/lms-create-school.mjs "Sunrise Academy" school-sunrise admin@example.com
+```
+
+The script rejects existing school names and IDs. With SQLite, stop the API
+before running it and start the API again afterwards, because sql.js keeps the
+database in memory. The school directory cache refreshes within 60 seconds.
+
 ## Optional Redis school/course cache
 
 Set `REDIS_URL=redis://127.0.0.1:6379/0` in the server `.env`, or

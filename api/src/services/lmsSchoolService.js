@@ -21,7 +21,7 @@ import { loadUserRole } from "../middleware/lmsRoles.js";
 import { setUserRole } from "./lmsMeService.js";
 import { inviteUrlForToken } from "./lmsMembershipService.js";
 import { notifySchoolDecisionEmail } from "./inquiryEmail.js";
-import { redisGetJson, redisSetJson, redisDelete } from "./lmsRedisCache.js";
+import { redisGetJson, redisSetJson, redisDelete, SCHOOL_CACHE_KEY } from "./lmsRedisCache.js";
 
 function slugify(name) {
   return String(name || "school")
@@ -169,7 +169,6 @@ export async function listSchools(actorUid) {
 /** Any signed-in user — school picker / Explore other schools. */
 // Public directory only: never cache membership/role-specific school data.
 // Redis shares the snapshot across API workers; local cache is a 5s hot path.
-const SCHOOL_CACHE_KEY = "nelsen:lms:schools:v1";
 const schoolCatalogCache = { expiresAt: 0, schools: null };
 export async function invalidateSchoolCatalogCache() {
   schoolCatalogCache.expiresAt = 0;

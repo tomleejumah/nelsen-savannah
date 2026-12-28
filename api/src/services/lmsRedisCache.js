@@ -124,6 +124,8 @@ async function execRedis(...command) {
   });
 }
 
+export const SCHOOL_CACHE_KEY = "nelsen:lms:schools:v1";
+
 export function redisConfigured() {
   return Boolean(process.env.REDIS_URL);
 }

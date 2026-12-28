@@ -55,7 +55,7 @@ async function promptInputs() {
   const schools = await listSchools();
   console.log("\nSchools:");
   if (!schools.length) {
-    console.log("  (none — create one via SuperAdmin / POST /lms/schools first)");
+    console.log("  (none — create one via node scripts/lms-create-school.mjs or SuperAdmin / POST /lms/schools first)");
   } else {
     for (const s of schools) {
       console.log(`  ${s.school_id}  —  ${s.name || "(unnamed)"}`);
