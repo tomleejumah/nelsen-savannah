@@ -51,7 +51,6 @@ public class ChatSearchAdapter extends RecyclerView.Adapter<ChatSearchAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 2);
         Chatroom room = items.get(position);
         String currentUserId = FirebaseAuth.getInstance().getUid();
         if (currentUserId == null) currentUserId = "";

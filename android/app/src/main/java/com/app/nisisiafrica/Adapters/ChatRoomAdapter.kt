@@ -28,7 +28,6 @@ class ChatRoomAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 2)
         getItem(position)?.let { holder.bind(it) }
     }
 
