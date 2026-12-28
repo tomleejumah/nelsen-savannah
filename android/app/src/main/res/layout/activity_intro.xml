@@ -5,7 +5,8 @@
     android:orientation="vertical"
     android:layout_weight="12"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/white">
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager2"
@@ -69,7 +70,8 @@
                 android:layout_height="wrap_content"
                 android:text="Next"
                 android:layout_gravity="bottom|end"
-                android:textSize="22sp"
+                android:textColor="@color/maroon_700"
+                android:textSize="18sp"
                 android:textStyle="bold"/>
 
         </RelativeLayout>
@@ -79,11 +81,62 @@
             android:backgroundTint="@color/action_primary"
             android:layout_height="wrap_content"
             android:text="Start now"
+            android:visibility="gone"
             android:layout_marginTop="10dp"
             android:textAllCaps="false"
             android:layout_gravity="center_horizontal"
-            android:background="@drawable/bg_card"
+            android:background="@drawable/bg_auth_pill_maroon"
             android:id="@+id/startNow"/>
+
+        <LinearLayout
+            android:id="@+id/introAuthPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="28dp"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/introGoogleBtn"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_auth_pill_outline"
+                android:drawableStart="@drawable/ic_google"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:paddingHorizontal="20dp"
+                android:text="Continue with Google"
+                android:textAllCaps="false"
+                android:textColor="@color/maroon_900"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/introFacebookBtn"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_auth_pill_outline"
+                android:drawableStart="@drawable/ic_facebook"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:paddingHorizontal="20dp"
+                android:text="Continue with Facebook"
+                android:textAllCaps="false"
+                android:textColor="@color/maroon_900"
+                android:textStyle="bold" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/introEmailBtn"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_auth_pill_maroon"
+                android:text="Continue with email"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textStyle="bold" />
+        </LinearLayout>
 
 
     </LinearLayout>

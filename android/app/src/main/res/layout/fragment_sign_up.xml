@@ -9,7 +9,8 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="10dp">
+        android:layout_margin="10dp"
+        android:background="@color/white">
 
         <TextView
             android:id="@+id/image1"
@@ -208,14 +209,15 @@
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSignUp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_below="@+id/checkKeepMeIn"
             android:layout_marginHorizontal="30dp"
             android:layout_marginTop="20dp"
-            android:background="@drawable/bg_card"
-            android:backgroundTint="#03A9F4"
-            android:text="Sign-Up"
-            android:textAllCaps="false" />
+            android:background="@drawable/bg_auth_pill_maroon"
+            android:text="Create account"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:id="@+id/orSignInWith"
@@ -256,51 +258,36 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@+id/orSignInWith"
-            android:layout_marginTop="30dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:padding="5dp"
-            android:weightSum="2">
-
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="30dp">
 
             <Button
                 android:id="@+id/googleBtn"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/edit_text_bg"
-                android:drawableLeft="@drawable/ic_google"
-                android:text="Google"
-                android:textColor="?attr/colorOnSurface"
+                android:layout_height="48dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_auth_pill_outline"
+                android:drawableStart="@drawable/ic_google"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:text="Continue with Google"
+                android:textAllCaps="false"
+                android:textColor="@color/maroon_900"
                 android:textStyle="bold"
                 app:backgroundTint="@null" />
 
             <Button
-                android:id="@+id/appleBtn"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/edit_text_bg"
-                android:drawableLeft="@drawable/ic_apple"
-                android:text="AppleID"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                app:backgroundTint="@null" />
-
-            <Button
-                android:visibility="gone"
                 android:id="@+id/facebookBtn"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/edit_text_bg"
-                android:drawableLeft="@drawable/ic_facebook"
-                android:text="facebook"
-                android:textColor="?attr/colorOnSurface"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_auth_pill_outline"
+                android:drawableStart="@drawable/ic_facebook"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:text="Continue with Facebook"
+                android:textAllCaps="false"
+                android:textColor="@color/maroon_900"
                 android:textStyle="bold"
                 app:backgroundTint="@null" />
 

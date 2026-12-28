@@ -11,7 +11,7 @@ import {
 import { LogIn, LogOut, Shield } from "lucide-react";
 import { toast } from "sonner";
 
-import { getFirebaseAuth, googleProvider } from "@/lib/firebase";
+import { facebookProvider, getFirebaseAuth, googleProvider } from "@/lib/firebase";
 import { getAuthGeneration, syncAuthGeneration, signOutFully } from "@/lib/lmsAuth";
 import { workspacesForMe } from "@/lib/lmsCapabilities";
 import { fetchLmsMe, type MeDto } from "@/lib/lmsApi";
@@ -21,7 +21,8 @@ export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>) => ({
     next:
       typeof s.next === "string" &&
-      /^\/(join|posts|stories|courses|schools|groups)\//.test(s.next)
+      (/^\/(join|posts|stories|courses|schools|groups)\//.test(s.next) ||
+        /^\/payment-result\?payment=[a-zA-Z0-9_-]+$/.test(s.next))
         ? s.next
         : undefined,
   }),
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/login")({
       {
         name: "description",
         content:
-          "Sign in with Google or email to access learning tracks and your progress.",
+          "Sign in with email, Google, or Facebook to access learning tracks and your progress.",
       },
     ],
   }),
@@ -179,39 +180,34 @@ function LoginPage() {
     toast.message("Signed out");
   }
 
+  async function onFacebookSignIn() {
+    setBusy(true);
+    setError(null);
+    try {
+      await signInWithPopup(getFirebaseAuth(), facebookProvider);
+      toast.success("Signed in");
+    } catch (err) {
+      const msg = authErrorMessage(err);
+      setError(msg);
+      toast.error(msg);
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="pb-24 pt-32 sm:pt-40">
+    <div className="min-h-[80vh] bg-white pb-24 pt-24 sm:pt-32">
       <div className="relative mx-auto max-w-lg px-5 sm:px-8">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-20 h-64 bg-[radial-gradient(ellipse_at_top,oklch(0.52_0.21_25_/_0.12),transparent_60%)]"
-        />
-        <p className="eyebrow text-ember">Account</p>
-        <h1 className="mt-4 font-display text-4xl font-bold text-foreground sm:text-5xl">
-          Sign in
+        <p className="text-xs font-semibold uppercase tracking-widest text-maroon">Welcome</p>
+        <h1 className="mt-3 font-display text-4xl font-bold text-maroon sm:text-5xl">
+          {mode === "signup" ? "Create account" : "Sign in"}
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-          Sign in with Google or email through Firebase to enroll and keep your progress.
+        <p className="mt-3 text-base leading-relaxed text-neutral-600">
+          Use your email and password, or continue with Google or Facebook.
         </p>
 
-        <div className="mt-10 space-y-4">
+        <div className="mt-8 space-y-4">
           {!user ? (
             <>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void onGoogleSignIn()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ember-gradient px-6 py-3.5 font-display text-sm font-semibold text-maroon-foreground shadow-ember-glow transition-transform hover:-translate-y-0.5 disabled:opacity-60"
-              >
-                <LogIn className="h-4 w-4" />
-                Continue with Google
-              </button>
-
-              <div className="relative py-2 text-center text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                <span className="absolute inset-x-0 top-1/2 border-t border-border/60" />
-                <span className="relative bg-background px-3">or email</span>
-              </div>
-
               <form onSubmit={(e) => void onEmailSubmit(e)} className="space-y-3">
                 <div className="flex gap-2">
                   <button
@@ -274,11 +270,35 @@ function LoginPage() {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex w-full items-center justify-center rounded-full border border-border bg-card px-6 py-3 font-display text-sm font-semibold text-foreground transition-colors hover:bg-accent disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center rounded-full bg-ember-gradient px-6 py-3.5 font-display text-sm font-semibold text-maroon-foreground shadow-ember-glow transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                 >
                   {mode === "signup" ? "Create account" : "Sign in with email"}
                 </button>
               </form>
+
+              <div className="relative py-2 text-center text-xs font-medium uppercase tracking-wide text-neutral-500">
+                <span className="absolute inset-x-0 top-1/2 border-t border-neutral-200" />
+                <span className="relative bg-white px-3">or continue with</span>
+              </div>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void onGoogleSignIn()}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-6 py-3 font-display text-sm font-semibold text-maroon transition-colors hover:bg-maroon/5 disabled:opacity-60"
+              >
+                <LogIn className="h-4 w-4" />
+                Continue with Google
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void onFacebookSignIn()}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-neutral-200 bg-white px-6 py-3 font-display text-sm font-semibold text-maroon transition-colors hover:bg-maroon/5 disabled:opacity-60"
+              >
+                Continue with Facebook
+              </button>
             </>
           ) : (
             <div className="space-y-4 rounded-2xl border border-border/60 bg-card/40 p-5">
