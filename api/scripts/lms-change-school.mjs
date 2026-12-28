@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Change a user's home / active school (SchoolAdmin tooling until SuperAdmin UI exists).
+ * Completely transfer a user to one school (SchoolAdmin tooling until SuperAdmin UI exists).
  *
  * Mirrors `lms-promote-mentors.mjs`:
  *   Interactive:
@@ -11,17 +11,18 @@
  *     node scripts/lms-change-school.mjs "a@x.com, b@y.com" school-qa-edenpulp
  *     node scripts/lms-change-school.mjs "a@x.com" school-id SchoolAdmin\n *     # Omitting the role defaults to Mentee (interactive and CLI).
  *
+ * Removes previous school memberships, mentor assignments, and cohort memberships.
+ * Historical enrollments, progress, and payments are retained.
  * Updates LMS DB (users_mirror + school_memberships) and RTDB role/user mirror.
  * Run on the API host (or with the same DATABASE_URL / LMS_DATA_DIR as production).
  */
 import "dotenv/config";
-import crypto from "node:crypto";
 import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import admin from "../src/config/firebase.js";
 import { ROLES, normalizeRole } from "../src/constants/lmsRoles.js";
-import { dbAll, dbGet, dbRun, initLmsDb } from "../src/db/lmsDb.js";
-import { setUserRole } from "../src/services/lmsMeService.js";
+import { dbAll, dbGet, initLmsDb } from "../src/db/lmsDb.js";
+import { transferUserToSchool, syncTransferredUser } from "../src/services/lmsSchoolTransfer.js";
 
 const STAFF = [ROLES.SchoolAdmin, ROLES.Mentor, ROLES.Mentee];
 
@@ -86,59 +87,6 @@ async function promptInputs() {
   }
 }
 
-async function ensureMembership({ schoolId, uid, email, role, displayName }) {
-  const now = Date.now();
-  const existing = await dbGet(
-    `SELECT * FROM school_memberships
-     WHERE school_id = ? AND (uid = ? OR lower(email) = ?)
-     ORDER BY CASE WHEN uid = ? THEN 0 ELSE 1 END
-     LIMIT 1`,
-    [schoolId, uid, email, uid],
-  );
-  if (existing) {
-    await dbRun(
-      `UPDATE school_memberships SET
-        uid = ?,
-        email = ?,
-        role = ?,
-        status = 'active',
-        display_name = COALESCE(NULLIF(?, ''), display_name),
-        updated_at = ?
-       WHERE id = ?`,
-      [uid, email, role, displayName || "", now, existing.id],
-    );
-    return existing.id;
-  }
-  const id = `sm-${crypto.randomBytes(6).toString("hex")}`;
-  await dbRun(
-    `INSERT INTO school_memberships
-      (id, school_id, uid, email, role, status, display_name, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
-    [id, schoolId, uid, email, role, displayName || "", now, now],
-  );
-  return id;
-}
-
-async function ensureUserMirror({ uid, email, displayName, schoolId }) {
-  const now = Date.now();
-  const row = await dbGet("SELECT uid FROM users_mirror WHERE uid = ?", [uid]);
-  if (!row) {
-    await dbRun(
-      `INSERT INTO users_mirror
-        (uid, email, display_name, first_name, last_name, photo_url, created_at, updated_at)
-       VALUES (?, ?, ?, '', '', '', ?, ?)`,
-      [uid, email, displayName || email, now, now],
-    );
-  }
-  await dbRun(
-    `UPDATE users_mirror
-     SET school_id = ?, active_school_id = ?, email = COALESCE(NULLIF(?, ''), email),
-         display_name = COALESCE(NULLIF(?, ''), display_name), updated_at = ?
-     WHERE uid = ?`,
-    [schoolId, schoolId, email, displayName || "", now, uid],
-  );
-}
-
 const { emails, schoolId, role } = await promptInputs();
 
 if (!emails.length) {
@@ -176,34 +124,22 @@ for (const email of emails) {
     const providers = user.providerData.map((p) => p.providerId);
     const displayName = user.displayName || "";
 
-    await setUserRole(user.uid, role);
-    await ensureUserMirror({
+    const transfer = {
       uid: user.uid,
       email: user.email || email,
       displayName,
       schoolId: school.school_id,
-    });
-    const membershipId = await ensureMembership({
-      schoolId: school.school_id,
-      uid: user.uid,
-      email: user.email || email,
       role,
-      displayName,
-    });
-
-    await admin.database().ref(`lms/users/${user.uid}`).update({
-      email: user.email || email,
-      displayName,
-      userRole: role,
-      schoolId: school.school_id,
-      activeSchoolId: school.school_id,
-      updatedAt: admin.database.ServerValue.TIMESTAMP,
-    });
-    await admin.database().ref(`roles/${user.uid}`).set(role);
+    };
+    const result = await transferUserToSchool(transfer);
+    await syncTransferredUser(transfer, result);
 
     console.log(
-      `OK  ${email} → ${school.school_id} / ${role} (${user.uid}) membership=${membershipId} providers=${providers.join(",") || "none"}`,
+      `OK  ${email} → ${school.school_id} / ${role} (${user.uid}) membership=${result.membershipId} providers=${providers.join(",") || "none"}`,
     );
+    if (result.previousSchools.length) {
+      console.log(`    Removed from previous schools: ${result.previousSchools.join(", ")}`);
+    }
   } catch (e) {
     failed++;
     console.error(`FAIL ${email}: ${e.code || ""} ${e.message}`);

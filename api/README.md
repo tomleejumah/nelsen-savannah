@@ -32,17 +32,31 @@ node scripts/lms-create-school.mjs
 ```
 
 The interactive script prompts for the school name, an optional school ID, and
-optional emails of existing users to assign as SchoolAdmins. Those admins switch
-to the new school while retaining their memberships in other schools.
+optional emails of existing users to assign as SchoolAdmins. Those admins are completely
+transferred to the new school and removed from their previous schools.
 
 ```bash
 node scripts/lms-create-school.mjs "Sunrise Academy"
 node scripts/lms-create-school.mjs "Sunrise Academy" school-sunrise admin@example.com
 ```
 
-The script rejects existing school names and IDs. With SQLite, stop the API
-before running it and start the API again afterwards, because sql.js keeps the
-database in memory. The school directory cache refreshes within 60 seconds.
+The script rejects existing school names and IDs. It can run while the API is
+running: SQLite writes are serialized across processes, and each process reloads
+changes saved by the others. New schools appear immediately in the school
+directory API. Open web and Android school lists refresh every 10 seconds while
+visible.
+
+## Move a user to another school
+
+```bash
+node scripts/lms-change-school.mjs "mentor@example.com" school-sunrise Mentor
+```
+
+This completely transfers the user to the destination school. Previous school
+memberships, pending invitations, course mentor assignments, and cohort
+memberships are removed, and chat access is updated. Historical enrollments,
+learning progress, and payments are retained. Assigning an admin when creating a
+school with `lms-create-school.mjs` performs the same transfer.
 
 ## Optional Redis school/course cache
 
@@ -51,8 +65,9 @@ Set `REDIS_URL=redis://127.0.0.1:6379/0` in the server `.env`, or
 The client uses bounded RESP2 TCP/TLS requests and fails open to the DB if
 Redis is unavailable. There is a short circuit breaker during outages.
 
-Cached: the public school directory and published per-school course *base*
-(the same catalog metadata for everyone). Never cached: authentication,
+Cached: published per-school course *base*
+(the same catalog metadata for everyone). The public school directory reads
+directly from the primary database. Never cached: authentication,
 member visibility decisions, a learner's enrollment/progress/likes, signed
 lesson playback links, or mentor-specific course visibility. Redis entries
 expire within 30–60 seconds; local hot copies are shorter. School changes,
