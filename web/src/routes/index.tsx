@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import heroImg from "@/assets/gallery-learners.jpg";
-import { MINI_APPS } from "@/data/mini-apps";
+import { OTHER_PROGRAMMES } from "@/data/mini-apps";
 import {
   APPROACH,
   FACILITATORS,
@@ -30,23 +30,25 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Seven mini apps bringing digital tools together in the Nelsen Savannah ecosystem.",
+          "Other programmes bringing digital tools together across the Nelsen Savannah ecosystem.",
       },
       { property: "og:title", content: "Nelsen Savannah" },
       {
         property: "og:description",
         content:
-          "Seven mini apps bringing digital tools together in the Nelsen Savannah ecosystem.",
+          "Other programmes bringing digital tools together across the Nelsen Savannah ecosystem.",
       },
     ],
   }),
   component: Index,
 });
 
-const FEATURED_PROGRAMS = MINI_APPS.slice(0, 3);
+const FEATURED_PROGRAMS = OTHER_PROGRAMMES.filter((programme) =>
+  ["buffalo", "morans", "fsate"].includes(programme.id),
+);
 
 const PATHWAYS = [
-  { value: "7", label: "mini apps", icon: GraduationCap },
+  { value: "7", label: "other programmes", icon: GraduationCap },
   { value: "Nairobi", label: "innovation hub", icon: MapPin },
   { value: String(FACILITATORS.length), label: "lead facilitators", icon: Share2 },
   { value: "Project-based", label: "practical learning", icon: Laptop },
@@ -79,7 +81,7 @@ function Index() {
                 to="/programs"
                 className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ember-gradient px-6 py-3 text-sm font-semibold text-maroon-foreground shadow-ember-glow transition duration-300 hover:-translate-y-0.5 hover:opacity-95"
               >
-                Explore mini apps
+                Explore other programmes
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
@@ -160,14 +162,14 @@ function Index() {
         </div>
       </section>
 
-      {/* Featured mini apps */}
+      {/* Other programmes */}
       <section className="border-b border-hairline">
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="eyebrow text-brick">Inside the ecosystem</p>
               <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-                One home. Seven mini apps.
+                One home. Seven other programmes.
               </h2>
               <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">
                 A growing collection of tools, each with its own identity, brought together through
@@ -178,7 +180,7 @@ function Index() {
               to="/programs"
               className="group inline-flex items-center gap-2 text-sm font-semibold text-brick transition-colors hover:text-ember"
             >
-              View all mini apps
+              View all programmes
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
@@ -192,7 +194,7 @@ function Index() {
                 <div className="flex h-44 items-center justify-center bg-cream-deep p-7">
                   <img
                     src={app.image}
-                    alt={`${app.name} mini app icon`}
+                    alt={`${app.name} programme logo`}
                     width={144}
                     height={144}
                     loading="lazy"
@@ -202,15 +204,21 @@ function Index() {
                 <div className="flex items-center justify-between gap-3 p-6">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brick">
-                      Mini app · 0{index + 1}
+                      Other programme · 0{index + 1}
                     </p>
                     <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">
                       {app.name}
                     </h3>
                   </div>
-                  <span className="rounded-full border border-hairline px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                    Coming soon
-                  </span>
+                  {app.url ? (
+                    <a href={app.url} target="_blank" rel="noreferrer" className="rounded-full bg-ember px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">
+                      Visit programme
+                    </a>
+                  ) : (
+                    <span className="rounded-full border border-hairline px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                      More details soon
+                    </span>
+                  )}
                 </div>
               </article>
             ))}
@@ -347,7 +355,7 @@ function Index() {
             to="/programs"
             className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-ochre px-6 py-3 text-sm font-semibold text-ink transition duration-300 hover:-translate-y-0.5 hover:brightness-105"
           >
-            Explore mini apps
+            Explore other programmes
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
