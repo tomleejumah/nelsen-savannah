@@ -5,7 +5,7 @@ import { ORG } from "@/data/site";
 /** Site-wide marketing footer — keep identical on every route via `__root`. */
 export function Footer() {
   return (
-    <footer className="border-y border-hairline bg-cream text-ink">
+    <footer className="site-footer border-y border-hairline bg-cream text-ink">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p>
           © {new Date().getFullYear()} {ORG.legal}
