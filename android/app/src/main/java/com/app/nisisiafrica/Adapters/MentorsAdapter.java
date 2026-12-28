@@ -62,7 +62,6 @@ public class MentorsAdapter extends PagingDataAdapter<MentorItem, MentorsAdapter
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 2);
         MentorItem item = getItem(position);
         if (item != null) {
             holder.bind(item);

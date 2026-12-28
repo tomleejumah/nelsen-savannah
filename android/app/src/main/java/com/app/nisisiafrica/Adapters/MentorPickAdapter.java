@@ -58,7 +58,6 @@ public class MentorPickAdapter extends RecyclerView.Adapter<MentorPickAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 2);
         MentorItem m = items.get(position);
         holder.name.setText(m.getMentorName() != null && !m.getMentorName().isEmpty()
                 ? m.getMentorName() : "Mentor");
