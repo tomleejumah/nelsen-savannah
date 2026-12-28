@@ -782,6 +782,7 @@ export async function getLessonById(uid, lessonId) {
         },
       };
     } catch (err) {
+      if (err?.status && err.status < 500) throw err;
       console.error("[lms-lesson] primary failed:", err.message);
     }
   }

@@ -382,6 +382,19 @@ export async function patchLessonProgress(profile, lessonId, body = {}) {
     throw err;
   }
 
+  const revoked = await dbGet(
+    `SELECT e.status, e.expires_at FROM entitlements e
+     JOIN track_pricing tp ON tp.track_id = e.track_id
+     WHERE e.uid = ? AND e.track_id = ? AND tp.active = 1 AND tp.amount_minor > 0`,
+    [profile.uid, lesson.track_id],
+  );
+  if (revoked && (revoked.status !== "active" ||
+      (revoked.expires_at != null && Number(revoked.expires_at) <= Date.now()))) {
+    const err = new Error("Payment required");
+    err.status = 402;
+    throw err;
+  }
+
   const { assertLessonMilestoneAvailable } = await import(
     "./lmsLearningCommerceService.js"
   );

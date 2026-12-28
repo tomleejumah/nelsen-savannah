@@ -17,6 +17,8 @@ import diditRoute from "./routes/diditRoute.js";
 import lmsRoutes from "./routes/lms.js";
 import inquiryRoutes from "./routes/inquiries.js";
 import mediaRoutes from "./routes/media.js";
+import paymentRoutes, { paymentWebhook } from "./routes/payments.js";
+import { startPaymentReconciliation } from "./services/payments/paymentService.js";
 
 const UPLOAD_DIR =
   process.env.UPLOAD_DIR || path.join(ROOT, "uploads");
@@ -34,7 +36,14 @@ app.use(
     credentials: true,
   }),
 );
+// Payment webhooks must retain the raw body for signature verification.
+app.post(
+  "/payments/webhooks/:provider",
+  express.raw({ type: "application/json", limit: "256kb" }),
+  paymentWebhook,
+);
 app.use(express.json());
+app.use("/lms/payments", paymentRoutes);
 
 // Health check
 app.get("/health", (req, res) => {
@@ -131,6 +140,7 @@ async function start() {
   startMediaReaper();
   startYouTubeLiveSync();
   startStoryViewReceiptReaper();
+  startPaymentReconciliation();
   // Repair course chat access after transient Firestore outages or missed hooks.
   // One process should own this loop in multi-instance deployments.
   if (process.env.COURSE_CHAT_RECONCILE !== "0") {

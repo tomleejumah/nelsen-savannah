@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { paymentDescription } from "./payments/paymentService.js";
 import { dbAll, dbGet, dbRun, getPrimaryEngine } from "../db/lmsDb.js";
 import { isSuperAdmin, normalizeRole } from "../constants/lmsRoles.js";
 import { loadUserRole } from "../middleware/lmsRoles.js";
@@ -214,7 +215,7 @@ export async function assertEnrollmentEntitlement(uid, trackId) {
     trackId,
     price,
     payment: {
-      provider: "demo",
+      ...paymentDescription(),
       checkoutEndpoint: "/lms/checkout",
       method: "POST",
     },
@@ -223,91 +224,17 @@ export async function assertEnrollmentEntitlement(uid, trackId) {
 }
 
 export async function checkout(profile, body = {}) {
-  const trackId = required(body.trackId, "trackId");
-  await upsertUserFromToken(profile);
-  const track = await dbGet(
-    "SELECT track_id, school_id FROM tracks WHERE track_id = ? AND published = 1",
-    [trackId],
-  );
-  if (!track) {
-    const err = new Error("Track not found");
-    err.status = 404;
-    throw err;
-  }
-  const price = await getTrackPrice(trackId);
-  if (!price.isPaid) {
-    const err = new Error("Track is free; enroll directly");
-    err.status = 400;
-    throw err;
-  }
-  const current = await dbGet(
-    `SELECT e.purchase_id, p.created_at FROM entitlements e
-     JOIN purchases p ON p.purchase_id = e.purchase_id
-     WHERE e.uid = ? AND e.track_id = ? AND e.status = 'active'`,
-    [profile.uid, trackId],
-  );
-  if (current) {
-    return {
-      source: source(),
-      data: {
-        purchaseId: current.purchase_id,
-        trackId,
-        status: "paid",
-        entitlement: { status: "active" },
-        alreadyOwned: true,
-      },
-    };
-  }
-  const purchaseId = id("pur");
-  const now = Date.now();
-  await dbRun(
-    `INSERT INTO purchases (
-      purchase_id, uid, school_id, track_id, currency, amount_minor,
-      status, provider, provider_reference, created_at, paid_at
-    ) VALUES (?, ?, ?, ?, ?, ?, 'paid', 'demo', ?, ?, ?)`,
-    [
-      purchaseId,
-      profile.uid,
-      track.school_id || "nelsen-digital",
-      trackId,
-      price.currency,
-      price.amountMinor,
-      body.paymentReference || purchaseId,
-      now,
-      now,
-    ],
-  );
-  await dbRun(
-    `INSERT INTO entitlements
-      (uid, track_id, purchase_id, status, granted_at, expires_at)
-     VALUES (?, ?, ?, 'active', ?, NULL)
-     ON CONFLICT(uid, track_id) DO UPDATE SET
-       purchase_id = excluded.purchase_id,
-       status = 'active',
-       granted_at = excluded.granted_at,
-       expires_at = NULL`,
-    [profile.uid, trackId, purchaseId, now],
-  );
-  return {
-    source: source(),
-    data: {
-      purchaseId,
-      trackId,
-      status: "paid",
-      amountMinor: price.amountMinor,
-      currency: price.currency,
-      provider: "demo",
-      paidAt: now,
-      entitlement: { status: "active", grantedAt: now },
-    },
-  };
+  const { createCheckout } = await import("./payments/paymentService.js");
+  return { source: source(), data: await createCheckout(profile, body) };
 }
 
 export async function listMyPurchases(uid) {
   const rows = await dbAll(
     `SELECT p.*, t.title AS course_title,
-            e.status AS entitlement_status, e.granted_at, e.expires_at
+            e.status AS entitlement_status, e.granted_at, e.expires_at,
+            o.channel AS payment_channel
      FROM purchases p
+     LEFT JOIN payment_orders o ON o.purchase_id = p.purchase_id
      JOIN tracks t ON t.track_id = p.track_id
      LEFT JOIN entitlements e
        ON e.purchase_id = p.purchase_id AND e.uid = p.uid
@@ -327,6 +254,7 @@ export async function listMyPurchases(uid) {
         status: row.status,
         provider: row.provider,
         providerReference: row.provider_reference || null,
+        channel: row.payment_channel || null,
         createdAt: Number(row.created_at),
         paidAt: row.paid_at ? Number(row.paid_at) : null,
         entitlement: row.entitlement_status

@@ -14,6 +14,7 @@ export const authenticateUser = async (req, res, next) => {
       email: decodedToken.email || '',
       displayName: decodedToken.name || '',
       photoUrl: decodedToken.picture || '',
+      anonymous: decodedToken.firebase?.sign_in_provider === 'anonymous',
     };
     next();
   } catch (error) {

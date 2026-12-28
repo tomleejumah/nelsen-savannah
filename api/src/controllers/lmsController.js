@@ -97,6 +97,20 @@ export async function patchActiveSchool(req, res) {
 
 export async function getSchoolMoney(req, res) {
   try {
+    const { loadUserRole } = await import("../middleware/lmsRoles.js");
+    const { isSuperAdmin } = await import("../constants/lmsRoles.js");
+    const role = await loadUserRole(req.user.uid);
+    if (!isSuperAdmin(role)) {
+      const { dbGet } = await import("../db/lmsDb.js");
+      const membership = await dbGet(
+        `SELECT id FROM school_memberships
+         WHERE uid = ? AND school_id = ? AND status = 'active' AND role = 'SchoolAdmin'`,
+        [req.user.uid, req.params.id],
+      );
+      if (!membership) {
+        return lmsErr(res, "You cannot view finances for this school", 403, getPrimaryEngine());
+      }
+    }
     const { schoolMoneyStub } = await import(
       "../services/lmsMembershipService.js"
     );
@@ -871,7 +885,10 @@ export const submitQuiz = handle("[POST /lms/lessons/:lessonId/quiz]", async (re
 
 export const postCheckout = handle("[POST /lms/checkout]", async (req) => {
   const svc = await import("../services/lmsLearningCommerceService.js");
-  const result = await svc.checkout(profileFromReq(req), req.body || {});
+  const result = await svc.checkout(
+    { ...profileFromReq(req), anonymous: Boolean(req.user.anonymous) },
+    req.body || {},
+  );
   return { ...result, status: 201 };
 });
 
