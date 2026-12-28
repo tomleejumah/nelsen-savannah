@@ -28,18 +28,23 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Seven mini apps bringing digital tools together in the Nelsen Savannah ecosystem.",
+          "Discover other programmes across the Nelsen Savannah ecosystem.",
       },
       { property: "og:title", content: "Nelsen Savannah" },
       {
         property: "og:description",
         content:
-          "Seven mini apps bringing digital tools together in the Nelsen Savannah ecosystem.",
+          "Discover other programmes across the Nelsen Savannah ecosystem.",
       },
     ],
   }),
   component: Index,
 });
+
+const FEATURED_PROGRAMMES = [
+  ...MINI_APPS.filter((app) => app.url),
+  ...MINI_APPS.filter((app) => !app.url),
+].slice(0, 3);
 
 const AUDIENCES = [
   { title: "For learners", text: "Pick a course, build a project and show your work.", to: "/learning", image: workshopImg, tone: "bg-ochre/30" },
@@ -99,12 +104,12 @@ function Index() {
         </div>
       </section>
 
-      {/* Mini apps */}
+      {/* Other programmes */}
       <section className="border-y border-hairline">
         <div className="mx-auto max-w-6xl px-5 py-16 text-center sm:px-8">
-          <h2 className="font-display text-3xl font-semibold sm:text-4xl">One home, {MINI_APPS.length} mini apps</h2>
-          <ul className="mt-10 flex flex-wrap justify-center gap-4">
-            {MINI_APPS.map((app) => {
+          <h2 className="font-display text-3xl font-semibold sm:text-4xl">Other programmes</h2>
+          <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:max-w-3xl sm:mx-auto">
+            {FEATURED_PROGRAMMES.map((app) => {
               const tile = (
                 <>
                   <img src={app.image} alt="" width={64} height={64} className="h-16 w-16 rounded-2xl" />
@@ -112,7 +117,7 @@ function Index() {
                   <span className="text-xs text-muted-foreground">{app.url ? "Open" : "Coming soon"}</span>
                 </>
               );
-              const box = "flex w-36 flex-col items-center rounded-2xl border border-hairline bg-card p-4";
+              const box = "flex h-full w-full flex-col items-center rounded-2xl border border-hairline bg-card p-6";
               return (
                 <li key={app.id}>
                   {app.url ? (
@@ -124,6 +129,9 @@ function Index() {
               );
             })}
           </ul>
+          <Link to="/programs" className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline bg-card px-6 text-sm font-semibold text-brick hover:border-brick">
+            View all <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 
@@ -257,7 +265,7 @@ function Index() {
             to="/programs"
             className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-ochre px-6 py-3 text-sm font-semibold text-ink transition duration-300 hover:-translate-y-0.5 hover:brightness-105"
           >
-            Explore mini apps
+            Explore other programmes
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>

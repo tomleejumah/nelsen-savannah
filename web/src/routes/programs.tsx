@@ -11,23 +11,23 @@ import { MINI_APPS } from "@/data/mini-apps";
 export const Route = createFileRoute("/programs")({
   head: () => ({
     meta: [
-      { title: "Mini apps | Nelsen Savannah" },
+      { title: "Other Programmes | Nelsen Savannah" },
       {
         name: "description",
         content:
-          "Explore the digital tools and mini apps in the Nelsen Savannah ecosystem.",
+          "Explore other programmes across the Nelsen Savannah ecosystem.",
       },
-      { property: "og:title", content: "Mini apps | Nelsen Savannah" },
+      { property: "og:title", content: "Other Programmes | Nelsen Savannah" },
       {
         property: "og:description",
-        content: "Seven mini apps from the Nelsen Savannah Android experience.",
+        content: "Discover other programmes in the Nelsen Savannah ecosystem.",
       },
     ],
   }),
   component: ProgramsLayout,
 });
 
-/** Parent of /programs/$slug — render child detail or the mini-app catalogue. */
+/** Parent of /programs/$slug — render child detail or the other programmes catalogue. */
 function ProgramsLayout() {
   const childMatches = useChildMatches();
   if (childMatches.length > 0) return <Outlet />;
@@ -45,17 +45,17 @@ function ProgramsIndexPage() {
         <div className="relative mx-auto max-w-4xl text-center">
           <p className="eyebrow text-ember">Nelsen Savannah ecosystem</p>
           <h1 className="mt-4 text-4xl font-bold text-foreground sm:text-6xl">
-            A growing collection of mini apps.
+            Other programmes
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Explore the tools being brought together in the Nelsen Savannah app. Each mini app has
-            its own identity and a place in the wider ecosystem.
+            Discover the programmes connected to Nelsen Savannah. Each has its own identity and a
+            place in our wider ecosystem.
           </p>
         </div>
       </section>
 
       <section
-        aria-label="Nelsen Savannah mini apps"
+        aria-label="Other Nelsen Savannah programmes"
         className="mx-auto grid max-w-7xl gap-5 px-5 pb-8 pt-4 sm:px-8 sm:grid-cols-2 lg:grid-cols-3"
       >
         {MINI_APPS.map((app, i) => (
@@ -66,7 +66,7 @@ function ProgramsIndexPage() {
             <div className="flex min-h-56 items-center justify-center bg-muted/40 p-8">
               <img
                 src={app.image}
-                alt={`${app.name} mini app icon`}
+                alt={`${app.name} programme logo`}
                 width={176}
                 height={176}
                 loading="lazy"
@@ -76,13 +76,25 @@ function ProgramsIndexPage() {
             <div className="flex items-center justify-between gap-4 p-6">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ember">
-                  Mini app · 0{i + 1}
+                  Other programme · 0{i + 1}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-semibold">{app.name}</h2>
               </div>
-              <span className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                Coming soon
-              </span>
+              {app.url ? (
+                <a
+                  href={app.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open ${app.name}`}
+                  className="shrink-0 rounded-full bg-brick px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                >
+                  Open
+                </a>
+              ) : (
+                <span className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                  Coming soon
+                </span>
+              )}
             </div>
           </article>
         ))}
