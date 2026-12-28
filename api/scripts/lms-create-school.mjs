@@ -26,7 +26,7 @@ const USAGE = `Usage:
 
 Omit schoolId to generate one from the school name.
 Admin emails are optional and refer to existing Firebase users.
-Assigning admins makes the new school their active school.`;
+Assigning admins completely transfers them to the new school.`;
 
 function parseEmails(raw) {
   const emails = [
@@ -114,15 +114,14 @@ async function main() {
     throw new Error('School ID "catalog" is reserved.');
   }
 
+  const { transferUserToSchool, syncTransferredUser } = await import("../src/services/lmsSchoolTransfer.js");
   const { dbAll, dbGet, dbRun, initLmsDb } = await import("../src/db/lmsDb.js");
 
   // Resolve every admin before touching the database so a typo creates nothing.
   let admin = null;
-  let setUserRole = null;
   const admins = [];
   if (values.emails.length) {
     ({ default: admin } = await import("../src/config/firebase.js"));
-    ({ setUserRole } = await import("../src/services/lmsMeService.js"));
     for (const email of values.emails) {
       try {
         const user = await admin.auth().getUserByEmail(email);
@@ -183,52 +182,9 @@ async function main() {
   for (const user of admins) {
     try {
       const { uid, email, displayName } = user;
-      const time = Date.now();
-      const existingUser = await dbGet("SELECT uid FROM users_mirror WHERE uid = ?", [uid]);
-      if (!existingUser) {
-        await dbRun(
-          `INSERT INTO users_mirror
-            (uid, email, display_name, first_name, last_name, photo_url, created_at, updated_at)
-           VALUES (?, ?, ?, '', '', '', ?, ?)`,
-          [uid, email, displayName || email, time, time],
-        );
-      }
-      await dbRun(
-        `INSERT INTO school_memberships
-          (id, school_id, uid, email, role, status, display_name, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
-        [
-          `sm-${crypto.randomBytes(6).toString("hex")}`,
-          schoolId,
-          uid,
-          email,
-          ROLES.SchoolAdmin,
-          displayName,
-          time,
-          time,
-        ],
-      );
-      await dbRun(
-        `UPDATE users_mirror
-         SET school_id = ?, active_school_id = ?, updated_at = ?
-         WHERE uid = ?`,
-        [schoolId, schoolId, time, uid],
-      );
-
-      if (!user.isSuperAdmin) {
-        await setUserRole(uid, ROLES.SchoolAdmin);
-      }
-      await admin.database().ref(`lms/users/${uid}`).update({
-        email,
-        displayName,
-        userRole: user.isSuperAdmin ? ROLES.SuperAdmin : ROLES.SchoolAdmin,
-        schoolId,
-        activeSchoolId: schoolId,
-        updatedAt: admin.database.ServerValue.TIMESTAMP,
-      });
-      if (!user.isSuperAdmin) {
-        await admin.database().ref(`roles/${uid}`).set(ROLES.SchoolAdmin);
-      }
+      const transfer = { uid, email, displayName, schoolId, role: ROLES.SchoolAdmin };
+      const result = await transferUserToSchool(transfer);
+      await syncTransferredUser(transfer, result);
       console.log(`OK  ${email} → ${schoolId} / ${ROLES.SchoolAdmin} (${uid})`);
     } catch (err) {
       failed++;

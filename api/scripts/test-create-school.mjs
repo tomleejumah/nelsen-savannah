@@ -56,6 +56,13 @@ export default {
     getUser: async (uid) => Object.values(users).find((u) => u.uid === uid),
   }),
   database,
+  firestore: () => ({
+    collection: () => ({
+      where: () => ({ get: async () => ({ docs: [] }) }),
+      doc: () => ({ exists: false }),
+    }),
+    runTransaction: async (fn) => fn({ get: async () => ({ exists: false }) }),
+  }),
 };
 `,
     );

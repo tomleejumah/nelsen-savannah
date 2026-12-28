@@ -21,7 +21,7 @@ import { loadUserRole } from "../middleware/lmsRoles.js";
 import { setUserRole } from "./lmsMeService.js";
 import { inviteUrlForToken } from "./lmsMembershipService.js";
 import { notifySchoolDecisionEmail } from "./inquiryEmail.js";
-import { redisGetJson, redisSetJson, redisDelete, SCHOOL_CACHE_KEY } from "./lmsRedisCache.js";
+import { redisDelete, SCHOOL_CACHE_KEY } from "./lmsRedisCache.js";
 
 function slugify(name) {
   return String(name || "school")
@@ -167,32 +167,15 @@ export async function listSchools(actorUid) {
 }
 
 /** Any signed-in user — school picker / Explore other schools. */
-// Public directory only: never cache membership/role-specific school data.
-// Redis shares the snapshot across API workers; local cache is a 5s hot path.
-const schoolCatalogCache = { expiresAt: 0, schools: null };
+// Public directory only: never expose membership/role-specific school data.
 export async function invalidateSchoolCatalogCache() {
-  schoolCatalogCache.expiresAt = 0;
-  schoolCatalogCache.schools = null;
   await redisDelete(SCHOOL_CACHE_KEY);
 }
 
 export async function listSchoolsCatalog(_actorUid) {
-  const now = Date.now();
-  if (schoolCatalogCache.schools && now < schoolCatalogCache.expiresAt) {
-    return { source: getPrimaryEngine(), data: { schools: schoolCatalogCache.schools } };
-  }
-  const redisSchools = await redisGetJson(SCHOOL_CACHE_KEY);
-  if (Array.isArray(redisSchools)) {
-    schoolCatalogCache.schools = redisSchools;
-    schoolCatalogCache.expiresAt = Date.now() + 5_000;
-    return { source: getPrimaryEngine(), data: { schools: redisSchools } };
-  }
+  // Read the primary database so schools created by admin scripts appear immediately.
   const rows = await dbAll("SELECT * FROM schools ORDER BY name ASC");
-  const schools = rows.map(mapSchool);
-  schoolCatalogCache.schools = schools;
-  schoolCatalogCache.expiresAt = Date.now() + 5_000;
-  await redisSetJson(SCHOOL_CACHE_KEY, schools, 60);
-  return { source: getPrimaryEngine(), data: { schools } };
+  return { source: getPrimaryEngine(), data: { schools: rows.map(mapSchool) } };
 }
 
 export async function createSchool(actorUid, body = {}) {

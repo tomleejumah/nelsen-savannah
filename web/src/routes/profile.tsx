@@ -5,6 +5,7 @@ import {
   updateProfile,
   type User,
 } from "firebase/auth";
+
 import {
   BookOpen,
   Building2,
@@ -107,6 +108,38 @@ function ProfilePage() {
       }
     });
   }, [load]);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    let inFlight = false;
+    const gen = getAuthGeneration();
+    const refresh = async () => {
+      if (inFlight || document.visibilityState === "hidden") return;
+      inFlight = true;
+      try {
+        const token = await user.getIdToken();
+        const envelope = await fetchLmsMe(token);
+        if (!cancelled && gen === getAuthGeneration() && envelope.ok && envelope.data) {
+          setMe(envelope.data);
+        }
+      } catch {
+        // Preserve the displayed profile if a background refresh fails.
+      } finally {
+        inFlight = false;
+      }
+    };
+    const onVisible = () => void refresh();
+    const timer = window.setInterval(onVisible, 30000);
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user]);
 
   async function onSaveName(e: FormEvent) {
     e.preventDefault();

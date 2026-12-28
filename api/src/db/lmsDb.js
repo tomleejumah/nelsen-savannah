@@ -21,9 +21,127 @@ let engine = null; // "postgres" | "sqlite"
 let sqlite = null;
 let sqlitePath = null;
 let pgPool = null;
+let sqlEngine = null;
+let sqliteVersion = null;
+let sqliteLock = null;
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
+}
+
+function fileVersion(st) {
+  return `${st.dev}:${st.ino}:${st.size}:${st.mtimeNs}:${st.ctimeNs}`;
+}
+
+function readSqliteFile() {
+  const fd = fs.openSync(sqlitePath, "r");
+  try {
+    const version = fileVersion(fs.fstatSync(fd, { bigint: true }));
+    return { data: fs.readFileSync(fd), version };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+// Admin scripts and the API are separate processes. Reload whenever another
+// process atomically replaces the database file.
+function refreshSqlite() {
+  if (!sqlite || !sqlitePath) return;
+  let st;
+  try {
+    st = fs.statSync(sqlitePath, { bigint: true });
+  } catch (err) {
+    if (err.code === "ENOENT") {
+      throw new Error("LMS SQLite file is missing; refusing to overwrite it");
+    }
+    throw err;
+  }
+  if (fileVersion(st) === sqliteVersion) return;
+  const { data, version } = readSqliteFile();
+  const next = new sqlEngine.Database(data);
+  try {
+    next.run("PRAGMA foreign_keys = ON;");
+  } catch (err) {
+    next.close();
+    throw err;
+  }
+  const previous = sqlite;
+  sqlite = next;
+  sqliteVersion = version;
+  previous.close();
+}
+
+function recoverStaleSqliteLock(lockPath) {
+  const guard = `${lockPath}.recovery`;
+  try {
+    fs.mkdirSync(guard, { mode: 0o700 });
+  } catch (err) {
+    if (err.code === "EEXIST") return;
+    throw err;
+  }
+  try {
+    const content = fs.readFileSync(lockPath, "utf8");
+    const pid = Number(content.split(":")[0]);
+    if (!Number.isInteger(pid) || pid <= 0) return;
+    try {
+      process.kill(pid, 0);
+    } catch (err) {
+      if (err.code === "ESRCH") fs.unlinkSync(lockPath);
+    }
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  } finally {
+    fs.rmdirSync(guard);
+  }
+}
+
+function tryAcquireSqliteLock() {
+  const lockPath = `${sqlitePath}.lock`;
+  const token = `${process.pid}:${Math.random().toString(36).slice(2)}-${Date.now()}`;
+  const temp = `${lockPath}.${token.replace(":", "-")}`;
+  try {
+    fs.writeFileSync(temp, token, { mode: 0o600, flag: "wx" });
+    // Linking publishes a complete lock file atomically.
+    fs.linkSync(temp, lockPath);
+    sqliteLock = { lockPath, token };
+    return true;
+  } catch (err) {
+    if (err.code !== "EEXIST") throw err;
+    recoverStaleSqliteLock(lockPath);
+    return false;
+  } finally {
+    try {
+      fs.unlinkSync(temp);
+    } catch (err) {
+      if (err.code !== "ENOENT") throw err;
+    }
+  }
+}
+
+function releaseSqliteLock() {
+  if (!sqliteLock) return;
+  const { lockPath, token } = sqliteLock;
+  sqliteLock = null;
+  try {
+    if (fs.readFileSync(lockPath, "utf8") === token) fs.unlinkSync(lockPath);
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+}
+
+process.once("exit", () => {
+  try {
+    releaseSqliteLock();
+  } catch {
+    /* process is exiting */
+  }
+});
+
+async function waitForSqliteLock(started) {
+  if (Date.now() - started > 15000) {
+    throw new Error("Timed out waiting for another process to finish writing the LMS database");
+  }
+  await new Promise((resolve) => setTimeout(resolve, 5 + Math.floor(Math.random() * 10)));
 }
 
 // sql.js writes the whole SQLite file on every commit. Never overwrite the
@@ -40,6 +158,7 @@ function persistSqlite() {
     fs.closeSync(fd);
     fd = undefined;
     fs.renameSync(tempPath, sqlitePath);
+    sqliteVersion = fileVersion(fs.statSync(sqlitePath, { bigint: true }));
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
     if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
@@ -933,26 +1052,35 @@ async function initSqlite() {
   const SQL = await initSqlJs({
     locateFile: (file) => path.join(sqlJsDist, file),
   });
+  sqlEngine = SQL;
 
-  if (fs.existsSync(sqlitePath)) {
-    sqlite = new SQL.Database(fs.readFileSync(sqlitePath));
-  } else {
-    // If a prior dataset was backed up, absence of its live file is an
-    // incident, NOT permission to silently reinitialize the entire LMS.
-    const backupDir = path.join(dataDir, "backups");
-    const hasPriorBackup = fs.existsSync(backupDir) &&
-      fs.readdirSync(backupDir).some((name) => /^lms-.*\.sqlite$/.test(name));
-    if (hasPriorBackup || process.env.LMS_REQUIRE_EXISTING_DB === "1") {
-      throw new Error(
-        "LMS SQLite file is missing; refusing to create a new database while existing data is expected",
-      );
+  const started = Date.now();
+  while (!tryAcquireSqliteLock()) await waitForSqliteLock(started);
+  try {
+    if (fs.existsSync(sqlitePath)) {
+      const { data, version } = readSqliteFile();
+      sqlite = new SQL.Database(data);
+      sqliteVersion = version;
+    } else {
+      // If a prior dataset was backed up, absence of its live file is an
+      // incident, NOT permission to silently reinitialize the entire LMS.
+      const backupDir = path.join(dataDir, "backups");
+      const hasPriorBackup = fs.existsSync(backupDir) &&
+        fs.readdirSync(backupDir).some((name) => /^lms-.*\.sqlite$/.test(name));
+      if (hasPriorBackup || process.env.LMS_REQUIRE_EXISTING_DB === "1") {
+        throw new Error(
+          "LMS SQLite file is missing; refusing to create a new database while existing data is expected",
+        );
+      }
+      sqlite = new SQL.Database();
     }
-    sqlite = new SQL.Database();
+    sqlite.run("PRAGMA foreign_keys = ON;");
+    sqlite.exec(SQLITE_SCHEMA);
+    persistSqlite();
+    engine = "sqlite";
+  } finally {
+    releaseSqliteLock();
   }
-  sqlite.run("PRAGMA foreign_keys = ON;");
-  sqlite.exec(SQLITE_SCHEMA);
-  persistSqlite();
-  engine = "sqlite";
   await ensureMigrations();
 }
 
@@ -1031,6 +1159,7 @@ function currentPgTransaction() {
 export async function dbGet(sql, params = []) {
   if (engine === "sqlite") {
     while (sqliteBlocked()) await activeSqliteTx.done;
+    if (!activeSqliteTx) refreshSqlite();
     return sqliteGet(sql, params);
   }
   const res = await (currentPgTransaction() || pgPool).query(toPg(sql), params);
@@ -1041,6 +1170,7 @@ export async function dbGet(sql, params = []) {
 export async function dbAll(sql, params = []) {
   if (engine === "sqlite") {
     while (sqliteBlocked()) await activeSqliteTx.done;
+    if (!activeSqliteTx) refreshSqlite();
     return sqliteAll(sql, params);
   }
   const res = await (currentPgTransaction() || pgPool).query(toPg(sql), params);
@@ -1050,11 +1180,25 @@ export async function dbAll(sql, params = []) {
 /** Run INSERT/UPDATE/DELETE */
 export async function dbRun(sql, params = []) {
   if (engine === "sqlite") {
-    while (sqliteBlocked()) await activeSqliteTx.done;
-    sqlite.run(sql, params);
-    const changes = sqlite.getRowsModified();
-    if (!activeSqliteTx) persistSqlite();
-    return { changes };
+    const started = Date.now();
+    for (;;) {
+      while (sqliteBlocked()) await activeSqliteTx.done;
+      if (activeSqliteTx) {
+        sqlite.run(sql, params);
+        return { changes: sqlite.getRowsModified() };
+      }
+      if (tryAcquireSqliteLock()) break;
+      await waitForSqliteLock(started);
+    }
+    try {
+      refreshSqlite();
+      sqlite.run(sql, params);
+      const changes = sqlite.getRowsModified();
+      persistSqlite();
+      return { changes };
+    } finally {
+      releaseSqliteLock();
+    }
   }
   return (currentPgTransaction() || pgPool).query(toPg(sql), params);
 }
@@ -1069,11 +1213,17 @@ export async function dbTransaction(fn) {
   if (existing?.active) return fn();
 
   if (engine === "sqlite") {
-    while (activeSqliteTx) await activeSqliteTx.done;
+    const started = Date.now();
+    for (;;) {
+      while (activeSqliteTx) await activeSqliteTx.done;
+      if (tryAcquireSqliteLock()) break;
+      await waitForSqliteLock(started);
+    }
     let release;
     const ctx = { active: true, done: new Promise((resolve) => { release = resolve; }) };
     activeSqliteTx = ctx;
     try {
+      refreshSqlite();
       sqlite.run("BEGIN");
       const result = await transactionContext.run(ctx, fn);
       sqlite.run("COMMIT");
@@ -1085,7 +1235,11 @@ export async function dbTransaction(fn) {
     } finally {
       ctx.active = false;
       activeSqliteTx = null;
-      release();
+      try {
+        releaseSqliteLock();
+      } finally {
+        release();
+      }
     }
   }
 
