@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { User } from "firebase/auth";
 
-import { checkoutTrack, enrollInTrack } from "@/lib/lmsApi";
+import { checkoutTrack, enrollInTrack, type PaymentConfig } from "@/lib/lmsApi";
 
 export function formatTrackPrice(price?: {
   isPaid?: boolean;
@@ -17,6 +17,8 @@ type PaywallState = {
   trackId: string;
   title?: string;
   price: { isPaid: boolean; amountMinor: number; currency: string };
+  payment?: Partial<PaymentConfig>;
+  needsEmail?: boolean;
 };
 
 export function useEnrollPaywall(
@@ -26,6 +28,7 @@ export function useEnrollPaywall(
   const [paywall, setPaywall] = useState<PaywallState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const paying = useRef(false);
 
   async function enroll(trackId: string, title?: string) {
     if (!user) return;
@@ -41,7 +44,7 @@ export function useEnrollPaywall(
       }
       const price = result.data?.price;
       if (result.data?.code === "TRACK_PAYMENT_REQUIRED" && price) {
-        setPaywall({ trackId, title, price });
+        setPaywall({ trackId, title, price, payment: result.data?.payment });
         return;
       }
       setError(result.error || "Enroll failed");
@@ -53,15 +56,35 @@ export function useEnrollPaywall(
   }
 
   async function payAndEnroll() {
-    if (!user || !paywall) return;
+    if (!user || !paywall || paying.current) return;
+    paying.current = true;
     setBusy(true);
     setError(null);
+    let redirecting = false;
     try {
+      const emailInput = document.getElementById("payment-receipt-email") as HTMLInputElement | null;
       const token = await user.getIdToken();
-      const paid = await checkoutTrack(token, paywall.trackId);
-      if (!paid.ok) {
+      const paid = await checkoutTrack(token, paywall.trackId, {
+        expectedAmountMinor: paywall.price.amountMinor,
+        expectedCurrency: paywall.price.currency,
+        ...(emailInput?.value.trim() ? { email: emailInput.value.trim() } : {}),
+      });
+      if (!paid.ok || !paid.data) {
+        if (paid.data?.code === "EMAIL_REQUIRED") {
+          setPaywall({ ...paywall, needsEmail: true });
+        }
         setError(paid.error || "Checkout failed");
         return;
+      }
+      if (paid.data.status === "pending" && paid.data.checkoutUrl) {
+        const url = new URL(paid.data.checkoutUrl);
+        if (url.protocol !== "https:") throw new Error("The payment provider returned an invalid link.");
+        redirecting = true;
+        window.location.assign(url.toString());
+        return;
+      }
+      if (paid.data.status !== "paid") {
+        throw new Error("Your payment has not been confirmed. Check your purchases in your profile.");
       }
       const enrolled = await enrollInTrack(token, paywall.trackId);
       if (!enrolled.ok) {
@@ -73,7 +96,10 @@ export function useEnrollPaywall(
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout failed");
     } finally {
-      setBusy(false);
+      if (!redirecting) {
+        paying.current = false;
+        setBusy(false);
+      }
     }
   }
 
@@ -93,42 +119,78 @@ export function EnrollPaywallModal({
   onClose: () => void;
   onPay: () => void;
 }) {
+  const payment = paywall.payment;
+  const unavailable = payment?.available === false;
+  const demo = payment?.provider === "demo";
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
-      <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-elevated">
-        <p className="eyebrow text-ember">Paywall</p>
-        <h2 className="mt-2 font-display text-xl font-semibold">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="course-checkout-title"
+        className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-elevated"
+      >
+        <p className="eyebrow text-ember">Checkout</p>
+        <h2 id="course-checkout-title" className="mt-2 font-display text-xl font-semibold">
           Unlock {paywall.title || "this track"}
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Demo checkout — no live card or M-Pesa yet. Paying records access so you
-          can enroll and see the purchase on your profile.
+          {unavailable
+            ? "Online payments are temporarily unavailable. Please try again later."
+            : demo
+              ? "Development checkout. No money will be charged."
+              : `Complete your payment securely with ${payment?.displayName || "our payment provider"}. You'll be enrolled automatically after your payment is confirmed.`}
         </p>
-        <p className="mt-4 font-display text-2xl font-semibold">
-          {formatTrackPrice(paywall.price)}
-        </p>
+        {payment?.mode === "test" ? (
+          <p className="mt-3 rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900">
+            Test mode — use test payment details only.
+          </p>
+        ) : null}
+        <div className="mt-5 flex items-center justify-between rounded-2xl bg-muted/50 p-4">
+          <span className="text-sm text-muted-foreground">One-time course payment</span>
+          <p className="font-display text-2xl font-semibold">
+            {formatTrackPrice(paywall.price)}
+          </p>
+        </div>
+        {paywall.needsEmail ? (
+          <label className="mt-4 block text-sm">
+            Email for your receipt
+            <input
+              id="payment-receipt-email"
+              type="email"
+              autoComplete="email"
+              required
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2"
+            />
+          </label>
+        ) : null}
         {error ? (
-          <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p role="alert" className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {error}
           </p>
         ) : null}
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || unavailable}
             onClick={onPay}
             className="rounded-full bg-ember-gradient px-5 py-2 text-sm font-semibold text-maroon-foreground disabled:opacity-60"
           >
-            {busy ? "Processing…" : "Pay (demo) & enroll"}
+            {busy ? "Processing…" : demo ? "Complete test enrollment" : "Continue to payment"}
           </button>
           <button
             type="button"
+            disabled={busy}
             onClick={onClose}
-            className="rounded-full border border-border px-4 py-2 text-sm"
+            className="rounded-full border border-border px-4 py-2 text-sm disabled:opacity-60"
           >
             Cancel
           </button>
         </div>
+        <p className="mt-4 text-xs text-muted-foreground">
+          By continuing, you agree to our{" "}
+          <a href="/refund-policy" className="underline">refund policy</a>.
+        </p>
       </div>
     </div>
   );

@@ -18,15 +18,22 @@ import { Route as InvestRouteImport } from './routes/invest'
 import { Route as LearningRouteImport } from './routes/learning'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MediaRouteImport } from './routes/media'
+import { Route as PaymentResultRouteImport } from './routes/payment-result'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgramsRouteImport } from './routes/programs'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as SchoolRouteImport } from './routes/school'
+import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as TeachRouteImport } from './routes/teach'
 import { Route as TourismRouteImport } from './routes/tourism'
+import { Route as CoursesTrackIdRouteImport } from './routes/courses.$trackId'
+import { Route as GroupsGroupIdRouteImport } from './routes/groups.$groupId'
 import { Route as JoinTokenRouteImport } from './routes/join.$token'
 import { Route as LearningTrackIdRouteImport } from './routes/learning.$trackId'
 import { Route as LearningCertificatesRouteImport } from './routes/learning.certificates'
 import { Route as LearningCourseworkRouteImport } from './routes/learning.coursework'
+import { Route as LiveEventIdRouteImport } from './routes/live.$eventId'
 import { Route as ProgramsSlugRouteImport } from './routes/programs.$slug'
 import { Route as SSchoolIdRouteImport } from './routes/s.$schoolId'
 import { Route as SchoolCourseworkRouteImport } from './routes/school.coursework'
@@ -34,7 +41,10 @@ import { Route as SchoolFinancesRouteImport } from './routes/school.finances'
 import { Route as SchoolMentorsRouteImport } from './routes/school.mentors'
 import { Route as SchoolSettingsRouteImport } from './routes/school.settings'
 import { Route as SchoolStudentsRouteImport } from './routes/school.students'
+import { Route as SchoolsSchoolIdRouteImport } from './routes/schools.$schoolId'
+import { Route as StoriesStoryIdRouteImport } from './routes/stories.$storyId'
 import { Route as TeachTrackIdRouteImport } from './routes/teach.$trackId'
+import { Route as PostsCommunityIdPostIdRouteImport } from './routes/posts.$communityId.$postId'
 import { Route as LearningTrackIdLessonLessonIdRouteImport } from './routes/learning.$trackId.lesson.$lessonId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -82,6 +92,16 @@ const MediaRoute = MediaRouteImport.update({
   path: '/media',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentResultRoute = PaymentResultRouteImport.update({
+  id: '/payment-result',
+  path: '/payment-result',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -92,9 +112,19 @@ const ProgramsRoute = ProgramsRouteImport.update({
   path: '/programs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SchoolRoute = SchoolRouteImport.update({
   id: '/school',
   path: '/school',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingPolicyRoute = ShippingPolicyRouteImport.update({
+  id: '/shipping-policy',
+  path: '/shipping-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TeachRoute = TeachRouteImport.update({
@@ -105,6 +135,16 @@ const TeachRoute = TeachRouteImport.update({
 const TourismRoute = TourismRouteImport.update({
   id: '/tourism',
   path: '/tourism',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesTrackIdRoute = CoursesTrackIdRouteImport.update({
+  id: '/courses/$trackId',
+  path: '/courses/$trackId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupsGroupIdRoute = GroupsGroupIdRouteImport.update({
+  id: '/groups/$groupId',
+  path: '/groups/$groupId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinTokenRoute = JoinTokenRouteImport.update({
@@ -126,6 +166,11 @@ const LearningCourseworkRoute = LearningCourseworkRouteImport.update({
   id: '/coursework',
   path: '/coursework',
   getParentRoute: () => LearningRoute,
+} as any)
+const LiveEventIdRoute = LiveEventIdRouteImport.update({
+  id: '/live/$eventId',
+  path: '/live/$eventId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ProgramsSlugRoute = ProgramsSlugRouteImport.update({
   id: '/$slug',
@@ -162,10 +207,25 @@ const SchoolStudentsRoute = SchoolStudentsRouteImport.update({
   path: '/students',
   getParentRoute: () => SchoolRoute,
 } as any)
+const SchoolsSchoolIdRoute = SchoolsSchoolIdRouteImport.update({
+  id: '/schools/$schoolId',
+  path: '/schools/$schoolId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoriesStoryIdRoute = StoriesStoryIdRouteImport.update({
+  id: '/stories/$storyId',
+  path: '/stories/$storyId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TeachTrackIdRoute = TeachTrackIdRouteImport.update({
   id: '/$trackId',
   path: '/$trackId',
   getParentRoute: () => TeachRoute,
+} as any)
+const PostsCommunityIdPostIdRoute = PostsCommunityIdPostIdRouteImport.update({
+  id: '/posts/$communityId/$postId',
+  path: '/posts/$communityId/$postId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LearningTrackIdLessonLessonIdRoute =
   LearningTrackIdLessonLessonIdRouteImport.update({
@@ -184,15 +244,22 @@ export interface FileRoutesByFullPath {
   '/learning': typeof LearningRouteWithChildren
   '/login': typeof LoginRoute
   '/media': typeof MediaRoute
+  '/payment-result': typeof PaymentResultRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/programs': typeof ProgramsRouteWithChildren
+  '/refund-policy': typeof RefundPolicyRoute
   '/school': typeof SchoolRouteWithChildren
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/teach': typeof TeachRouteWithChildren
   '/tourism': typeof TourismRoute
+  '/courses/$trackId': typeof CoursesTrackIdRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/learning/$trackId': typeof LearningTrackIdRouteWithChildren
   '/learning/certificates': typeof LearningCertificatesRoute
   '/learning/coursework': typeof LearningCourseworkRoute
+  '/live/$eventId': typeof LiveEventIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/s/$schoolId': typeof SSchoolIdRoute
   '/school/coursework': typeof SchoolCourseworkRoute
@@ -200,7 +267,10 @@ export interface FileRoutesByFullPath {
   '/school/mentors': typeof SchoolMentorsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/students': typeof SchoolStudentsRoute
+  '/schools/$schoolId': typeof SchoolsSchoolIdRoute
+  '/stories/$storyId': typeof StoriesStoryIdRoute
   '/teach/$trackId': typeof TeachTrackIdRoute
+  '/posts/$communityId/$postId': typeof PostsCommunityIdPostIdRoute
   '/learning/$trackId/lesson/$lessonId': typeof LearningTrackIdLessonLessonIdRoute
 }
 export interface FileRoutesByTo {
@@ -213,15 +283,22 @@ export interface FileRoutesByTo {
   '/learning': typeof LearningRouteWithChildren
   '/login': typeof LoginRoute
   '/media': typeof MediaRoute
+  '/payment-result': typeof PaymentResultRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/programs': typeof ProgramsRouteWithChildren
+  '/refund-policy': typeof RefundPolicyRoute
   '/school': typeof SchoolRouteWithChildren
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/teach': typeof TeachRouteWithChildren
   '/tourism': typeof TourismRoute
+  '/courses/$trackId': typeof CoursesTrackIdRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/learning/$trackId': typeof LearningTrackIdRouteWithChildren
   '/learning/certificates': typeof LearningCertificatesRoute
   '/learning/coursework': typeof LearningCourseworkRoute
+  '/live/$eventId': typeof LiveEventIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/s/$schoolId': typeof SSchoolIdRoute
   '/school/coursework': typeof SchoolCourseworkRoute
@@ -229,7 +306,10 @@ export interface FileRoutesByTo {
   '/school/mentors': typeof SchoolMentorsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/students': typeof SchoolStudentsRoute
+  '/schools/$schoolId': typeof SchoolsSchoolIdRoute
+  '/stories/$storyId': typeof StoriesStoryIdRoute
   '/teach/$trackId': typeof TeachTrackIdRoute
+  '/posts/$communityId/$postId': typeof PostsCommunityIdPostIdRoute
   '/learning/$trackId/lesson/$lessonId': typeof LearningTrackIdLessonLessonIdRoute
 }
 export interface FileRoutesById {
@@ -243,15 +323,22 @@ export interface FileRoutesById {
   '/learning': typeof LearningRouteWithChildren
   '/login': typeof LoginRoute
   '/media': typeof MediaRoute
+  '/payment-result': typeof PaymentResultRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/profile': typeof ProfileRoute
   '/programs': typeof ProgramsRouteWithChildren
+  '/refund-policy': typeof RefundPolicyRoute
   '/school': typeof SchoolRouteWithChildren
+  '/shipping-policy': typeof ShippingPolicyRoute
   '/teach': typeof TeachRouteWithChildren
   '/tourism': typeof TourismRoute
+  '/courses/$trackId': typeof CoursesTrackIdRoute
+  '/groups/$groupId': typeof GroupsGroupIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/learning/$trackId': typeof LearningTrackIdRouteWithChildren
   '/learning/certificates': typeof LearningCertificatesRoute
   '/learning/coursework': typeof LearningCourseworkRoute
+  '/live/$eventId': typeof LiveEventIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/s/$schoolId': typeof SSchoolIdRoute
   '/school/coursework': typeof SchoolCourseworkRoute
@@ -259,7 +346,10 @@ export interface FileRoutesById {
   '/school/mentors': typeof SchoolMentorsRoute
   '/school/settings': typeof SchoolSettingsRoute
   '/school/students': typeof SchoolStudentsRoute
+  '/schools/$schoolId': typeof SchoolsSchoolIdRoute
+  '/stories/$storyId': typeof StoriesStoryIdRoute
   '/teach/$trackId': typeof TeachTrackIdRoute
+  '/posts/$communityId/$postId': typeof PostsCommunityIdPostIdRoute
   '/learning/$trackId/lesson/$lessonId': typeof LearningTrackIdLessonLessonIdRoute
 }
 export interface FileRouteTypes {
@@ -274,15 +364,22 @@ export interface FileRouteTypes {
     | '/learning'
     | '/login'
     | '/media'
+    | '/payment-result'
+    | '/privacy-policy'
     | '/profile'
     | '/programs'
+    | '/refund-policy'
     | '/school'
+    | '/shipping-policy'
     | '/teach'
     | '/tourism'
+    | '/courses/$trackId'
+    | '/groups/$groupId'
     | '/join/$token'
     | '/learning/$trackId'
     | '/learning/certificates'
     | '/learning/coursework'
+    | '/live/$eventId'
     | '/programs/$slug'
     | '/s/$schoolId'
     | '/school/coursework'
@@ -290,7 +387,10 @@ export interface FileRouteTypes {
     | '/school/mentors'
     | '/school/settings'
     | '/school/students'
+    | '/schools/$schoolId'
+    | '/stories/$storyId'
     | '/teach/$trackId'
+    | '/posts/$communityId/$postId'
     | '/learning/$trackId/lesson/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -303,15 +403,22 @@ export interface FileRouteTypes {
     | '/learning'
     | '/login'
     | '/media'
+    | '/payment-result'
+    | '/privacy-policy'
     | '/profile'
     | '/programs'
+    | '/refund-policy'
     | '/school'
+    | '/shipping-policy'
     | '/teach'
     | '/tourism'
+    | '/courses/$trackId'
+    | '/groups/$groupId'
     | '/join/$token'
     | '/learning/$trackId'
     | '/learning/certificates'
     | '/learning/coursework'
+    | '/live/$eventId'
     | '/programs/$slug'
     | '/s/$schoolId'
     | '/school/coursework'
@@ -319,7 +426,10 @@ export interface FileRouteTypes {
     | '/school/mentors'
     | '/school/settings'
     | '/school/students'
+    | '/schools/$schoolId'
+    | '/stories/$storyId'
     | '/teach/$trackId'
+    | '/posts/$communityId/$postId'
     | '/learning/$trackId/lesson/$lessonId'
   id:
     | '__root__'
@@ -332,15 +442,22 @@ export interface FileRouteTypes {
     | '/learning'
     | '/login'
     | '/media'
+    | '/payment-result'
+    | '/privacy-policy'
     | '/profile'
     | '/programs'
+    | '/refund-policy'
     | '/school'
+    | '/shipping-policy'
     | '/teach'
     | '/tourism'
+    | '/courses/$trackId'
+    | '/groups/$groupId'
     | '/join/$token'
     | '/learning/$trackId'
     | '/learning/certificates'
     | '/learning/coursework'
+    | '/live/$eventId'
     | '/programs/$slug'
     | '/s/$schoolId'
     | '/school/coursework'
@@ -348,7 +465,10 @@ export interface FileRouteTypes {
     | '/school/mentors'
     | '/school/settings'
     | '/school/students'
+    | '/schools/$schoolId'
+    | '/stories/$storyId'
     | '/teach/$trackId'
+    | '/posts/$communityId/$postId'
     | '/learning/$trackId/lesson/$lessonId'
   fileRoutesById: FileRoutesById
 }
@@ -362,13 +482,23 @@ export interface RootRouteChildren {
   LearningRoute: typeof LearningRouteWithChildren
   LoginRoute: typeof LoginRoute
   MediaRoute: typeof MediaRoute
+  PaymentResultRoute: typeof PaymentResultRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProfileRoute: typeof ProfileRoute
   ProgramsRoute: typeof ProgramsRouteWithChildren
+  RefundPolicyRoute: typeof RefundPolicyRoute
   SchoolRoute: typeof SchoolRouteWithChildren
+  ShippingPolicyRoute: typeof ShippingPolicyRoute
   TeachRoute: typeof TeachRouteWithChildren
   TourismRoute: typeof TourismRoute
+  CoursesTrackIdRoute: typeof CoursesTrackIdRoute
+  GroupsGroupIdRoute: typeof GroupsGroupIdRoute
   JoinTokenRoute: typeof JoinTokenRoute
+  LiveEventIdRoute: typeof LiveEventIdRoute
   SSchoolIdRoute: typeof SSchoolIdRoute
+  SchoolsSchoolIdRoute: typeof SchoolsSchoolIdRoute
+  StoriesStoryIdRoute: typeof StoriesStoryIdRoute
+  PostsCommunityIdPostIdRoute: typeof PostsCommunityIdPostIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -436,6 +566,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment-result': {
+      id: '/payment-result'
+      path: '/payment-result'
+      fullPath: '/payment-result'
+      preLoaderRoute: typeof PaymentResultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -450,11 +594,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgramsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/school': {
       id: '/school'
       path: '/school'
       fullPath: '/school'
       preLoaderRoute: typeof SchoolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-policy': {
+      id: '/shipping-policy'
+      path: '/shipping-policy'
+      fullPath: '/shipping-policy'
+      preLoaderRoute: typeof ShippingPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/teach': {
@@ -469,6 +627,20 @@ declare module '@tanstack/react-router' {
       path: '/tourism'
       fullPath: '/tourism'
       preLoaderRoute: typeof TourismRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/$trackId': {
+      id: '/courses/$trackId'
+      path: '/courses/$trackId'
+      fullPath: '/courses/$trackId'
+      preLoaderRoute: typeof CoursesTrackIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/groups/$groupId': {
+      id: '/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/groups/$groupId'
+      preLoaderRoute: typeof GroupsGroupIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join/$token': {
@@ -498,6 +670,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/learning/coursework'
       preLoaderRoute: typeof LearningCourseworkRouteImport
       parentRoute: typeof LearningRoute
+    }
+    '/live/$eventId': {
+      id: '/live/$eventId'
+      path: '/live/$eventId'
+      fullPath: '/live/$eventId'
+      preLoaderRoute: typeof LiveEventIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/programs/$slug': {
       id: '/programs/$slug'
@@ -548,12 +727,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchoolStudentsRouteImport
       parentRoute: typeof SchoolRoute
     }
+    '/schools/$schoolId': {
+      id: '/schools/$schoolId'
+      path: '/schools/$schoolId'
+      fullPath: '/schools/$schoolId'
+      preLoaderRoute: typeof SchoolsSchoolIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stories/$storyId': {
+      id: '/stories/$storyId'
+      path: '/stories/$storyId'
+      fullPath: '/stories/$storyId'
+      preLoaderRoute: typeof StoriesStoryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/teach/$trackId': {
       id: '/teach/$trackId'
       path: '/$trackId'
       fullPath: '/teach/$trackId'
       preLoaderRoute: typeof TeachTrackIdRouteImport
       parentRoute: typeof TeachRoute
+    }
+    '/posts/$communityId/$postId': {
+      id: '/posts/$communityId/$postId'
+      path: '/posts/$communityId/$postId'
+      fullPath: '/posts/$communityId/$postId'
+      preLoaderRoute: typeof PostsCommunityIdPostIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/learning/$trackId/lesson/$lessonId': {
       id: '/learning/$trackId/lesson/$lessonId'
@@ -644,14 +844,34 @@ const rootRouteChildren: RootRouteChildren = {
   LearningRoute: LearningRouteWithChildren,
   LoginRoute: LoginRoute,
   MediaRoute: MediaRoute,
+  PaymentResultRoute: PaymentResultRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProfileRoute: ProfileRoute,
   ProgramsRoute: ProgramsRouteWithChildren,
+  RefundPolicyRoute: RefundPolicyRoute,
   SchoolRoute: SchoolRouteWithChildren,
+  ShippingPolicyRoute: ShippingPolicyRoute,
   TeachRoute: TeachRouteWithChildren,
   TourismRoute: TourismRoute,
+  CoursesTrackIdRoute: CoursesTrackIdRoute,
+  GroupsGroupIdRoute: GroupsGroupIdRoute,
   JoinTokenRoute: JoinTokenRoute,
+  LiveEventIdRoute: LiveEventIdRoute,
   SSchoolIdRoute: SSchoolIdRoute,
+  SchoolsSchoolIdRoute: SchoolsSchoolIdRoute,
+  StoriesStoryIdRoute: StoriesStoryIdRoute,
+  PostsCommunityIdPostIdRoute: PostsCommunityIdPostIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

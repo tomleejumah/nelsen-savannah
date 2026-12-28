@@ -22,6 +22,7 @@ import {
   fetchMyEnrollments,
   fetchMyPurchases,
   patchMyProfile,
+  paymentStatusLabel,
   uploadProfilePhoto,
   type EnrollmentDto,
   type MeDto,
@@ -374,7 +375,7 @@ function ProfilePage() {
             <CreditCard className="h-5 w-5 text-ember" /> Purchases
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Tracks you’ve paid for. Demo checkout for now — live rails later.
+            Your course payments, receipts, and refunds.
           </p>
           {purchases.length === 0 ? (
             <p className="mt-4 text-sm text-muted-foreground">No purchases yet.</p>
@@ -387,12 +388,26 @@ function ProfilePage() {
                 >
                   <p className="font-medium">{p.courseTitle || p.trackId}</p>
                   <p className="text-xs text-muted-foreground">
-                    {p.currency} {(p.amountMinor / 100).toFixed(2)} · {p.status}
-                    {p.paidAt ? ` · ${new Date(p.paidAt).toLocaleDateString()}` : ""}
+                    {p.currency} {(p.amountMinor / 100).toFixed(2)} · {paymentStatusLabel(p.status)}
+                    {` · ${new Date(p.paidAt || p.createdAt).toLocaleDateString()}`}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Access: paid track · {p.trackId}
+                    {p.entitlement?.status === "active"
+                      ? "Course access active"
+                      : p.entitlement?.status === "revoked"
+                        ? "Course access removed"
+                        : "No course access granted by this payment"}
+                    {p.provider === "demo" ? " · Demo purchase" : ""}
                   </p>
+                  {p.provider !== "demo" ? (
+                    <Link
+                      to="/payment-result"
+                      search={{ payment: p.purchaseId, platform: "web" }}
+                      className="mt-2 inline-block text-xs font-semibold underline"
+                    >
+                      {p.status === "paid" ? "View receipt" : "View payment"}
+                    </Link>
+                  ) : null}
                 </li>
               ))}
             </ul>
