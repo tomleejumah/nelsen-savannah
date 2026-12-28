@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import heroImg from "@/assets/gallery-learners.jpg";
+import { MINI_APPS } from "@/data/mini-apps";
 import {
   APPROACH,
   FACILITATORS,
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Robotics, data, software, design, and audio — practical digital skills at the Nelsen Savannah Innovation Hub in Nairobi.",
+          "Seven mini apps bringing digital tools together in the Nelsen Savannah ecosystem.",
       },
       { property: "og:title", content: "Nelsen Savannah" },
       {
@@ -71,8 +72,7 @@ function Index() {
               Practical digital skills for Africa&apos;s next builders.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              Explore mentorship, leadership, faith-rooted guidance and practical coding through four
-              a growing collection of mini apps, connected through one home.
+              A growing collection of digital tools, connected through one home.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
