@@ -21,13 +21,13 @@ export const Route = createFileRoute("/programs")({
       {
         name: "description",
         content:
-          "Seven connected programmes at Nelsen Savannah Innovation Hub — technology education, creativity, communication, and practical problem-solving.",
+          "Four programmes at Nelsen Savannah: guided mentorship, emerging leadership, faith-rooted guidance, and hands-on coding.",
       },
       { property: "og:title", content: "Programmes | Nelsen Savannah Innovation Hub" },
       {
         property: "og:description",
         content:
-          "Future Safari, Robotics & Automation, Data & AI, Creative Lab, Software Engineering, Sauti Academy, and Kijiji Hub.",
+          "Sela programme, Trailblazers, Scripture Safari, and Go for it Codelab.",
       },
     ],
   }),
@@ -58,7 +58,7 @@ function ProgramsIndexPage() {
         <div className="relative mx-auto max-w-4xl text-center">
           <p className="eyebrow text-ember">Programme portfolio</p>
           <h1 className="mt-4 text-4xl font-bold text-foreground sm:text-6xl">
-            Seven pathways. One innovation Hub.
+            Four programmes. One innovation Hub.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {LEARNING_MODEL} Pick the programme that matches where you are — or where you want to
@@ -99,10 +99,12 @@ function ProgramsIndexPage() {
                 {p.title}
               </Link>
             </h2>
-            <p className="mt-1 text-sm font-medium text-ember">{p.subtitle}</p>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.blurb}</p>
-            <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
-              {p.topics.map((item) => (
+            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-ember">
+              Programme highlights
+            </p>
+            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+              {p.checklist.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ember" />
                   {item}
