@@ -117,8 +117,8 @@ function Index() {
             </div>
           </div>
 
-          <div className="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-3 sm:mt-16 sm:grid-cols-[1fr_0.34fr] lg:grid-cols-[1fr_0.28fr_0.82fr] lg:gap-0 lg:items-stretch">
-            <figure className="group relative min-h-[18rem] overflow-hidden rounded-2xl border border-hairline bg-cream-deep sm:min-h-[22rem] lg:rounded-none lg:[clip-path:polygon(0_0,100%_0,76%_100%,0_100%)]">
+          <div className="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-3 sm:mt-16 sm:grid-cols-[1fr_0.34fr] lg:grid-cols-[1fr_0.42fr_0.82fr] lg:gap-0 lg:items-stretch lg:[--s:4rem] lg:[--g:0.75rem]">
+            <figure className="group relative min-h-[18rem] overflow-hidden rounded-2xl border border-hairline bg-cream-deep sm:min-h-[22rem] lg:rounded-none lg:[clip-path:polygon(0_0,100%_0,calc(100%_-_var(--s))_100%,0_100%)]">
               <img
                 src={heroImg}
                 alt="Learners collaborating on a practical project at the Nelsen Savannah hub"
@@ -131,14 +131,14 @@ function Index() {
                 Learn together. Build something real.
               </figcaption>
             </figure>
-            <div className="relative z-10 flex min-h-48 flex-col items-center justify-center rounded-2xl border border-ochre bg-ochre px-5 py-8 text-center text-ink sm:min-h-0 lg:-mx-4 lg:rounded-none lg:border-0 lg:px-3 lg:[clip-path:polygon(24%_0,100%_0,76%_100%,0_100%)]">
+            <div className="relative z-10 flex min-h-48 flex-col items-center justify-center rounded-2xl border border-ochre bg-ochre px-5 py-8 text-center text-ink sm:min-h-0 lg:-mx-[calc(var(--s)_-_var(--g))] lg:rounded-none lg:border-0 lg:px-7 lg:[clip-path:polygon(var(--s)_0,100%_0,calc(100%_-_var(--s))_100%,0_100%)]">
               <Lightbulb className="h-10 w-10" strokeWidth={1.5} />
               <p className="mt-5 font-display text-2xl font-semibold leading-tight sm:text-3xl">
                 Learn by building
               </p>
               <span className="mt-4 h-1 w-12 rounded-full bg-brick" />
             </div>
-            <div className="relative flex min-h-48 flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-ink-deep p-6 text-on-ink-deep sm:min-h-0 lg:rounded-none lg:pl-10 lg:[clip-path:polygon(24%_0,100%_0,100%_100%,0_100%)]">
+            <div className="relative flex min-h-48 flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-ink-deep p-6 text-on-ink-deep sm:min-h-0 lg:rounded-none lg:pl-20 lg:[clip-path:polygon(var(--s)_0,100%_0,100%_100%,0_100%)]">
               <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/10" />
               <div className="absolute -right-3 -top-3 h-32 w-32 rounded-full border border-white/10" />
               <Wrench className="relative h-8 w-8 text-ochre" strokeWidth={1.5} />
