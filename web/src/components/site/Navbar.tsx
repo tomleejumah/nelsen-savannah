@@ -4,6 +4,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { ChevronDown, Menu, X } from "lucide-react";
 
 import { PROGRAMS } from "@/data/site";
+import { OTHER_PROGRAMMES } from "@/data/mini-apps";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { getAuthGeneration, syncAuthGeneration } from "@/lib/lmsAuth";
 import { fetchLmsMe, type MeDto } from "@/lib/lmsApi";
@@ -14,7 +15,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 const LINKS = [
   { to: "/", label: "Home" },
-  { to: "/programs", label: "Our Programs", dropdown: true },
+  { to: "/programs", label: "Our Programmes", dropdown: true },
   // { to: "/invest", label: "Invest" },
   // { to: "/tourism", label: "Tourism" },
   { to: "/blogs", label: "Blogs" },
@@ -132,21 +133,34 @@ export function Navbar() {
                   {link.label}
                   <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
                 </Link>
-                <div className="invisible absolute left-1/2 top-full w-[min(92vw,34rem)] -translate-x-1/2 pt-3 opacity-0 transition-all duration-300 group-hover:visible group-hover:opacity-100">
-                  <div className="glass-panel grid gap-1 rounded-2xl p-2 shadow-elevated sm:grid-cols-2">
-                    {PROGRAMS.map((p) => (
-                      <Link
-                        key={p.slug}
-                        to="/programs/$slug"
-                        params={{ slug: p.slug }}
-                        className="rounded-xl px-3 py-2.5 transition-colors hover:bg-cream-deep/60"
-                      >
-                        <span className="block font-display text-sm text-foreground">
-                          {p.title}
-                        </span>
-                        <span className="block text-xs text-muted-foreground">{p.audience}</span>
-                      </Link>
-                    ))}
+                <div className="invisible absolute left-1/2 top-full w-[min(92vw,48rem)] -translate-x-1/2 pt-3 opacity-0 transition-all duration-300 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div className="glass-panel grid gap-4 rounded-2xl p-4 shadow-elevated sm:grid-cols-2">
+                    <section aria-label="Core programmes">
+                      <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brick">Our Programmes</p>
+                      <div className="space-y-0.5">
+                        {PROGRAMS.map((p) => (
+                          <Link key={p.slug} to="/programs/$slug" params={{ slug: p.slug }} className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-cream-deep/60">
+                            <span className="block font-display text-sm text-foreground">{p.title}</span>
+                            <span className="block text-xs text-muted-foreground">{p.audience}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                    <section aria-label="Other programmes">
+                      <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brick">Other Programmes</p>
+                      <div className="space-y-0.5">
+                        {OTHER_PROGRAMMES.map((programme) => programme.url ? (
+                          <a key={programme.id} href={programme.url} target="_blank" rel="noreferrer" className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-cream-deep/60">
+                            <span className="block font-display text-sm text-foreground">{programme.name}</span>
+                            <span className="block text-xs text-muted-foreground">Visit programme <span aria-hidden="true">↗</span></span>
+                          </a>
+                        ) : (
+                          <div key={programme.id} className="rounded-xl px-3 py-2.5">
+                            <span className="block font-display text-sm text-foreground">{programme.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
                   </div>
                 </div>
               </div>
@@ -222,23 +236,26 @@ export function Navbar() {
                   </button>
                 </div>
                 {mobilePrograms && (
-                  <div className="mb-1 ml-3 space-y-0.5 border-l border-hairline pl-2">
-                    {PROGRAMS.map((p) => (
-                      <Link
-                        key={p.slug}
-                        to="/programs/$slug"
-                        params={{ slug: p.slug }}
-                        onClick={() => setOpen(false)}
-                        className="block min-w-0 rounded-xl px-3 py-2 transition-colors hover:bg-cream-deep/60"
-                      >
-                        <span className="block truncate font-display text-sm text-foreground">
-                          {p.title}
-                        </span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {p.audience}
-                        </span>
-                      </Link>
-                    ))}
+                  <div className="mb-2 ml-3 space-y-3 border-l border-hairline pl-2">
+                    <section aria-label="Core programmes">
+                      <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brick">Our Programmes</p>
+                      {PROGRAMS.map((p) => (
+                        <Link key={p.slug} to="/programs/$slug" params={{ slug: p.slug }} onClick={() => setOpen(false)} className="block min-w-0 rounded-xl px-3 py-2 transition-colors hover:bg-cream-deep/60">
+                          <span className="block truncate font-display text-sm text-foreground">{p.title}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{p.audience}</span>
+                        </Link>
+                      ))}
+                    </section>
+                    <section aria-label="Other programmes">
+                      <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.16em] text-brick">Other Programmes</p>
+                      {OTHER_PROGRAMMES.map((programme) => programme.url ? (
+                        <a key={programme.id} href={programme.url} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2 font-display text-sm text-foreground transition-colors hover:bg-cream-deep/60">
+                          {programme.name} <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : (
+                        <span key={programme.id} className="block rounded-xl px-3 py-2 font-display text-sm text-foreground">{programme.name}</span>
+                      ))}
+                    </section>
                   </div>
                 )}
               </div>
