@@ -5,6 +5,8 @@ import foundation from "@/assets/mini/mini_foundation.png";
 import morabeza from "@/assets/mini/mini_morabeza.png";
 import morans from "@/assets/mini/mini_morans.png";
 import pomora from "@/assets/mini/mini_pomora.png";
+import kidons from "@/assets/mini/mini_kidons.png";
+import nelsaver from "@/assets/mini/mini_nelsaver.png";
 import threads from "@/assets/mini/mini_threads.png";
 
 export const MINI_APPS = [
@@ -15,4 +17,6 @@ export const MINI_APPS = [
   { id: "morans", name: "Morans-dx", image: morans, url: "https://morans-dx.nelsen-savannah.co.ke/" },
   { id: "foundation", name: "Foundation", image: foundation, url: "" },
   { id: "morabeza", name: "Morabeza", image: morabeza, url: "" },
+  { id: "kidons", name: "Kidons", image: kidons, url: "" },
+  { id: "nelsaver", name: "Nelsaver", image: nelsaver, url: "" },
 ] as const;
