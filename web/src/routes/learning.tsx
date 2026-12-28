@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, Outlet, useChildMatches, useNavigate } from "@tanstack/react-router";
 import { onAuthStateChanged, type User } from "firebase/auth";
+
 import { ArrowRight, BookOpen, GraduationCap, Layers, LogIn, LogOut, Search } from "lucide-react";
 
 import { CapabilitiesBoard } from "@/components/lms/CapabilitiesBoard";
@@ -208,6 +209,88 @@ function LearningPage() {
     if (user && exploreSchoolId) void loadTracks(user, exploreSchoolId);
   }, [exploreSchoolId, loadTracks, user]);
 
+  const schoolActionRef = useRef<string | null>(null);
+  schoolActionRef.current = schoolActionId;
+  const schoolSwitchRevision = useRef(0);
+  const schoolsRef = useRef(schools);
+  schoolsRef.current = schools;
+  const meRef = useRef(me);
+  meRef.current = me;
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    let inFlight = false;
+    let lastMeRefresh = Date.now();
+    const gen = getAuthGeneration();
+    const current = () => !cancelled && gen === getAuthGeneration();
+
+    const refresh = async (forceMe = false) => {
+      if (inFlight || document.visibilityState === "hidden") return;
+      inFlight = true;
+      try {
+        const token = await user.getIdToken();
+        if (!current()) return;
+        const catalog = await fetchSchoolsCatalog(token);
+        if (!current()) return;
+        let changed = false;
+        if (catalog.ok && catalog.data?.schools) {
+          const next = catalog.data.schools;
+          changed = JSON.stringify(next) !== JSON.stringify(schoolsRef.current);
+          if (changed) {
+            schoolsRef.current = next;
+            setSchools(next);
+          }
+        }
+        if (forceMe || changed || Date.now() - lastMeRefresh >= 30000) {
+          if (schoolActionRef.current) return;
+          const revision = schoolSwitchRevision.current;
+          const envelope = await fetchLmsMe(token);
+          if (!current()) return;
+          lastMeRefresh = Date.now();
+          if (
+            revision === schoolSwitchRevision.current &&
+            !schoolActionRef.current &&
+            envelope.ok &&
+            envelope.data
+          ) {
+            const nextMe = envelope.data;
+            const previousMe = meRef.current;
+            if (
+              previousMe &&
+              !exploreSchoolId &&
+              (previousMe.activeSchoolId || previousMe.schoolId) !==
+                (nextMe.activeSchoolId || nextMe.schoolId)
+            ) {
+              void loadTracks(user, nextMe.activeSchoolId || nextMe.schoolId);
+            }
+            meRef.current = nextMe;
+            setMe((previous) =>
+              JSON.stringify(previous) === JSON.stringify(nextMe) ? previous : nextMe,
+            );
+          }
+        }
+      } catch {
+        // Keep the current list during a temporary network failure.
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refresh(true);
+    };
+    const timer = window.setInterval(() => void refresh(), 10000);
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user, exploreSchoolId, loadTracks]);
+
   const liveTracks: DisplayTrack[] = apiTracks.map((t) => ({
     id: t.trackId,
     title: t.courseTitle,
@@ -279,6 +362,7 @@ function LearningPage() {
 
   async function enterSchool(schoolId: string) {
     if (!user) return;
+    schoolSwitchRevision.current += 1;
     setSchoolMsg(null);
     setSchoolActionId(schoolId);
     try {

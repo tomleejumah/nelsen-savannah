@@ -65,6 +65,34 @@ public class SchoolsListActivity extends AppCompatActivity {
     private ImageButton btnClearSearch;
     private SwipeRefreshLayout swipeRefresh;
     private boolean loadingSchools = false;
+    private boolean backgroundRefresh = false;
+    private boolean firstResume = true;
+    private final android.os.Handler schoolRefreshHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable schoolRefreshTask = new Runnable() {
+        @Override public void run() {
+            load(true);
+            schoolRefreshHandler.postDelayed(this, 10000);
+        }
+    };
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (firstResume) {
+            firstResume = false;
+        } else {
+            load(true);
+        }
+        schoolRefreshHandler.removeCallbacks(schoolRefreshTask);
+        schoolRefreshHandler.postDelayed(schoolRefreshTask, 10000);
+    }
+
+    @Override
+    protected void onPause() {
+        schoolRefreshHandler.removeCallbacks(schoolRefreshTask);
+        super.onPause();
+    }
     private boolean tabletShell = false;
     private View tabletDetail;
     private TextView tabletDetailTitle;
@@ -176,9 +204,14 @@ public class SchoolsListActivity extends AppCompatActivity {
     }
 
     private void load() {
-        if (loadingSchools) return;
+        load(false);
+    }
+
+    private void load(boolean silent) {
+        if (loadingSchools || isFinishing() || isDestroyed()) return;
         loadingSchools = true;
-        if (swipeRefresh != null) swipeRefresh.setRefreshing(true);
+        backgroundRefresh = silent;
+        if (!silent && swipeRefresh != null) swipeRefresh.setRefreshing(true);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
             finishSchoolRefresh();
@@ -200,7 +233,7 @@ public class SchoolsListActivity extends AppCompatActivity {
                     String bearer = "Bearer " + token;
                     // Do not block school discovery on the optional enrollment-count request.
                     loadMemberships(bearer);
-                    loadEnrolledTrackCounts(bearer, this::applyFilter);
+                    if (!silent) loadEnrolledTrackCounts(bearer, this::applyFilter);
                 })
                 .addOnFailureListener(e ->
                         showLoadError("Could not authenticate. Check your connection and try again."));
@@ -213,6 +246,7 @@ public class SchoolsListActivity extends AppCompatActivity {
 
     private void showLoadError(String message) {
         finishSchoolRefresh();
+        if (backgroundRefresh && !allRows.isEmpty()) return;
         if (tvEmpty != null) {
             tvEmpty.setVisibility(View.VISIBLE);
             tvEmpty.setText(message);
@@ -255,6 +289,10 @@ public class SchoolsListActivity extends AppCompatActivity {
                 Set<String> mine = new HashSet<>();
                 List<Row> mineRows = new ArrayList<>();
                 LmsModels.MeEnvelope body = response.body();
+                if (backgroundRefresh && !(response.isSuccessful() && body != null && body.ok && body.data != null)) {
+                    finishSchoolRefresh();
+                    return;
+                }
                 if (response.isSuccessful() && body != null && body.ok && body.data != null) {
                     Object mem = body.data.get("memberships");
                     if (mem instanceof List<?> list) {
@@ -275,6 +313,10 @@ public class SchoolsListActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<LmsModels.MeEnvelope> call, @NonNull Throwable t) {
+                if (backgroundRefresh) {
+                    finishSchoolRefresh();
+                    return;
+                }
                 loadCatalog(bearer, new HashSet<>(), new ArrayList<>());
             }
         });
@@ -285,9 +327,14 @@ public class SchoolsListActivity extends AppCompatActivity {
             @Override
             public void onResponse(@NonNull Call<LmsModels.SchoolsEnvelope> call,
                                    @NonNull Response<LmsModels.SchoolsEnvelope> response) {
+                LmsModels.SchoolsEnvelope body = response.body();
+                if (backgroundRefresh && !(response.isSuccessful() && body != null && body.ok
+                        && body.data != null && body.data.schools != null)) {
+                    finishSchoolRefresh();
+                    return;
+                }
                 allRows.clear();
                 allRows.addAll(mineRows);
-                LmsModels.SchoolsEnvelope body = response.body();
                 if (response.isSuccessful() && body != null && body.ok
                         && body.data != null && body.data.schools != null) {
                     for (LmsModels.SchoolDto s : body.data.schools) {
@@ -319,6 +366,10 @@ public class SchoolsListActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(@NonNull Call<LmsModels.SchoolsEnvelope> call, @NonNull Throwable t) {
+                if (backgroundRefresh) {
+                    finishSchoolRefresh();
+                    return;
+                }
                 allRows.clear();
                 allRows.addAll(mineRows);
                 finishSchoolRefresh();

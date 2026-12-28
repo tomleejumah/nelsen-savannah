@@ -83,6 +83,17 @@ export async function patchActiveSchool(req, res) {
       setActiveSchool,
     } = await import("../services/lmsMembershipService.js");
     const result = await setActiveSchool(req.user.uid, req.body?.schoolId);
+    try {
+      const { default: admin } = await import("../config/firebase.js");
+      await admin.database().ref(`lms/users/${req.user.uid}`).update({
+        schoolId: result.data.activeSchoolId,
+        activeSchoolId: result.data.activeSchoolId,
+        userRole: result.data.activeSchoolRole,
+        updatedAt: admin.database.ServerValue.TIMESTAMP,
+      });
+    } catch (err) {
+      console.warn("[PATCH /lms/me/active-school] Firebase mirror:", err.message);
+    }
     return lmsOk(res, result.data, result.source);
   } catch (err) {
     console.error("[PATCH /lms/me/active-school]", err);

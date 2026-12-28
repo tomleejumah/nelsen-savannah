@@ -591,6 +591,8 @@ public class HomeFragment extends Fragment implements FirebaseCallback {
 
     @Override
     public void onDestroyView() {
+        homeSchoolsHandler.removeCallbacks(homeSchoolsRefresh);
+        refreshingHomeSchoolsAdapter = null;
         super.onDestroyView();
         if (autoScrollHandler != null && autoScrollRunnable != null) {
             autoScrollHandler.removeCallbacks(autoScrollRunnable);
@@ -679,6 +681,17 @@ public class HomeFragment extends Fragment implements FirebaseCallback {
         bannersRef.addValueEventListener(bannerListener);
     }
 
+    private HomeSchoolsAdapter refreshingHomeSchoolsAdapter;
+    private final Handler homeSchoolsHandler = new Handler(Looper.getMainLooper());
+    private final Runnable homeSchoolsRefresh = new Runnable() {
+        @Override public void run() {
+            if (refreshingHomeSchoolsAdapter != null && isAdded() && !isHidden()) {
+                loadHomeSchools(refreshingHomeSchoolsAdapter);
+            }
+            homeSchoolsHandler.postDelayed(this, 10000);
+        }
+    };
+
     @Override
     public void onResume() {
         super.onResume();
@@ -688,10 +701,16 @@ public class HomeFragment extends Fragment implements FirebaseCallback {
         if (coursesAdapter != null) {
             coursesAdapter.refresh();
         }
+        if (refreshingHomeSchoolsAdapter != null) {
+            loadHomeSchools(refreshingHomeSchoolsAdapter);
+        }
+        homeSchoolsHandler.removeCallbacks(homeSchoolsRefresh);
+        homeSchoolsHandler.postDelayed(homeSchoolsRefresh, 10000);
     }
 
     @Override
     public void onPause() {
+        homeSchoolsHandler.removeCallbacks(homeSchoolsRefresh);
         super.onPause();
     }
 
@@ -1019,6 +1038,7 @@ public class HomeFragment extends Fragment implements FirebaseCallback {
 
 
     private void loadHomeSchools(HomeSchoolsAdapter adapter) {
+        refreshingHomeSchoolsAdapter = adapter;
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || !isAdded()) return;
         user.getIdToken(false).addOnSuccessListener(token -> {
@@ -1029,10 +1049,10 @@ public class HomeFragment extends Fragment implements FirebaseCallback {
                         public void onResponse(@NonNull Call<LmsModels.SchoolsEnvelope> call,
                                                @NonNull Response<LmsModels.SchoolsEnvelope> response) {
                             if (!isAdded()) return;
-                            adapter.schools.clear();
                             LmsModels.SchoolsEnvelope body = response.body();
                             if (response.isSuccessful() && body != null && body.ok
                                     && body.data != null && body.data.schools != null) {
+                                adapter.schools.clear();
                                 for (LmsModels.SchoolDto school : body.data.schools) {
                                     if (school != null && school.schoolId != null
                                             && !school.schoolId.trim().isEmpty()) {

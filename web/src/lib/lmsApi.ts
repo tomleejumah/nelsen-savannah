@@ -489,6 +489,7 @@ export async function fetchSchoolsCatalog(idToken: string) {
   return lmsFetch<{ schools: SchoolCatalogDto[] }>(
     "/lms/schools/catalog",
     idToken,
+    { cache: "no-store" },
   );
 }
 
