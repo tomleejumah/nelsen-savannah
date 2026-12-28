@@ -407,6 +407,10 @@ export async function deleteHubEvent(eventId, actorUid) {
   };
 }
 
+/**
+ * Live broadcasts are upcoming-only and must target a course audience.
+ * Ended broadcasts are excluded from the public catalogue, including past/all.
+ */
 export async function listPublicHubEvents({ filter = "upcoming", uid = null } = {}) {
   const now = Date.now();
   let rows;
@@ -414,22 +418,31 @@ export async function listPublicHubEvents({ filter = "upcoming", uid = null } = 
     rows = await dbAll(
       `SELECT * FROM hub_events
        WHERE is_public = 1
-         AND (date_ms < ? OR (event_type = 'live' AND status = ?))
+         AND event_type <> 'live'
+         AND date_ms < ?
        ORDER BY date_ms DESC`,
-      [now, LIVE_STATUS.ended],
+      [now],
     );
   } else if (filter === "all") {
     rows = await dbAll(
-      `SELECT * FROM hub_events WHERE is_public = 1 ORDER BY date_ms ASC`,
+      `SELECT * FROM hub_events
+       WHERE is_public = 1 AND event_type <> 'live'
+       ORDER BY date_ms ASC`,
     );
   } else {
     rows = await dbAll(
       `SELECT * FROM hub_events
        WHERE is_public = 1
-         AND date_ms >= ?
-         AND NOT (event_type = 'live' AND status = ?)
+         AND (
+           (event_type <> 'live' AND date_ms >= ?)
+           OR (event_type = 'live'
+             AND audience_scope = 'course'
+             AND track_id IS NOT NULL AND track_id <> ''
+             AND status <> ?
+             AND (date_ms >= ? OR status = ?))
+         )
        ORDER BY date_ms ASC`,
-      [now, LIVE_STATUS.ended],
+      [now, LIVE_STATUS.ended, now, LIVE_STATUS.live],
     );
   }
   const candidates = rows.map((row) => rowToEvent(row, 0));
