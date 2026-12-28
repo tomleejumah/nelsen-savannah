@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 /** Registry of home-screen mini apps. Edit URLs here. */
 public final class MiniApps {
@@ -28,11 +27,11 @@ public final class MiniApps {
 
     // TODO: set the https URL of each app. Empty = "coming soon".
     static final App[] ALL = {
-            new App("buffalo", "Buffalo", R.drawable.mini_buffalo, "", false),
+            new App("buffalo", "Buffalo", R.drawable.mini_buffalo, "https://buffalo.nelsen-savannah.co.ke/", false),
             new App("fsate", "FSATE", R.drawable.mini_fsate, "", false),
             new App("pomora", "Pomora", R.drawable.mini_pomora, "", false),
             new App("threads", "Nelsen Threads", R.drawable.mini_threads, "", false),
-            new App("morans", "Morans-dx", R.drawable.mini_morans, "", false),
+            new App("morans", "Morans-dx", R.drawable.mini_morans, "https://morans-dx.nelsen-savannah.co.ke/", false),
             new App("foundation", "Foundation", R.drawable.mini_foundation, "", false),
             new App("morabeza", "Morabeza", R.drawable.mini_morabeza, "", false),
     };
@@ -56,7 +55,7 @@ public final class MiniApps {
             item.setLayoutParams(lp);
             item.setOnClickListener(v -> {
                 if (app.url.isEmpty()) {
-                    Toast.makeText(v.getContext(), app.name + " is coming soon", Toast.LENGTH_SHORT).show();
+                    new androidx.appcompat.app.AlertDialog.Builder(v.getContext()).setTitle(app.name).setMessage("Uuhm, coming soon 👀").setPositiveButton("OK", null).show();
                     return;
                 }
                 v.getContext().startActivity(new Intent(v.getContext(), MiniAppActivity.class)
