@@ -43,8 +43,11 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const FEATURED_PROGRAMS = OTHER_PROGRAMMES.filter((programme) =>
-  ["buffalo", "morans", "fsate"].includes(programme.id),
+const FEATURED_PROGRAMS = OTHER_PROGRAMMES.filter(
+  (programme) =>
+    programme.id === "buffalo" ||
+    programme.id === "morans" ||
+    programme.id === "fsate",
 );
 
 const PATHWAYS = [
@@ -211,7 +214,12 @@ function Index() {
                     </h3>
                   </div>
                   {app.url ? (
-                    <a href={app.url} target="_blank" rel="noreferrer" className="rounded-full bg-ember px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">
+                    <a
+                      href={app.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-ember px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                    >
                       Visit programme
                     </a>
                   ) : (
