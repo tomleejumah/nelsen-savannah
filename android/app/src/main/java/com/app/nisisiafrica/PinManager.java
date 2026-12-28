@@ -44,29 +44,51 @@ public class PinManager {
     public static void savePin(Context ctx, String uid, String pin) throws Exception {
         byte[] salt = new byte[16];
         new SecureRandom().nextBytes(salt);
-        String hash = hashPin(pin, salt);
+        String hash = strongHash(pin, salt);
         SharedPreferences prefs = getPrefs(ctx);
         prefs.edit()
                 .putString(HASH_PREFIX + uid, hash)
                 .putString(SALT_PREFIX + uid, Base64.encodeToString(salt, Base64.NO_WRAP))
                 .remove(LEGACY_PREFIX + uid)
+                .remove("fails_" + uid)
+                .remove("locked_" + uid)
                 .apply();
     }
 
+    /** Milliseconds left before another attempt is allowed. */
+    public static long lockedMillis(Context ctx, String uid) throws Exception {
+        return Math.max(0, getPrefs(ctx).getLong("locked_" + uid, 0) - System.currentTimeMillis());
+    }
+
     public static boolean verifyPin(Context ctx, String uid, String pin) throws Exception {
+        if (lockedMillis(ctx, uid) > 0) return false;
         SharedPreferences prefs = getPrefs(ctx);
         String storedHash = prefs.getString(HASH_PREFIX + uid, null);
         String storedSalt = prefs.getString(SALT_PREFIX + uid, null);
+        boolean ok;
         if (storedHash != null && storedSalt != null) {
             byte[] salt = Base64.decode(storedSalt, Base64.NO_WRAP);
-            return storedHash.equals(hashPin(pin, salt));
+            boolean strong = storedHash.startsWith("p2:");
+            ok = storedHash.equals(strong ? strongHash(pin, salt) : hashPin(pin, salt));
+            if (ok && !strong) savePin(ctx, uid, pin);
+        } else {
+            String legacyPin = prefs.getString(LEGACY_PREFIX + uid, null);
+            ok = legacyPin != null && legacyPin.equals(pin);
+            if (ok) savePin(ctx, uid, pin);
         }
-        String legacyPin = prefs.getString(LEGACY_PREFIX + uid, null);
-        if (legacyPin != null && legacyPin.equals(pin)) {
-            savePin(ctx, uid, pin);
-            return true;
+        if (ok) {
+            prefs.edit().remove("fails_" + uid).remove("locked_" + uid).apply();
+        } else {
+            int fails = prefs.getInt("fails_" + uid, 0) + 1;
+            SharedPreferences.Editor editor = prefs.edit().putInt("fails_" + uid, fails);
+            if (fails % 5 == 0) {
+                // 30s after 5 misses, doubling up to 16 minutes
+                long wait = 30_000L << Math.min(fails / 5 - 1, 5);
+                editor.putLong("locked_" + uid, System.currentTimeMillis() + wait);
+            }
+            editor.apply();
         }
-        return false;
+        return ok;
     }
 
     public static boolean hasPin(Context ctx, String uid) throws Exception {
@@ -79,7 +101,17 @@ public class PinManager {
                 .remove(HASH_PREFIX + uid)
                 .remove(SALT_PREFIX + uid)
                 .remove(LEGACY_PREFIX + uid)
+                .remove("fails_" + uid)
+                .remove("locked_" + uid)
                 .apply();
+    }
+
+    private static String strongHash(String pin, byte[] salt) throws Exception {
+        javax.crypto.spec.PBEKeySpec spec =
+                new javax.crypto.spec.PBEKeySpec(pin.toCharArray(), salt, 120_000, 256);
+        byte[] key = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                .generateSecret(spec).getEncoded();
+        return "p2:" + Base64.encodeToString(key, Base64.NO_WRAP);
     }
 
     private static String hashPin(String pin, byte[] salt) throws Exception {

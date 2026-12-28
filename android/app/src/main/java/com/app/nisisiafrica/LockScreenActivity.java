@@ -166,7 +166,10 @@ public class LockScreenActivity extends AppCompatActivity {
                 if (tvSubtitle != null) tvSubtitle.setText("PIN correct");
                 playFillFeedback(true, this::unlockSuccess);
             } else {
-                if (tvSubtitle != null) tvSubtitle.setText("Wrong PIN — try again");
+                long wait = PinManager.lockedMillis(this, uid);
+                if (tvSubtitle != null) tvSubtitle.setText(wait > 0
+                        ? "Too many attempts. Try again in " + (wait + 999) / 1000 + "s"
+                        : "Wrong PIN — try again");
                 playFillFeedback(false, () -> {
                     pin.setLength(0);
                     updateDots();

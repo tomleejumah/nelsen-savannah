@@ -45,6 +45,7 @@
 
     <LinearLayout
         android:id="@+id/btnOurShop"
+        android:visibility="gone"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="7dp"
@@ -115,6 +116,7 @@
 
     <LinearLayout
         android:id="@+id/btnDonate"
+        android:visibility="gone"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"

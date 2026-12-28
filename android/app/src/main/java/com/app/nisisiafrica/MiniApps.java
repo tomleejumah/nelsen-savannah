@@ -11,7 +11,9 @@ import android.widget.TextView;
 public final class MiniApps {
 
     public static final class App {
-        public final String id, name, url;
+        public final String id, name;
+        /** Default below; MiniApps/{id}/url in Realtime Database overrides it. */
+        public String url;
         public final int icon;
         /** First-party apps also receive a Firebase ID token. Never enable for third parties. */
         public final boolean firstParty;
@@ -25,7 +27,7 @@ public final class MiniApps {
         }
     }
 
-    // TODO: set the https URL of each app. Empty = "coming soon".
+    // Empty URL = "coming soon".
     static final App[] ALL = {
             new App("buffalo", "Buffalo", R.drawable.mini_buffalo, "https://buffalo.nelsen-savannah.co.ke/", false),
             new App("fsate", "FSATE", R.drawable.mini_fsate, "", false),
@@ -41,7 +43,20 @@ public final class MiniApps {
         return null;
     }
 
+    /** Only URLs are remote. firstParty stays in code so the database can't grant tokens. */
+    private static void loadRemoteUrls() {
+        com.google.firebase.database.FirebaseDatabase.getInstance().getReference("MiniApps")
+                .get().addOnSuccessListener(snapshot -> {
+                    for (App a : ALL) {
+                        String url = snapshot.child(a.id).child("url").getValue(String.class);
+                        // A first-party app keeps its built-in URL, since it receives the token.
+                        if (!a.firstParty && url != null && url.startsWith("https://")) a.url = url;
+                    }
+                });
+    }
+
     public static void bind(View root) {
+        loadRemoteUrls();
         GridLayout grid = root.findViewById(R.id.gridMiniApps);
         LayoutInflater inflater = LayoutInflater.from(grid.getContext());
         grid.removeAllViews();
@@ -55,7 +70,11 @@ public final class MiniApps {
             item.setLayoutParams(lp);
             item.setOnClickListener(v -> {
                 if (app.url.isEmpty()) {
-                    new androidx.appcompat.app.AlertDialog.Builder(v.getContext()).setTitle(app.name).setMessage("Uuhm, coming soon 👀").setPositiveButton("OK", null).show();
+                    new androidx.appcompat.app.AlertDialog.Builder(v.getContext())
+                            .setTitle(app.name)
+                            .setMessage("Uuhm, coming soon 👀")
+                            .setPositiveButton("OK", null)
+                            .show();
                     return;
                 }
                 v.getContext().startActivity(new Intent(v.getContext(), MiniAppActivity.class)
