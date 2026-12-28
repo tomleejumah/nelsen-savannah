@@ -4,22 +4,15 @@ import {
   ArrowUpRight,
   Award,
   BookOpen,
-  Bot,
-  BrainCircuit,
-  BriefcaseBusiness,
   Building2,
-  ChartNoAxesColumn,
   Check,
   ClipboardCheck,
   Code2,
   Compass,
-  Cpu,
   GraduationCap,
-  HeartHandshake,
   Landmark,
   Lightbulb,
   MessageCircle,
-  Palette,
   Radio,
   School,
   Sparkles,
@@ -33,6 +26,7 @@ import writingImg from "@/assets/home/learner-writing.jpg";
 import mentorImg from "@/assets/hero-mentorship.jpg";
 import workshopImg from "@/assets/programs-workshop.jpg";
 import { BrandMark } from "@/components/site/BrandMark";
+import { HangingSkills } from "@/components/site/HangingSkills";
 import { MINI_APPS } from "@/data/mini-apps";
 import { ORG, PROGRAMS } from "@/data/site";
 import "@/components/site/home.css";
@@ -86,21 +80,6 @@ const AUDIENCES = [
     alt: "Young people attending a community workshop",
     tone: "ns-lavender",
   },
-] as const;
-
-const SKILLS = [
-  { label: "Software engineering", icon: Code2, color: "ns-coral" },
-  { label: "Data & AI", icon: BrainCircuit, color: "ns-pink" },
-  { label: "Creative design", icon: Palette, color: "ns-lime" },
-  { label: "Robotics", icon: Bot, color: "ns-blue" },
-  { label: "Communication", icon: MessageCircle, color: "ns-peach" },
-  { label: "Problem solving", icon: Lightbulb, color: "ns-mint" },
-  { label: "Research", icon: Compass, color: "ns-blue" },
-  { label: "Data analysis", icon: ChartNoAxesColumn, color: "ns-lavender" },
-  { label: "Automation", icon: Cpu, color: "ns-pink" },
-  { label: "Entrepreneurship", icon: BriefcaseBusiness, color: "ns-lavender" },
-  { label: "Collaboration", icon: Users, color: "ns-lime" },
-  { label: "Leadership", icon: HeartHandshake, color: "ns-peach" },
 ] as const;
 
 const PARTNERS = [
@@ -299,18 +278,7 @@ function Index() {
         <p className="ns-section-intro">
           Build the technical and creative skills to solve real problems.
         </p>
-        <ul className="ns-skills">
-          {SKILLS.map(({ label, icon: Icon, color }) => (
-            <li key={label}>
-              <Link to="/learning" search={learningSearch}>
-                <span className={`ns-skill-icon ${color}`}>
-                  <Icon size={21} />
-                </span>
-                <span>{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <HangingSkills />
       </section>
 
       <section className="ns-container ns-section" aria-labelledby="other-programmes-title">
