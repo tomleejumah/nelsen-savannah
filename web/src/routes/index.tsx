@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
   Bot,
+  BookOpen,
   Code2,
   Compass,
   GraduationCap,
@@ -11,6 +12,7 @@ import {
   Palette,
   Share2,
   Wrench,
+  Users,
 } from "lucide-react";
 
 import heroImg from "@/assets/gallery-learners.jpg";
@@ -44,34 +46,14 @@ export const Route = createFileRoute("/")({
 });
 
 const FEATURED_PROGRAMS = [
-  {
-    slug: "savannah-robotics-automation-lab",
-    title: "Robotics & IoT",
-    description: "Design and build intelligent systems for real-world challenges.",
-    icon: Bot,
-    tone: "brick",
-    number: "01",
-  },
-  {
-    slug: "savannah-data-ai-academy",
-    title: "Data & AI",
-    description: "Turn data into insight with modern tools and responsible AI.",
-    icon: Lightbulb,
-    tone: "ochre",
-    number: "02",
-  },
-  {
-    slug: "savannah-software-engineering-lab",
-    title: "Software & Design",
-    description: "Create useful digital products, from first idea to deployment.",
-    icon: Code2,
-    tone: "navy",
-    number: "03",
-  },
+  { slug: "sela-programme", icon: Users, tone: "brick", number: "01" },
+  { slug: "trailblazers", icon: Compass, tone: "ochre", number: "02" },
+  { slug: "scripture-safari", icon: BookOpen, tone: "navy", number: "03" },
+  { slug: "go-for-it-codelab", icon: Code2, tone: "brick", number: "04" },
 ] as const;
 
 const PATHWAYS = [
-  { value: "7", label: "programme pathways", icon: GraduationCap },
+  { value: "4", label: "programme pathways", icon: GraduationCap },
   { value: "Nairobi", label: "innovation hub", icon: MapPin },
   { value: String(FACILITATORS.length), label: "lead facilitators", icon: Share2 },
   { value: "Project-based", label: "practical learning", icon: Laptop },
@@ -97,8 +79,8 @@ function Index() {
               Practical digital skills for Africa&apos;s next builders.
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              Explore robotics, data, software, design and audio through hands-on learning and
-              real-world projects.
+              Explore mentorship, leadership, faith-rooted guidance and practical coding through four
+              programmes built around growth, purpose and real-world experience.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
@@ -204,7 +186,7 @@ function Index() {
               to="/programs"
               className="group inline-flex items-center gap-2 text-sm font-semibold text-brick transition-colors hover:text-ember"
             >
-              View all seven programmes
+              View all four programmes
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
@@ -239,10 +221,10 @@ function Index() {
                       {data?.audience ?? "Programme"}
                     </p>
                     <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">
-                      {program.title}
+                      {data?.title}
                     </h3>
                     <p className="mt-3 min-h-12 text-sm leading-6 text-muted-foreground">
-                      {program.description}
+                      {data?.blurb}
                     </p>
                     <Link
                       to="/programs/$slug"
