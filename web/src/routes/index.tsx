@@ -320,10 +320,10 @@ function Index() {
             <p className="mt-5 text-base leading-8 text-muted-foreground">{ORG.mission}</p>
             <p className="mt-4 text-sm leading-7 text-muted-foreground">{APPROACH}</p>
             <Link
-              to="/about"
+              to="/contact"
               className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brick"
             >
-              More about Nelsen Savannah
+              Connect with Nelsen Savannah
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
