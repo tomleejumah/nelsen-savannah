@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Practical digital skills for Africa's next builders. Seven pathways at the Nairobi hub.",
+          "Four programmes in mentorship, leadership, faith-rooted guidance and practical coding at the Nairobi hub.",
       },
     ],
   }),
