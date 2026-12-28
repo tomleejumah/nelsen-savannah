@@ -166,7 +166,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_card_md"
+                    android:background="@drawable/bg_ns_card_lime"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
@@ -177,7 +177,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/font_ui"
                         android:text="0"
-                        android:textColor="@color/maroon_700"
+                        android:textColor="@color/ns_card_ink"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -185,7 +185,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Completed"
-                        android:textColor="@color/muted"
+                        android:textColor="@color/ns_card_ink"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -197,7 +197,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_card_md"
+                    android:background="@drawable/bg_ns_card_lavender"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
@@ -208,7 +208,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/font_ui"
                         android:text="0"
-                        android:textColor="@color/maroon_700"
+                        android:textColor="@color/ns_card_ink"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -216,7 +216,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="In progress"
-                        android:textColor="@color/muted"
+                        android:textColor="@color/ns_card_ink"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -228,7 +228,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_card_md"
+                    android:background="@drawable/bg_ns_card_peach"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="12dp">
@@ -239,7 +239,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/font_ui"
                         android:text="0"
-                        android:textColor="@color/muted"
+                        android:textColor="@color/ns_card_ink"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -247,7 +247,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Locked"
-                        android:textColor="@color/muted"
+                        android:textColor="@color/ns_card_ink"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>

@@ -459,7 +459,7 @@ public class SchoolsListActivity extends AppCompatActivity {
         @NonNull @Override public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new VH(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_course_row, parent, false));
         }
-        @Override public void onBindViewHolder(@NonNull VH h, int position) { h.bind(tabletCourseRows.get(position)); }
+        @Override public void onBindViewHolder(@NonNull VH h, int position) { h.bind(tabletCourseRows.get(position)); com.app.nisisiafrica.Utils.ColorfulCards.apply(h.itemView, position); }
         @Override public int getItemCount() { return tabletCourseRows.size(); }
 
         class VH extends RecyclerView.ViewHolder {
@@ -534,6 +534,7 @@ public class SchoolsListActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
+            com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 3);
             Row row = rows.get(position);
             holder.name.setText(row.name);
             holder.meta.setText(tracksMeta(row.schoolId, row.mine));

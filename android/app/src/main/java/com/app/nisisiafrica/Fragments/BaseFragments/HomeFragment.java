@@ -1065,6 +1065,7 @@ public class HomeFragment extends Fragment implements FirebaseCallback {
 
         @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
+            com.app.nisisiafrica.Utils.ColorfulCards.apply(holder.itemView, position, 3);
             LmsModels.SchoolDto school = schools.get(position);
             String name = school.name == null || school.name.trim().isEmpty()
                     ? school.schoolId : school.name.trim();

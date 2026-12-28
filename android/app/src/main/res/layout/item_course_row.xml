@@ -8,12 +8,12 @@
     android:layout_marginVertical="7dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="18dp"
+    app:cardBackgroundColor="@color/ns_card_coral"
+    app:cardCornerRadius="24dp"
     app:cardElevation="0dp"
     app:rippleColor="@color/maroon_100"
     app:strokeColor="@color/line"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,6 +26,7 @@
             android:layout_height="88dp">
 
             <ImageView
+                android:tag="ns_tile"
                 android:id="@+id/ivCourseTile"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -34,6 +35,7 @@
                 tools:ignore="ContentDescription" />
 
             <TextView
+                android:tag="ns_tile"
                 android:id="@+id/tvCourseInitials"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -68,6 +70,7 @@
 
             <!-- Dedicated tappable tutor row (does not open the course). -->
             <LinearLayout
+                android:tag="ns_chip"
                 android:id="@+id/tutorClickRow"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -120,6 +123,7 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:tag="ns_chip"
                     android:id="@+id/tvLessonsChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -132,6 +136,7 @@
                     tools:text="8 lessons" />
 
                 <TextView
+                    android:tag="ns_chip"
                     android:id="@+id/tvDurationChip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

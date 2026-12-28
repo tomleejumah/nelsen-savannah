@@ -232,6 +232,7 @@ public class CoursesAdapter extends PagingDataAdapter<CourseItem, RecyclerView.V
         }
 
         void bind(CourseItem courseItem, int position) {
+            com.app.nisisiafrica.Utils.ColorfulCards.apply(itemView, position);
             // Alternating polaroid tilt on home rail.
             if (mContext instanceof MainActivity) {
                 itemView.setRotation(position % 2 == 0 ? -2.2f : 1.6f);

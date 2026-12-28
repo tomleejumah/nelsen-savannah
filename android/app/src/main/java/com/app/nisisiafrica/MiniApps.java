@@ -49,9 +49,12 @@ public final class MiniApps {
             View item = inflater.inflate(R.layout.item_mini_app, grid, false);
             ((ImageView) item.findViewById(R.id.ivMiniIcon)).setImageResource(app.icon);
             ((TextView) item.findViewById(R.id.tvMiniName)).setText(app.name);
+            com.app.nisisiafrica.Utils.ColorfulCards.apply(item, grid.getChildCount(), 1);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
                     GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
             lp.width = 0;
+            int gap = Math.round(4 * grid.getResources().getDisplayMetrics().density);
+            lp.setMargins(gap, gap, gap, gap);
             item.setLayoutParams(lp);
             item.setOnClickListener(v -> {
                 if (app.url.isEmpty()) {

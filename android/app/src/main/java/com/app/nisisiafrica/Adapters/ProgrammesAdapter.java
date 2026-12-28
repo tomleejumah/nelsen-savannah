@@ -97,6 +97,8 @@ public class ProgrammesAdapter extends RecyclerView.Adapter<ProgrammesAdapter.VH
                 }
             }
 
+            com.app.nisisiafrica.Utils.ColorfulCards.apply(itemView, pos, 2);
+
             View.OnClickListener click = v -> {
                 if (listener != null) listener.onClick(p);
             };
