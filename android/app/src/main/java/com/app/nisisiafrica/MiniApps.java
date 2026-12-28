@@ -28,11 +28,11 @@ public final class MiniApps {
 
     // TODO: set the https URL of each app. Empty = "coming soon".
     static final App[] ALL = {
-            new App("buffalo", "Buffalo", R.drawable.mini_buffalo, "", false),
+            new App("buffalo", "Buffalo", R.drawable.mini_buffalo, "https://buffalo.nelsen-savannah.co.ke/", false),
             new App("fsate", "FSATE", R.drawable.mini_fsate, "", false),
             new App("pomora", "Pomora", R.drawable.mini_pomora, "", false),
             new App("threads", "Nelsen Threads", R.drawable.mini_threads, "", false),
-            new App("morans", "Morans-dx", R.drawable.mini_morans, "", false),
+            new App("morans", "Morans-dx", R.drawable.mini_morans, "https://morans-dx.nelsen-savannah.co.ke/", false),
             new App("foundation", "Foundation", R.drawable.mini_foundation, "", false),
             new App("morabeza", "Morabeza", R.drawable.mini_morabeza, "", false),
     };
