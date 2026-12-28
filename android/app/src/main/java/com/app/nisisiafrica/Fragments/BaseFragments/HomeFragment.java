@@ -497,6 +497,7 @@ public class HomeFragment extends Fragment implements FirebaseCallback {
         });
 
         loadFindMyPathFromLms();
+        com.app.nisisiafrica.MiniApps.bind(view);
 
         return view;
     }

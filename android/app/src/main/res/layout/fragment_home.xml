@@ -394,8 +394,29 @@
                     android:layout_height="wrap_content"
                     android:visibility="gone" />
 
+                <!-- mini-apps -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/font_fraunces"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="10dp"
+                    android:text="Mini apps"
+                    android:textColor="@color/ns_ink"
+                    android:textSize="16sp" />
+
+                <GridLayout
+                    android:id="@+id/gridMiniApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="4"
+                    android:paddingHorizontal="12dp"
+                    android:paddingBottom="8dp" />
+                <!-- /mini-apps -->
+
                 <!-- Other programmes (near bottom) -->
                 <RelativeLayout
+                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="16dp"
@@ -426,6 +447,7 @@
                 </RelativeLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
+                    android:visibility="gone"
                     android:id="@+id/rcProgrammes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

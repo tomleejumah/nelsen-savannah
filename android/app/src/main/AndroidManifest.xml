@@ -254,6 +254,7 @@
             android:name=".MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".MiniAppActivity" android:exported="false" />
     </application>
 
 </manifest>
