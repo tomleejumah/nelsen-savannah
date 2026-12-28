@@ -260,8 +260,8 @@ export async function createSchool(actorUid, body = {}) {
         "register mentors",
         "school catalog CMS",
         "dashboard",
-        "school money ledger (stub)",
-        "tutor payouts (stub)",
+        "school money ledger",
+        "tutor payouts",
       ],
     },
   };

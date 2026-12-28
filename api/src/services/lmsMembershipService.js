@@ -7,10 +7,10 @@
  *  B · Marketplace: unaffiliated user browses/enrolls → membership applied→active
  *    on the school that owns the track
  *
- * MONEY (stub for demo; wire M-Pesa/card later)
+ * MONEY (course payments through the payment provider framework)
  *  - Tuition / seat fees land in the *school's* ledger, not a shared pot
  *  - Platform cut % TBD (config PLATFORM_CUT_BPS)
- *  - Tutor/mentor payouts: school pays tutors from *their* balance (dashboard stub)
+ *  - Tutor/mentor payouts: school pays tutors from *their* balance (coming soon)
  *
  * ROUTING
  *  - /s/:schoolId/login → school-scoped auth (Door A) — optional later
@@ -749,16 +749,20 @@ export async function assertLearningAccess(uid, trackId) {
   return access;
 }
 
-/** Recorded live course payments for a school. Payouts are handled separately. */
+/** Recorded course payments for a school. Payouts are handled separately. */
 export async function schoolMoneyStub(schoolId) {
+  const { directCheckoutEnabled } = await import("./payments/providers.js");
+  const modes = directCheckoutEnabled()
+    ? "(o.mode IN ('live', 'direct', 'demo') OR (o.purchase_id IS NULL AND p.provider = 'demo'))"
+    : "o.mode = 'live'";
   const rows = await dbAll(
     `SELECT p.purchase_id, p.track_id, p.currency, p.amount_minor, p.status,
             p.provider, p.provider_reference, p.paid_at, p.created_at,
             o.refunded_minor, t.title
      FROM purchases p
-     JOIN payment_orders o ON o.purchase_id = p.purchase_id
+     LEFT JOIN payment_orders o ON o.purchase_id = p.purchase_id
      LEFT JOIN tracks t ON t.track_id = p.track_id
-     WHERE p.school_id = ? AND o.mode = 'live'
+     WHERE p.school_id = ? AND ${modes}
        AND p.status IN ('paid', 'duplicate', 'refund_pending', 'refunded', 'partially_refunded')
      ORDER BY p.created_at DESC`,
     [schoolId],
@@ -781,7 +785,8 @@ export async function schoolMoneyStub(schoolId) {
     currency: primary?.currency || "KES",
     balance: primary ? primary.netMinor / 100 : 0,
     platformCutBps: Number(process.env.PLATFORM_CUT_BPS || 1000),
-    note: "Verified live payments, less refunds. Provider fees and settlements are shown in your payment provider dashboard.",
+    note: "",
+    revenueSplit: { status: "coming_soon", message: "Revenue split coming soon." },
     totals: byCurrency,
     recent: rows.slice(0, 50).map((row) => ({
       purchaseId: row.purchase_id,
@@ -802,7 +807,7 @@ export async function tutorPayoutsStub(schoolId) {
   return {
     schoolId,
     tutors: [],
-    note: "No tutor payouts have been recorded.",
+    note: "Tutor payouts coming soon.",
   };
 }
 

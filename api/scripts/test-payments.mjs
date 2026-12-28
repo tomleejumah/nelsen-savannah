@@ -184,20 +184,62 @@ test("verifies legacy and timestamped webhook signatures", async () => {
   assert.equal(verifyPaystackWebhook(raw, headers, { webhookSecret: secret, now: now + 301 }), false);
 });
 
-test("fails closed when production payments are unconfigured or demo", async () => {
+test("completes checkout without provider keys and switches to Paystack when configured", async () => {
+  const { schoolMoneyStub } = await import("../src/services/lmsMembershipService.js");
   process.env.NODE_ENV = "production";
+  const before = initializeCount;
   try {
+    // A configured but disallowed key must not grant access.
     await assert.rejects(payments.createCheckout(user(4), { trackId: "course" }), { status: 503 });
-    process.env.PAYMENT_PROVIDER = "demo";
+    process.env.PAYSTACK_SECRET_KEY = "invalid";
     await assert.rejects(payments.createCheckout(user(4), { trackId: "course" }), { status: 503 });
-    process.env.PAYMENT_PROVIDER = "paystack";
+
     delete process.env.PAYSTACK_SECRET_KEY;
+    process.env.PAYMENTS_REQUIRE_PROVIDER = "1";
     await assert.rejects(payments.createCheckout(user(4), { trackId: "course" }), { status: 503 });
+    delete process.env.PAYMENTS_REQUIRE_PROVIDER;
     assert.equal(await dbGet("SELECT * FROM entitlements WHERE uid = ?", [user(4).uid]), null);
+
+    assert.equal(payments.paymentDescription().available, true);
+    await assert.rejects(
+      payments.createCheckout(user(4), { trackId: "course", expectedAmountMinor: 1 }),
+      { status: 409 },
+    );
+    const [a, b] = await Promise.all([
+      payments.createCheckout(user(4), { trackId: "course", platform: "android" }),
+      payments.createCheckout(user(4), { trackId: "course", platform: "android" }),
+    ]);
+    assert.equal(a.purchaseId, b.purchaseId);
+    assert.equal(a.status, "paid");
+    assert.equal(a.provider, "direct");
+    assert.equal(initializeCount, before);
+    assert.equal(enrolled.filter((id) => id === a.purchaseId).length, 1);
+    const receipt = await payments.verifyPayment(a.purchaseId, { uid: user(4).uid });
+    assert.equal(receipt.enrolled, true);
+    await assert.rejects(payments.getPayment(user(5).uid, a.purchaseId), { status: 404 });
+
+    const finances = await schoolMoneyStub("nelsen-digital");
+    assert.ok(finances.recent.some((p) => p.purchaseId === a.purchaseId));
+    assert.equal(finances.revenueSplit.status, "coming_soon");
+
+    process.env.PAYSTACK_SECRET_KEY = "sk_live_unit";
+    const liveFinances = await schoolMoneyStub("nelsen-digital");
+    assert.equal(liveFinances.recent.some((p) => p.purchaseId === a.purchaseId), false);
+    const live = await payments.createCheckout(user(5), { trackId: "course" });
+    assert.equal(live.status, "pending");
+    assert.equal(live.provider, "paystack");
+    assert.equal(await dbGet("SELECT * FROM entitlements WHERE uid = ?", [user(5).uid]), null);
+
+    const refundsBefore = refundCount;
+    const refunded = await payments.requestRefund("admin", a.purchaseId, "Learner request");
+    assert.equal(refunded.status, "refunded");
+    assert.equal(refundCount, refundsBefore);
+    assert.equal((await dbGet("SELECT status FROM entitlements WHERE uid = ?", [user(4).uid])).status, "revoked");
   } finally {
     process.env.NODE_ENV = "test";
     process.env.PAYMENT_PROVIDER = "paystack";
     process.env.PAYSTACK_SECRET_KEY = "sk_test_unit";
+    delete process.env.PAYMENTS_REQUIRE_PROVIDER;
   }
 });
 

@@ -25,7 +25,7 @@ Use separate test and live keys and configure the webhook for each mode. Product
 
 Ensure the Paystack account supports the currencies used for course prices. New course prices in the school course editor default to KES. The supported list can be restricted with `PAYSTACK_CURRENCIES`.
 
-If payments are not configured, paid checkout returns an error and grants no access. Free courses continue to work. For local development only, `PAYMENT_PROVIDER=demo` enables simulated payments when `NODE_ENV` is `development` or `test`.
+If `PAYSTACK_SECRET_KEY` is not set, checkout on web and Android completes without charging and enrolls the learner. These purchases are stored internally with provider `direct`, have receipts, and can be refunded by an administrator to remove access. Adding a Paystack key automatically switches new checkouts to Paystack. An invalid key or a Paystack outage does not use this fallback. Set `PAYMENTS_REQUIRE_PROVIDER=1` to block paid checkout when no key is configured. Free courses continue to work.
 
 Database tables are created automatically at API startup.
 
@@ -58,7 +58,7 @@ Full refunds revoke the access granted by that purchase. Partial refunds initiat
 
 Implement the adapter contract in `api/src/services/payments/providers.js` and register it with `registerPaymentProvider`. Set `PAYMENT_PROVIDER` to its name. Each order stores its original provider, so existing orders continue to use that provider after the default changes. Keep the original provider's credentials configured until its pending payments and refunds are resolved.
 
-School finance reports include live payments only. Test and legacy demo purchases are excluded. Provider settlements, school payouts, bulk seat purchases, and paid mentor bookings are not automated by this course-payment workflow.
+School finance reports include live payments once Paystack is configured. Before keys are configured, they also show purchases completed without a provider. Paystack test purchases are excluded. Revenue splits and tutor payouts are shown as coming soon. Provider settlements, school payouts, bulk seat purchases, and paid mentor bookings are not automated by this course-payment workflow.
 
 ## Tests
 
