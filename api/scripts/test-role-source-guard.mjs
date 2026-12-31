@@ -21,10 +21,11 @@ const access = membership.slice(membership.indexOf("export async function getLea
 assert.ok(access.includes("normalizeRole(membership.role || ROLES.Mentee)"), "missing school role must not inherit global staff title");
 const schools = readFileSync(new URL("../src/services/lmsSchoolService.js", import.meta.url), "utf8");
 const patchRole = schools.slice(schools.indexOf("export async function patchSchoolMemberRole("), schools.indexOf("export async function updateSchoolBranding("));
-assert.match(patchRole, /UPDATE school_memberships SET role = \?/, "school role assignment must update membership role");
-assert.match(patchRole, /setUserRole\(targetUid, nextRole\)/, "school role assignment must synchronize legacy global role");
-assert.match(patchRole, /if \(!isSuperAdmin\(globalRole\)\)/, "school assignment must preserve platform SuperAdmin privilege");
-assert.match(patchRole, /activeSchoolRole: nextRole/, "role assignment response must return school role");
+assert.match(patchRole, /applySchoolRoleChange\(targetUid, nextRole, schoolId\)/, "school role assignment must update that school and then the active-school mirror");
+assert.match(patchRole, /schoolRole: changed\.schoolRole/, "role assignment response must return the school role");
+const authority = readFileSync(new URL("../src/services/lmsRoleAuthority.js", import.meta.url), "utf8");
+assert.match(authority, /UPDATE school_memberships SET role = \?/, "school role assignment must update membership role");
+assert.match(authority, /if \(isSuperAdmin\(globalRole\)\) return ROLES\.SuperAdmin/, "school assignment must preserve platform SuperAdmin privilege");
 assert.match(patchRole, /status = 'active' LIMIT 1/, "only active school memberships may be assigned");
 const statusChange = schools.slice(schools.indexOf("export async function setSchoolMemberStatus("), schools.indexOf("export async function", schools.indexOf("export async function setSchoolMemberStatus(") + 20));
 assert.match(statusChange, /SELECT school_id, role FROM school_memberships/, "role reconciliation must read other active school memberships");

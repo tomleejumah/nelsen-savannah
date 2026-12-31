@@ -142,3 +142,8 @@ Never grant a staff permission in another school solely because a global
 title says `Mentor` or `SchoolAdmin`. Never copy a Firebase role into a
 school membership. `GET /lms/me` rewrites the mirrors from the active
 membership so the two clients stay aligned.
+
+`lms-promote-mentors.mjs` changes one school's membership. Pass the school
+id, or omit it to use the person's active school. Other schools keep their
+own roles. `lms-change-school.mjs` moves the person to one school, sets that
+school's role, and mirrors that role unless the person is SuperAdmin.

@@ -71,7 +71,7 @@ jobs:
       - name: Live tenant ownership and host role tests
         run: node --test scripts/test-live-scope.mjs
       - name: Active-school role promotion tests
-        run: node --test scripts/test-school-role-write.mjs
+        run: node --test scripts/test-school-role-write.mjs scripts/test-school-role-scripts.mjs
       - name: Prevent legacy RTDB role elevation
         run: node scripts/test-role-source-guard.mjs
       - name: Invitation claim authorization tests
