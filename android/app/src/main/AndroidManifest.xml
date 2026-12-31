@@ -286,6 +286,12 @@
             android:name=".SchoolRegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".SchoolCertificateAccessActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CertificatesActivity"
+            android:exported="false" />
         <activity android:name=".MiniAppActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="false" />
     </application>
 

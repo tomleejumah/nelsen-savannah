@@ -202,6 +202,18 @@ router.get(
   authenticateUser,
   lmsController.downloadMyCertificate,
 );
+router.get(
+  "/schools/:id/certificate-exceptions",
+  authenticateUser,
+  requireRoles("SchoolAdmin", "Admin"),
+  lmsController.listCertificateExceptions,
+);
+router.put(
+  "/schools/:id/certificate-exceptions",
+  authenticateUser,
+  requireRoles("SchoolAdmin", "Admin"),
+  lmsController.putCertificateException,
+);
 
 router.post(
   "/assignments",

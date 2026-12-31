@@ -151,6 +151,7 @@ function CertificatesPage() {
         <p className="mt-3 text-muted-foreground">
           Earn a certificate by averaging at least {PASS_THRESHOLD}% across all course quizzes
           and graded assignments. Every configured assessment must be completed first.
+          Your school can also allow a certificate as a special case.
         </p>
         <div className="mt-4 flex flex-wrap gap-3 text-sm">
           <Link to="/learning" className="font-medium text-maroon hover:underline">

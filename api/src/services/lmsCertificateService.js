@@ -20,7 +20,7 @@ function certificateNumber(uid, trackId, issuedAt) {
   return `NS-${digest}`;
 }
 
-async function courseAssessmentResult(uid, trackId) {
+export async function courseAssessmentResult(uid, trackId) {
   const lessons = await dbAll(
     `SELECT lesson_id, has_quiz, has_assignment
      FROM lessons WHERE track_id = ?`,
@@ -93,6 +93,36 @@ async function courseAssessmentResult(uid, trackId) {
   };
 }
 
+export async function courseSchoolId(trackId) {
+  const track = await dbGet(
+    "SELECT school_id FROM tracks WHERE track_id = ?",
+    [trackId],
+  );
+  return track?.school_id || "nelsen-digital";
+}
+
+export async function hasActiveCertificateException(uid, trackId) {
+  const schoolId = await courseSchoolId(trackId);
+  const row = await dbGet(
+    `SELECT enabled FROM certificate_exceptions
+     WHERE school_id = ? AND uid = ? AND track_id = ? AND enabled = 1`,
+    [schoolId, uid, trackId],
+  );
+  return Boolean(row);
+}
+
+async function certificateAccess(uid, trackId) {
+  const result = await courseAssessmentResult(uid, trackId);
+  const passed = result.score != null && result.score >= PASS_THRESHOLD;
+  const exception = passed ? false : await hasActiveCertificateException(uid, trackId);
+  return {
+    allowed: passed || exception,
+    exception,
+    score: result.score == null ? (exception ? 0 : null) : result.score,
+    result,
+  };
+}
+
 export async function maybeIssueCertificate(uid, trackId) {
   const enrollment = await dbGet(
     "SELECT uid FROM enrollments WHERE uid = ? AND track_id = ?",
@@ -100,8 +130,9 @@ export async function maybeIssueCertificate(uid, trackId) {
   );
   if (!enrollment) return null;
 
-  const result = await courseAssessmentResult(uid, trackId);
-  if (result.score == null || result.score < PASS_THRESHOLD) return null;
+  const access = await certificateAccess(uid, trackId);
+  if (!access.allowed) return null;
+  const result = { score: access.score, completed: access.result.completed };
 
   const existing = await dbGet(
     "SELECT * FROM certificates WHERE uid = ? AND track_id = ?",
@@ -165,12 +196,13 @@ async function certificateRecord(uid, trackId) {
 
 export async function getMyCertificatePdf(uid, trackId) {
   const row = await certificateRecord(uid, trackId);
-  const result = row ? await courseAssessmentResult(uid, trackId) : null;
-  if (!row || result?.score == null || result.score < PASS_THRESHOLD) {
+  const access = row ? await certificateAccess(uid, trackId) : null;
+  if (!row || !access?.allowed) {
     const err = new Error("Certificate locked. Complete all course assessments and achieve at least 80% overall.");
     err.status = 403;
     throw err;
   }
+  const result = { score: access.score };
   const learnerName =
     [row.first_name, row.last_name].filter(Boolean).join(" ").trim() ||
     row.display_name ||
@@ -194,12 +226,13 @@ export async function getMyCertificatePdf(uid, trackId) {
 
 export async function verifyCertificate(uid, trackId) {
   const row = await certificateRecord(uid, trackId);
-  const result = row ? await courseAssessmentResult(uid, trackId) : null;
-  if (!row || result?.score == null || result.score < PASS_THRESHOLD) {
+  const access = row ? await certificateAccess(uid, trackId) : null;
+  if (!row || !access?.allowed) {
     const err = new Error("Certificate not found or no longer eligible");
     err.status = 404;
     throw err;
   }
+  const result = { score: access.score };
   return {
     valid: true,
     learnerName:
@@ -225,13 +258,13 @@ export async function listMyCertificates(uid) {
   );
   const certificates = [];
   for (const row of rows) {
-    const result = await courseAssessmentResult(uid, row.track_id);
+    const access = await certificateAccess(uid, row.track_id);
     // Do not display legacy progress-based certificates as assessment scores.
-    if (result.score == null || result.score < PASS_THRESHOLD) continue;
-    if (Number(row.track_percent) !== result.score) {
+    if (!access.allowed) continue;
+    if (Number(row.track_percent) !== access.score) {
       await dbRun(
         "UPDATE certificates SET track_percent = ? WHERE uid = ? AND track_id = ?",
-        [result.score, uid, row.track_id],
+        [access.score, uid, row.track_id],
       );
     }
     certificates.push({
@@ -245,8 +278,9 @@ export async function listMyCertificates(uid) {
       verifyUrl: row.cert_url,
       pdfUrl: null,
       certificateId: certificateNumber(uid, row.track_id, Number(row.issued_at)),
-      trackPercent: result.score,
-      overallScore: result.score,
+      trackPercent: access.score,
+      overallScore: access.score,
+      exception: access.exception,
     });
   }
   return {

@@ -29,6 +29,8 @@ public class SchoolDashboardActivity extends AppCompatActivity {
         classes.setVisibility(View.GONE);
         classes.setOnClickListener(v ->
                 startActivity(new Intent(this, SchoolClassesActivity.class)));
+        findViewById(R.id.schoolDashCertificates).setOnClickListener(v ->
+                startActivity(new Intent(this, SchoolCertificateAccessActivity.class)));
         TextView status = findViewById(R.id.schoolDashStatus);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {

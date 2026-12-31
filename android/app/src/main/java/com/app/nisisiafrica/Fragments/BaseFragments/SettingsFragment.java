@@ -131,6 +131,11 @@ public class SettingsFragment extends Fragment {
         manageBanners.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), BannerAdminActivity.class)));
 
+        View certificates = view.findViewById(R.id.tvCertificates);
+        if (certificates != null) {
+            certificates.setOnClickListener(v ->
+                    startActivity(new Intent(requireContext(), com.app.nisisiafrica.CertificatesActivity.class)));
+        }
         View schoolDashboard = view.findViewById(R.id.tvSchoolDashboard);
         if (schoolDashboard != null) {
             schoolDashboard.setVisibility(Roles.isSchoolAdmin() || Roles.canManageApp() ? View.VISIBLE : View.GONE);

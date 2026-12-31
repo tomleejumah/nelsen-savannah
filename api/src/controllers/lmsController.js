@@ -866,6 +866,26 @@ export const getCertificatesMe = handle("[GET /lms/certificates/me]", async (req
   return listMyCertificates(req.user.uid);
 });
 
+export const listCertificateExceptions = handle(
+  "[GET /lms/schools/:id/certificate-exceptions]",
+  async (req) => {
+    const { listCertificateExceptions: list } = await import(
+      "../services/lmsCertificateExceptionService.js"
+    );
+    return list(req.user.uid, req.params.id, String(req.query.trackId || "").trim());
+  },
+);
+
+export const putCertificateException = handle(
+  "[PUT /lms/schools/:id/certificate-exceptions]",
+  async (req) => {
+    const { setCertificateException } = await import(
+      "../services/lmsCertificateExceptionService.js"
+    );
+    return setCertificateException(req.user.uid, req.params.id, req.body || {});
+  },
+);
+
 export async function downloadMyCertificate(req, res) {
   try {
     const { getMyCertificatePdf } = await import("../services/lmsCertificateService.js");

@@ -305,6 +305,17 @@ CREATE TABLE IF NOT EXISTS certificates (
   FOREIGN KEY (track_id) REFERENCES tracks(track_id)
 );
 
+CREATE TABLE IF NOT EXISTS certificate_exceptions (
+  school_id TEXT NOT NULL,
+  uid TEXT NOT NULL,
+  track_id TEXT NOT NULL,
+  email TEXT,
+  enabled INTEGER NOT NULL DEFAULT 0,
+  granted_by TEXT,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (school_id, uid, track_id)
+);
+
 CREATE TABLE IF NOT EXISTS media_assets (
   media_id TEXT PRIMARY KEY,
   uid TEXT,
@@ -484,6 +495,17 @@ CREATE TABLE IF NOT EXISTS certificates (
   cert_url TEXT,
   track_percent INTEGER,
   PRIMARY KEY (uid, track_id)
+);
+
+CREATE TABLE IF NOT EXISTS certificate_exceptions (
+  school_id TEXT NOT NULL,
+  uid TEXT NOT NULL,
+  track_id TEXT NOT NULL,
+  email TEXT,
+  enabled INTEGER NOT NULL DEFAULT 0,
+  granted_by TEXT,
+  updated_at BIGINT NOT NULL,
+  PRIMARY KEY (school_id, uid, track_id)
 );
 
 CREATE TABLE IF NOT EXISTS media_assets (
@@ -998,6 +1020,22 @@ CREATE TABLE IF NOT EXISTS school_applications (
 )`);
   } catch (err) {
     console.warn(`[lms-db] school_applications: ${err.message}`);
+  }
+
+  try {
+    await dbRun(`
+CREATE TABLE IF NOT EXISTS certificate_exceptions (
+  school_id TEXT NOT NULL,
+  uid TEXT NOT NULL,
+  track_id TEXT NOT NULL,
+  email TEXT,
+  enabled INTEGER NOT NULL DEFAULT 0,
+  granted_by TEXT,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (school_id, uid, track_id)
+)`);
+  } catch (err) {
+    console.warn(`[lms-db] certificate_exceptions: ${err.message}`);
   }
 
   const indexes = [
