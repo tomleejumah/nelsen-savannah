@@ -88,7 +88,12 @@ test("KES prices must be whole shillings", async () => {
     currency: "USD",
   });
   assert.equal(usd.data.price.amountMinor, 1999);
+  const defaulted = await setTrackPricing("admin", "nelsen-digital", "course", {
+    amountMinor: 200000,
+  });
+  assert.equal(defaulted.data.price.currency, "KES");
+  assert.equal(defaulted.data.price.amountMinor, 200000);
   const row = await dbGet("SELECT amount_minor, currency FROM track_pricing WHERE track_id = ?", ["course"]);
-  assert.equal(Number(row.amount_minor), 1999);
-  assert.equal(row.currency, "USD");
+  assert.equal(Number(row.amount_minor), 200000);
+  assert.equal(row.currency, "KES");
 });

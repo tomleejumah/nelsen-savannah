@@ -278,7 +278,7 @@ export async function setTrackPricing(actorUid, schoolId, trackId, body = {}) {
     err.status = 400;
     throw err;
   }
-  const currency = String(body.currency || "USD").trim().toUpperCase();
+  const currency = String(body.currency || "KES").trim().toUpperCase();
   if (currency === "KES" && amountMinor % 100 !== 0) {
     const err = new Error("KES prices must be whole shillings");
     err.status = 400;
