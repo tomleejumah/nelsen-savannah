@@ -63,6 +63,7 @@ import com.app.nisisiafrica.data.Model.ChatNotificationRequest;
 import com.app.nisisiafrica.data.Model.Chatroom;
 import com.app.nisisiafrica.data.Model.NotificationResponse;
 import com.app.nisisiafrica.data.Model.UserData;
+import com.app.nisisiafrica.data.Model.LmsModels;
 import com.app.nisisiafrica.data.Model.MentorItem;
 import com.app.nisisiafrica.data.Repository.ChatRepository;
 import com.app.nisisiafrica.data.Repository.ChatRoomRepository;
@@ -547,7 +548,7 @@ public class ChatFragment extends Fragment {
                 }).show();
     }
 
-    /** Bottom-sheet: mentors pick any mentor; mentees pick tutors from enrolled courses. */
+    /** Bottom-sheet: any school member can message another active member of the same school. */
     public void showNewChatPicker() {
         String me = FirebaseAuth.getInstance().getUid();
         if (me == null) {
@@ -563,9 +564,7 @@ public class ChatFragment extends Fragment {
         sheet.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(requireContext());
-        title.setText(Roles.canCreate(role)
-                ? R.string.chat_pick_mentor_title
-                : R.string.chat_pick_tutor_title);
+        title.setText(R.string.chat_pick_mentor_title);
         title.setTextSize(18f);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
         title.setPadding(0, 0, 0, dp(12));
@@ -619,91 +618,64 @@ public class ChatFragment extends Fragment {
         dialog.setContentView(sheet);
         dialog.show();
 
-        if (Roles.canCreate(role)) {
-            FirebaseRemoteDataSource.INSTANCE.fetchAllMentors(mentors -> {
-                if (binding == null || !isAdded()) return Unit.INSTANCE;
-                java.util.List<com.app.nisisiafrica.data.Model.MentorItem> others = new ArrayList<>();
-                for (com.app.nisisiafrica.data.Model.MentorItem m : mentors) {
-                    if (m == null || m.getMentorId() == null) continue;
-                    if (me.equals(m.getMentorId())) continue;
-                    others.add(m);
-                }
-                if (others.isEmpty()) {
-                    status.setText(R.string.chat_no_mentors);
-                    return Unit.INSTANCE;
-                }
-                status.setVisibility(View.GONE);
-                rv.setVisibility(View.VISIBLE);
-                pickerSearch.setVisibility(View.VISIBLE);
-                adapter.submit(others);
-                return Unit.INSTANCE;
-            }, e -> {
-                if (binding == null || !isAdded()) return Unit.INSTANCE;
-                status.setText(R.string.chat_no_mentors);
-                return Unit.INSTANCE;
-            });
-        } else {
-            loadEnrolledTutors(me, status, rv, adapter, pickerSearch);
-        }
+        loadSchoolDirectory(me, status, rv, adapter, pickerSearch);
     }
 
-    private void loadEnrolledTutors(String me, TextView status, RecyclerView rv,
-                                    MentorPickAdapter adapter, View pickerSearch) {
+    private void loadSchoolDirectory(String me, TextView status, RecyclerView rv,
+                                     MentorPickAdapter adapter, View pickerSearch) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            status.setText(R.string.chat_no_enrolled_tutors);
+            status.setText(R.string.chat_no_school_members);
             return;
         }
         user.getIdToken(false).addOnSuccessListener(result -> {
             String bearer = "Bearer " + result.getToken();
-            ApiClient.getLmsService().myEnrollments(bearer).enqueue(new retrofit2.Callback<>() {
+            ApiClient.getLmsService().schoolDirectory(bearer, 200).enqueue(new retrofit2.Callback<>() {
                 @Override
-                public void onResponse(retrofit2.Call<com.app.nisisiafrica.data.Model.LmsModels.EnrollmentListEnvelope> call,
-                                       retrofit2.Response<com.app.nisisiafrica.data.Model.LmsModels.EnrollmentListEnvelope> response) {
+                public void onResponse(retrofit2.Call<LmsModels.SchoolDirectoryEnvelope> call,
+                                       retrofit2.Response<LmsModels.SchoolDirectoryEnvelope> response) {
                     if (binding == null || !isAdded()) return;
-                    com.app.nisisiafrica.data.Model.LmsModels.EnrollmentListEnvelope body = response.body();
-                    java.util.LinkedHashMap<String, com.app.nisisiafrica.data.Model.MentorItem> byId =
-                            new java.util.LinkedHashMap<>();
+                    LmsModels.SchoolDirectoryEnvelope body = response.body();
+                    java.util.List<com.app.nisisiafrica.data.Model.MentorItem> people = new ArrayList<>();
                     if (response.isSuccessful() && body != null && body.ok
-                            && body.data != null && body.data.enrollments != null) {
-                        for (com.app.nisisiafrica.data.Model.LmsModels.Enrollment e : body.data.enrollments) {
-                            if (e == null || TextUtils.isEmpty(e.tutorId)) continue;
-                            if (me.equals(e.tutorId)) continue;
-                            if (byId.containsKey(e.tutorId)) continue;
-                            com.app.nisisiafrica.data.Model.MentorItem item =
-                                    new com.app.nisisiafrica.data.Model.MentorItem(
-                                            e.tutorId,
-                                            e.tutorAvatarUrl != null ? e.tutorAvatarUrl : "",
-                                            e.tutorName != null ? e.tutorName : "Tutor",
-                                            e.courseTitle != null ? e.courseTitle : "",
-                                            "",
-                                            new ArrayList<>(),
-                                            new java.util.HashSet<>(),
-                                            null,
-                                            null,
-                                            null
-                                    );
-                            byId.put(e.tutorId, item);
+                            && body.data != null && body.data.members != null) {
+                        for (LmsModels.SchoolDirectoryMember member : body.data.members) {
+                            if (member == null || TextUtils.isEmpty(member.uid) || me.equals(member.uid)) continue;
+                            String role = member.role != null ? member.role : "Member";
+                            people.add(new com.app.nisisiafrica.data.Model.MentorItem(
+                                    member.uid,
+                                    member.avatarUrl != null ? member.avatarUrl : "",
+                                    member.name != null ? member.name : "Member",
+                                    role,
+                                    "",
+                                    new ArrayList<>(),
+                                    new java.util.HashSet<>(),
+                                    null,
+                                    null,
+                                    null
+                            ));
                         }
                     }
-                    if (byId.isEmpty()) {
-                        status.setText(R.string.chat_no_enrolled_tutors);
+                    if (people.isEmpty()) {
+                        status.setText(R.string.chat_no_school_members);
                         return;
                     }
                     status.setVisibility(View.GONE);
                     rv.setVisibility(View.VISIBLE);
                     pickerSearch.setVisibility(View.VISIBLE);
-                    adapter.submit(new ArrayList<>(byId.values()));
+                    adapter.submit(people);
                 }
 
                 @Override
-                public void onFailure(retrofit2.Call<com.app.nisisiafrica.data.Model.LmsModels.EnrollmentListEnvelope> call,
-                                      Throwable t) {
+                public void onFailure(retrofit2.Call<LmsModels.SchoolDirectoryEnvelope> call, Throwable t) {
                     if (binding == null || !isAdded()) return;
-                    status.setText(R.string.chat_no_enrolled_tutors);
+                    status.setText(R.string.chat_no_school_members);
                 }
             });
-        }).addOnFailureListener(e -> status.setText(R.string.chat_no_enrolled_tutors));
+        }).addOnFailureListener(e -> {
+            if (binding == null || !isAdded()) return;
+            status.setText(R.string.chat_no_school_members);
+        });
     }
 
     /** Open the global announcements room from a verified app link/share. */
@@ -773,7 +745,7 @@ public class ChatFragment extends Fragment {
         String me = FirebaseAuth.getInstance().getUid();
         if (me == null) return;
         String otherName = mentor.getMentorName() != null && !mentor.getMentorName().isEmpty()
-                ? mentor.getMentorName() : "Mentor";
+                ? mentor.getMentorName() : "Member";
         String myName = resolveMyDisplayName();
 
         Toast.makeText(requireContext(), R.string.chat_starting, Toast.LENGTH_SHORT).show();
