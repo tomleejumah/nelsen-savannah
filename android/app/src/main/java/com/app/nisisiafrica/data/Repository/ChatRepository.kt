@@ -16,6 +16,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 class ChatRepository(private val appDatabase: AppDatabase) {
+    companion object {
+        @Volatile private var lastAssistantError: String? = null
+        @JvmStatic fun assistantError(): String? = lastAssistantError
+    }
+
     private val dao = appDatabase.chatMessageDao()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -116,6 +121,7 @@ class ChatRepository(private val appDatabase: AppDatabase) {
                     onComplete(true)
                 } catch (error: Exception) {
                     dao.updateStatus(localId, "failed")
+                    lastAssistantError = error.message
                     Log.e("Assistant", "chat failed", error)
                     onComplete(false)
                 }

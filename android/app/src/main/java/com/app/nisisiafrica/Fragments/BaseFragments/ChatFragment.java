@@ -357,8 +357,9 @@ public class ChatFragment extends Fragment {
         currentReceiverId = ("group".equals(type) || "system".equals(type) || "ai".equals(type))
                 ? null : chatroom.getOtherUserId(currentUserId);
 
-        boolean assistant = "ai".equals(type) || "nelsen_assistant".equals(chatId);
-        showChatDetail(assistant);
+        // Open the assistant in the same full chat screen as every other conversation,
+        // so the message box stays visible above the keyboard.
+        showChatDetail(false);
         binding.etMessage.setText("");
         clearReply();
 
@@ -714,7 +715,7 @@ public class ChatFragment extends Fragment {
                 });
     }
 
-    /** Open the assistant inside the normal chat screen. */
+    /** Open the assistant as a normal full-screen chat. */
     public void openAssistantChat() {
         String me = FirebaseAuth.getInstance().getUid();
         if (me == null) return;
@@ -1385,7 +1386,14 @@ public class ChatFragment extends Fragment {
                         ? null : chatroom.getOtherUserId(currentUserId);
                 viewModel.sendMessage(chatId, msg, receiverId, replyTarget, success -> {
                     if (!success) {
-                        Toast.makeText(requireContext(), "Message not sent", Toast.LENGTH_SHORT).show();
+                        String failure = "ai".equals(chatroom.getType())
+                                ? com.app.nisisiafrica.data.Repository.ChatRepository.assistantError()
+                                : null;
+                        Toast.makeText(
+                                requireContext(),
+                                failure == null || failure.isEmpty() ? "Message not sent" : failure,
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
                     if (success && !"ai".equals(chatroom.getType())) {
                         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();

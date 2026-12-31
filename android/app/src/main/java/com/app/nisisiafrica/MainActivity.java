@@ -538,8 +538,7 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
         chatFragment.openAssistantChat();
     }
 
-    /** Called by ChatFragment when entering/leaving a conversation.
-     *  Announcements and the assistant keep the bottom nav so users can switch tabs. */
+    /** Called by ChatFragment when entering/leaving a conversation. */
     public void setChatConversationOpen(boolean open) {
         setChatConversationOpen(open, false);
     }
