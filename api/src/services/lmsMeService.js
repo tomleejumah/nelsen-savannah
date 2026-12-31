@@ -2,6 +2,7 @@ import {
   capabilitiesFor,
   DEFAULT_SCHOOL_ID,
   DEFAULT_SCHOOL_NAME,
+  isSuperAdmin,
   normalizeRole,
   ROLES,
   shellFor,
@@ -304,8 +305,16 @@ export async function getMe(profile) {
         role,
         activeMemberships.find((m) => String(m.schoolId) === String(activeSchoolId)) || null,
       );
+      let reconciledRole = activeSchoolRole;
+      try {
+        const { reconcileActiveSchoolRole } = await import("./lmsRoleAuthority.js");
+        reconciledRole = await reconcileActiveSchoolRole(profile.uid);
+      } catch (err) {
+        console.warn("[lms-me] role reconcile:", err.message);
+      }
+      const platformRole = isSuperAdmin(role) ? role : reconciledRole;
 
-      await ensureMentorRtdbProfile(profile, role, user);
+      await ensureMentorRtdbProfile(profile, platformRole, user);
 
       return mePayload(
         profile,
@@ -320,7 +329,7 @@ export async function getMe(profile) {
           schoolName,
           active_school_id: activeSchoolId,
         },
-        role,
+        platformRole,
         getPrimaryEngine(),
         {
           activeSchoolId,

@@ -97,6 +97,10 @@ if (!schoolId) {
   console.error("schoolId required.");
   process.exit(1);
 }
+if (![ROLES.Mentee, ROLES.Mentor, ROLES.SchoolAdmin].includes(role)) {
+  console.error("School role must be Mentee, Mentor, or SchoolAdmin.");
+  process.exit(1);
+}
 
 await initLmsDb();
 
@@ -134,8 +138,13 @@ for (const email of emails) {
     const result = await transferUserToSchool(transfer);
     await syncTransferredUser(transfer, result);
 
+    const membership = await dbGet(
+      "SELECT role, status FROM school_memberships WHERE id = ?",
+      [result.membershipId],
+    );
+    const mirrored = await dbGet("SELECT role FROM roles WHERE uid = ?", [user.uid]);
     console.log(
-      `OK  ${email} → ${school.school_id} / ${role} (${user.uid}) membership=${result.membershipId} providers=${providers.join(",") || "none"}`,
+      `OK  ${email} → ${school.school_id} / ${membership?.role || role} (${user.uid}) membership=${result.membershipId} status=${membership?.status || "missing"} mirror=${mirrored?.role || "missing"} providers=${providers.join(",") || "none"}`,
     );
     if (result.previousSchools.length) {
       console.log(`    Removed from previous schools: ${result.previousSchools.join(", ")}`);

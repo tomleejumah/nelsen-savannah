@@ -965,11 +965,17 @@ export async function adminSetRole(actorUid, targetUid, userRole) {
   // Revoke (or grant) the selected school's privileges before mirroring
   // the account-wide legacy role. A failed membership write must not leave
   // a successful-looking global demotion with stale SchoolAdmin access.
-  const schoolRoleUpdated = await syncExplicitRoleToSelectedSchool(targetUid, role);
-  await setUserRole(targetUid, role);
+  const { applySchoolRoleChange } = await import("./lmsRoleAuthority.js");
+  const changed = await applySchoolRoleChange(targetUid, role);
   return {
     source: getPrimaryEngine(),
-    data: { uid: targetUid, userRole: role, schoolRoleUpdated },
+    data: {
+      uid: targetUid,
+      userRole: changed.activeSchoolRole,
+      schoolRoleUpdated: changed.schoolId
+        ? { schoolId: changed.schoolId, role: changed.schoolRole }
+        : null,
+    },
   };
 }
 
@@ -1007,15 +1013,17 @@ export async function adminSetRoleByEmail(actorUid, email, userRole) {
     }
     throw err;
   }
-  const schoolRoleUpdated = await syncExplicitRoleToSelectedSchool(user.uid, role);
-  await setUserRole(user.uid, role);
+  const { applySchoolRoleChange } = await import("./lmsRoleAuthority.js");
+  const changed = await applySchoolRoleChange(user.uid, role);
   return {
     source: getPrimaryEngine(),
     data: {
       uid: user.uid,
       email: user.email || trimmed,
-      userRole: role,
-      schoolRoleUpdated,
+      userRole: changed.activeSchoolRole,
+      schoolRoleUpdated: changed.schoolId
+        ? { schoolId: changed.schoolId, role: changed.schoolRole }
+        : null,
     },
   };
 }

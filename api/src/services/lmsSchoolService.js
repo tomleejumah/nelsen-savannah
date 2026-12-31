@@ -85,11 +85,6 @@ export async function getSchoolName(schoolId) {
 async function assertCanManageSchool(actorUid, schoolId) {
   const role = await loadUserRole(actorUid);
   if (isSuperAdmin(role)) return { role, schoolId };
-  if (!isSchoolAdmin(role)) {
-    const err = new Error("School admin required");
-    err.status = 403;
-    throw err;
-  }
   const membership = await dbGet(
     `SELECT id, role FROM school_memberships
      WHERE uid = ? AND school_id = ? AND status = 'active'
@@ -101,7 +96,7 @@ async function assertCanManageSchool(actorUid, schoolId) {
     err.status = 403;
     throw err;
   }
-  return { role, schoolId };
+  return { role: ROLES.SchoolAdmin, schoolId };
 }
 
 async function ensureUserRow({ uid, email, displayName }) {
@@ -488,22 +483,17 @@ export async function patchSchoolMemberRole(actorUid, schoolId, targetUid, body 
     err.status = 400;
     throw err;
   }
-  // One role assignment updates the authoritative school membership and
-  // the legacy global mirror. Other schools' membership roles stay untouched.
-  await dbRun(
-    "UPDATE school_memberships SET role = ?, updated_at = ? WHERE id = ? AND status = 'active'",
-    [nextRole, Date.now(), membership.id],
-  );
-  const globalRole = await loadUserRole(targetUid);
-  if (!isSuperAdmin(globalRole)) {
-    await setUserRole(targetUid, nextRole);
-  }
+  // One role assignment updates this school's membership only. The global
+  // mirror then follows the member's active school, which may be a different school.
+  const { applySchoolRoleChange } = await import("./lmsRoleAuthority.js");
+  const changed = await applySchoolRoleChange(targetUid, nextRole, schoolId);
   return {
     source: getPrimaryEngine(),
     data: {
       uid: targetUid,
-      userRole: isSuperAdmin(globalRole) ? ROLES.SuperAdmin : nextRole,
-      activeSchoolRole: nextRole,
+      userRole: changed.activeSchoolRole,
+      activeSchoolRole: changed.activeSchoolRole,
+      schoolRole: changed.schoolRole,
       schoolId,
     },
   };

@@ -1,19 +1,30 @@
 /** Role gate for LMS admin/mentor routes */
 
-import { dbGet } from "../db/lmsDb.js";
-import { expandAllowedRoles, normalizeRole } from "../constants/lmsRoles.js";
+import { expandAllowedRoles, normalizeRole, ROLES } from "../constants/lmsRoles.js";
 import { lmsErr } from "../utils/lmsResponse.js";
 import { getPrimaryEngine } from "../db/lmsDb.js";
+import {
+  loadEffectiveRole,
+  loadPlatformRole,
+} from "../services/lmsRoleAuthority.js";
 
 export async function loadUserRole(uid) {
-  const row = await dbGet("SELECT role FROM roles WHERE uid = ?", [uid]);
-  return normalizeRole(row?.role);
+  return loadPlatformRole(uid);
+}
+
+function platformOnly(allowed) {
+  return allowed.every((role) => {
+    const normalized = normalizeRole(role);
+    return normalized === ROLES.SuperAdmin;
+  });
 }
 
 export function requireRoles(...allowed) {
   return async (req, res, next) => {
     try {
-      const role = await loadUserRole(req.user.uid);
+      const role = platformOnly(allowed)
+        ? await loadPlatformRole(req.user.uid)
+        : await loadEffectiveRole(req.user.uid);
       req.user.role = role;
       const allowedSet = expandAllowedRoles(allowed);
       if (!allowedSet.has(role)) {

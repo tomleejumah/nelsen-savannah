@@ -7,6 +7,7 @@ import { DownloadApkButton } from "@/components/lms/DownloadApkButton";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { getAuthGeneration, syncAuthGeneration } from "@/lib/lmsAuth";
 import { fetchLmsMe, type MeDto } from "@/lib/lmsApi";
+import { readCachedMe } from "@/lib/lmsMeCache";
 import {
   canAccessShell,
   shellFromMe,
@@ -32,20 +33,22 @@ export function RoleShellPage({ shell, title, blurb, wide, children }: Props) {
   const loadMe = useCallback(async (u: User, gen: number) => {
     setBusy(true);
     setError(null);
+    const cached = readCachedMe(u.uid);
+    if (cached) setMe(cached);
     try {
       const token = await u.getIdToken();
       if (gen !== getAuthGeneration()) return;
       const envelope = await fetchLmsMe(token);
       if (gen !== getAuthGeneration()) return;
       if (!envelope.ok || !envelope.data) {
-        setMe(null);
+        if (!cached) setMe(null);
         setError(envelope.error || "Could not load your profile");
         return;
       }
       setMe(envelope.data);
     } catch (err) {
       if (gen !== getAuthGeneration()) return;
-      setMe(null);
+      if (!cached) setMe(null);
       setError(err instanceof Error ? err.message : "Network error");
     } finally {
       if (gen === getAuthGeneration()) setBusy(false);
@@ -57,8 +60,11 @@ export function RoleShellPage({ shell, title, blurb, wide, children }: Props) {
     return onAuthStateChanged(auth, (next) => {
       const gen = syncAuthGeneration(next?.uid ?? null);
       setUser(next);
-      if (next) void loadMe(next, gen);
-      else {
+      if (next) {
+        const cached = readCachedMe(next.uid);
+        if (cached) setMe(cached);
+        void loadMe(next, gen);
+      } else {
         setMe(null);
         setBusy(false);
       }

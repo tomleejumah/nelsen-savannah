@@ -974,6 +974,7 @@ CREATE TABLE IF NOT EXISTS school_applications (
     "CREATE INDEX IF NOT EXISTS idx_school_memberships_email ON school_memberships(email)",
     "CREATE INDEX IF NOT EXISTS idx_school_memberships_school ON school_memberships(school_id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_school_memberships_token ON school_memberships(invite_token)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_school_memberships_uid_school ON school_memberships(school_id, uid) WHERE uid IS NOT NULL AND uid != ''",
     "CREATE INDEX IF NOT EXISTS idx_school_applications_school ON school_applications(school_id, status)",
     "CREATE INDEX IF NOT EXISTS idx_school_applications_uid ON school_applications(uid)",
     "CREATE INDEX IF NOT EXISTS idx_cohorts_school ON cohorts(school_id)",
