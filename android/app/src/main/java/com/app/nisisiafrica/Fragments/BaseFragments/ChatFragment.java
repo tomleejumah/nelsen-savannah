@@ -354,7 +354,8 @@ public class ChatFragment extends Fragment {
         String type = chatroom.getType() != null ? chatroom.getType() : "direct";
 
         currentChatId = chatId;
-        currentReceiverId = ("group".equals(type) || "system".equals(type)) ? null : chatroom.getOtherUserId(currentUserId);
+        currentReceiverId = ("group".equals(type) || "system".equals(type) || "ai".equals(type))
+                ? null : chatroom.getOtherUserId(currentUserId);
 
         showChatDetail();
         binding.etMessage.setText("");
@@ -362,11 +363,6 @@ public class ChatFragment extends Fragment {
 
         updateChatHeader(chatroom, type, currentUserId);
 
-        if ("ai".equals(type)) {
-            Toast.makeText(requireContext(), "AI chat is unavailable for now", Toast.LENGTH_SHORT).show();
-            showChatList();
-            return;
-        }
         boolean schoolAnnouncement = "system".equals(type) && !chatroom.getSchoolId().isEmpty();
         boolean canPublish = !schoolAnnouncement || chatroom.getAdminIds().contains(currentUserId);
         binding.bottomChatBar.setVisibility(canPublish ? View.VISIBLE : View.GONE);
@@ -938,7 +934,6 @@ public class ChatFragment extends Fragment {
                 selectedIsMentor = false;
                 break;
             case "ai":
-                // Should not open — AI is disabled.
                 binding.tvChatName.setText(R.string.chat_ai_assistant);
                 binding.tvChatRole.setText(R.string.chat_virtual_help);
                 Glide.with(this).load(R.drawable.cyborg).circleCrop().into(binding.tvHeaderAvatar);
@@ -1084,7 +1079,11 @@ public class ChatFragment extends Fragment {
          binding.rvMessages.setAdapter(adapter);
          binding.rvMessages.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        chatRepository.syncMessages(chatId);
+        if (chatId != null && (chatId.startsWith("ai_assistant_") || "nelsen_assistant".equals(chatId))) {
+            chatRepository.loadAssistantHistory(chatId);
+        } else {
+            chatRepository.syncMessages(chatId);
+        }
         viewModel.loadMessages(chatId);
         viewModel.getMessages().observe(getViewLifecycleOwner(), messages -> {
             adapter.submitList(messages);
@@ -1362,12 +1361,13 @@ public class ChatFragment extends Fragment {
                 ChatMessageEntity replyTarget = replyingTo;
                 clearReply();
                 String currentUserId = FirebaseAuth.getInstance().getUid();
-                String receiverId = ("group".equals(chatroom.getType()) || "system".equals(chatroom.getType())) ? null : chatroom.getOtherUserId(currentUserId);
+                String receiverId = ("group".equals(chatroom.getType()) || "system".equals(chatroom.getType()) || "ai".equals(chatroom.getType()))
+                        ? null : chatroom.getOtherUserId(currentUserId);
                 viewModel.sendMessage(chatId, msg, receiverId, replyTarget, success -> {
                     if (!success) {
                         Toast.makeText(requireContext(), "Message not sent", Toast.LENGTH_SHORT).show();
                     }
-                    if (success) {
+                    if (success && !"ai".equals(chatroom.getType())) {
                         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
                         user.getIdToken(false).addOnSuccessListener(result -> {
                             String token = "Bearer " + result.getToken();

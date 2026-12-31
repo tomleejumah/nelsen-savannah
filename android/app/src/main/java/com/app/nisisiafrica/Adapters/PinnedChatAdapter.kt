@@ -35,8 +35,17 @@ class PinnedChatAdapter(
         fun bind(chatroom: Chatroom) {
             val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: return
 
-            // Pinned: Announcements only (AI assistant hidden until a new provider is wired).
-            if (chatroom.chatroomId == "announcements" || chatroom.type == "system") {
+            if (chatroom.type == "ai" || chatroom.chatroomId.startsWith("ai_assistant_")
+                || chatroom.chatroomId == "nelsen_assistant"
+            ) {
+                itemView.visibility = View.VISIBLE
+                tvName.text = itemView.context.getString(R.string.chat_ai_assistant)
+                tvLastMsg.text = chatroom.lastMessage.ifBlank {
+                    itemView.context.getString(R.string.chat_virtual_help)
+                }
+                Glide.with(tvAvatar.context).load(R.drawable.nelsen_icon).into(tvAvatar)
+                tvUnread.visibility = View.GONE
+            } else if (chatroom.chatroomId == "announcements" || chatroom.type == "system") {
                 itemView.visibility = View.VISIBLE
                 tvName.text = itemView.context.getString(R.string.chat_announcements)
                 tvLastMsg.text = chatroom.lastMessage

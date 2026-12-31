@@ -192,6 +192,19 @@
                 android:visibility="gone" />
 
             <TextView
+                android:id="@+id/tvSchoolDashboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginVertical="10dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:text="School dashboard"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/tvSchoolFinances"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
