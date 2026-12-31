@@ -248,7 +248,47 @@ Implement only after this roadmap is accepted. Each slice should land on API, we
 6. **Assistant on the server**, using Gemini 3.5 Flash-Lite, with the privacy rules above. Teacher drafts plug in after step 3.
 7. **Fees ledger, timetable, IEP, and KEMIS export.** These complete the school system after the classroom loop works.
 
-## 5. Out of scope for the first implementation
+Alongside that order, and before paid courses are sold publicly: turn off the no-charge checkout fallback, add Android course-price editing for school admins, then settings search, the fuller profile, and the `Sign up` label.
+
+## 5. Product items to factor in with this roadmap
+
+These are current product gaps, not CBC records. They stay on the plan until implementation is requested.
+
+### Course prices and purchases
+
+Course prices come from the school admin price field.
+
+- Web school coursework already lets a school admin save a whole-KES price. `0` means free. The API stores that price, and Android and web both read it when a learner enrolls.
+- Android school admin has no price editor yet. Add the same price field there before school admins are expected to run pricing from the phone.
+- Purchases use Paystack when `PAYSTACK_SECRET_KEY` is set. If that key is missing, checkout currently completes without charging and enrolls the learner. Those rows are stored as provider `direct`. That fallback is for building. Disable it before paid courses go live by setting `PAYMENTS_REQUIRE_PROVIDER=1`, so a missing key blocks paid checkout instead of unlocking the course.
+- Keep Paystack test mode for staging. Do not ship a public build that grants paid courses without a verified payment.
+
+### Search inside settings and the app
+
+Cloudflare and X both let a person type a setting name and jump to it. Add one search field on Settings, on Android and web.
+
+- Index settings, school-admin tools, profile actions, and main features: price, payments, attendance, lesson plan, language, notifications, sign out.
+- A result opens the matching screen. Searching “price” should reach course pricing. Searching “pay” should reach purchases.
+- Keep the search local to screens the signed-in role can already open.
+
+### Profile
+
+The current profile is a form plus lists of courses, schools, and purchases. Rebuild it as a public-feeling profile, in the same spirit as an X profile, using Nelsen content.
+
+- Cover image, large avatar, name, role, bio, school, and joined date
+- Counts for courses, certificates, and, for a mentor, mentees
+- Tabs for courses, activity, and purchases
+- Edit profile stays one tap away
+- Apply the same layout on web and Android
+
+### Sign-in and sign-up labels
+
+- Android tab label `Create account` is too long for the tab. Use `Sign up`. Keep `Create account` on the form button if it still fits.
+- Web can use the same `Sign up` label.
+
+Android Google sign-in is already split by tab. The Sign in tab uses login mode: if the app profile is missing, it signs out and says to register first. The Sign up tab uses register mode and creates the profile. Firebase can still create the Google Auth user on the first sign-in attempt; the app then signs that user out if they used Sign in. Web has one `Continue with Google` button on the shared sign-in page, so a new Google user can be created from that page. If login must never create an account, web Google sign-in needs the same login-versus-register check as Android.
+
+## 6. Out of scope for the first implementation
 
 - Replacing KEMIS or the KNEC assessment portal
 - WhatsApp as the main classroom channel
