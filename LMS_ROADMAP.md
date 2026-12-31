@@ -287,7 +287,7 @@ Today roles are flat per school: `Mentee` · `Mentor` · `SchoolAdmin` (+ platfo
 - [x] Group message notification fan-out; direct message notification authorization and Android trigger after successful send (needs device verification).
 - [ ] **P0:** Fix group unread counts for every recipient and verify FCM device token registration, background delivery, tap-to-chat routing and retries.
 - [ ] **P0:** Make membership revocation reliable across **course chats AND announcements**; suspended/removed users must lose access immediately, including failed sync recovery. Verify server rules and cached listeners.
-- [ ] **P0:** School-specific announcements: exactly one announcements channel per school, only active school members see it, school-scoped admins publish, and cross-school access/notifications are prohibited. Do not reuse the current global announcements channel for school-specific posts.
-- [ ] **P0:** Audit current global announcements behavior, migrations and notification targeting before replacing anything.
-- [ ] **P1:** Complete web group chat integration, automated tests, Android build, CI and multi-account verification.
+- [x] School-specific announcements use `school_announcements_<schoolId>`. Active members are synced from `school_memberships`, and SchoolAdmins can open the room. Cross-school device verification is still open.
+- [ ] **P0:** Finish the global announcements migration and confirm notification targeting no longer uses the old shared room for school posts.
+- [ ] **P1:** Add the web school-announcement and group-chat screens, then run multi-account verification.
 

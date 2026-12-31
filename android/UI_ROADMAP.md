@@ -104,7 +104,7 @@ Status key as above. Nothing here is built unless marked `done`. Android changes
 - Backend: Firestore `chatRooms` list rule fixed (`request.auth.uid in resource.data.userIds`).
 
 ### R2-1 — Chat list correctness
-**Status:** `in_progress` (done: group filter/search shows group name, hide empty direct chats, picker search; single filter menu; remaining: nav unread badge)
+**Status:** `done` (device QA pending). Group filter/search shows the group name, empty direct chats are hidden, the picker is searchable, filters use one menu, and the Chat tab shows `navChatBadge` from `ChatUnreadTracker`.
 - Direct chats that were created but never messaged are **not listed** (no empty rows). Create the room lazily on first send, or hide rooms with no `lastMessage` for the creator.
 - Group filter bug: filtering to Groups shows the *sender's* name instead of the group name. Group rows must use the room `name`.
 - Replace the scattered filter buttons (All / Direct / Groups) with one hamburger/overflow menu or filter drawer.
@@ -132,10 +132,8 @@ Status key as above. Nothing here is built unless marked `done`. Android changes
 - Course group membership stays limited to learners enrolled in the course (server already enforces; add periodic reconcile so dropped learners are removed).
 
 ### R2-5 — Media picking
-**Status:** `pending`
-**Approach:** see NELSEN_LMS_ROADMAP.md → HANDOFF → item C (C1 bottom-sheet grid + system photo picker multi-select first; C2 inline gallery grid later).
-- Replace the attachment dialog with a Telegram-style bottom sheet: recent gallery grid, camera, file, multi-select with a send count, preview before send.
-- Multiple images/files in one action; upload progress per item.
+**Status:** `in_progress` (C1 done in code: `sheet_chat_attachments` offers gallery, camera, video, audio, and document, and gallery multi-select sends up to 10 items. Remaining: inline recent-photo grid, preview before send, and per-item upload progress.)
+**Approach:** see NELSEN_LMS_ROADMAP.md → HANDOFF → item C.
 
 ### R2-6 — Chat screen behavior
 **Status:** `pending`

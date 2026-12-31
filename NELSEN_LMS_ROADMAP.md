@@ -27,7 +27,8 @@ Most likely Android compile spots: `ChatFragment.showNewChatPicker` (picker sear
 
 ### Work queue (in this order)
 
-**A. Chat-tab unread badge (R2-1 remainder) — low risk, Android only**
+**A. Chat-tab unread badge (R2-1 remainder) — done in code, device QA pending**
+`MainActivity` starts `ChatUnreadTracker` and shows `navChatBadge`. Keep the notes below as the implementation record.
 - Data already exists: `Chatroom.unreadCount: Map<uid,Int>` (`data/Model/DataClass.kt`). Sender increments `unreadCount.<receiverId>` in `data/Repository/ChatRepository.kt` (~line 236 direct, ~246 group); `resetUnread` zeroes it when a room opens (~line 169).
 - Missing: an app-wide total. `ChatFragment` only sees paged rooms, so it cannot own the badge.
 - Approach: in `MainActivity`, attach a Firestore snapshot listener on `chatRooms` where `userIds` array-contains uid (same query shape as `FirebaseRemoteDataSource.getChatRoomsFlow`), sum `unreadCount[uid]`, remove the listener in `onDestroy`/sign-out. Reuse the system/announcement filter used by the list. Wrap `navChatIcon` in a `FrameLayout` in `res/layout/activity_main.xml` and add a small badge `TextView` (show "99+" cap, hide at 0).
@@ -38,7 +39,8 @@ Most likely Android compile spots: `ChatFragment.showNewChatPicker` (picker sear
 - "Messages" is rendered by `MainActivity` top bar (`homeTopTitle`, set from `R.string.topbar_messages`, ~line 416). The search and ⋮ buttons live in the fragment's own row `chatListToolbar` (`res/layout/fragment_chat.xml` and `layout-sw600dp`), so they appear on a second line.
 - Approach: when the Chat tab is active, show search and ⋮ in the `MainActivity` top bar (right side) and hide `chatListToolbar`; forward clicks to `ChatFragment` (it already owns `etSearch` toggle and the ⋮ `PopupMenu` at ~lines 240-266). Keep fragment code as the single owner of behavior; expose two public methods like `showNewChatPicker()` already does.
 
-**C. Telegram-style attachment sheet (R2-5)**
+**C. Telegram-style attachment sheet (R2-5) — C1 done in code, C2 pending**
+`ChatFragment.showAttachmentChooser()` opens `sheet_chat_attachments`. Gallery uses `PickMultipleVisualMedia`. Still open: inline recent photos, preview before send, and per-item progress.
 - Today: `ChatFragment.showAttachmentChooser()` (~line 787) is a `MaterialAlertDialogBuilder` list with launchers `imagePicker`, `videoPicker`, `documentPicker` and `pendingMediaType`; send paths are `sendPickedMedia` / `sendPickedImage` (~lines 793-816). Manifest already has `CAMERA` and a `FileProvider`.
 - Step C1 (do first): replace the dialog with a `BottomSheetDialog` icon grid (Gallery, Camera, Video, Audio, Document) calling the existing launchers. Camera: `ActivityResultContracts.TakePicture` into a `FileProvider` URI. Multi-select: `PickMultipleVisualMedia` (system photo picker, no storage permission) then loop the existing send path with a "Send (N)" count.
 - Step C2 (only after C1 works on a device): inline recent-photos grid via `MediaStore` (needs `READ_MEDIA_IMAGES`/`READ_MEDIA_VIDEO` on Android 13+, `READ_EXTERNAL_STORAGE` below), preview screen, per-item upload progress.
