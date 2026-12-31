@@ -13,6 +13,7 @@ Baseline is `main` at `2187ff77`, after the documentation benchmark merge. The O
 | Course payments | Paystack hosted checkout on web and Android | Implemented for Paystack | Play Billing, debug-only Paystack, Apple purchase, live keys |
 | Android release version | Published APK is `0.1.02`, version code `1776` | Deployed | Next release should become `0.1.03` / `1777` |
 | Kotlin Multiplatform | Plan only, in `android/KMP_MIGRATION_PLAN.md` | Not started | The whole migration |
+| CBC school records, assistant, visual dashboards | Research only, in `SCHOOL_CBC_ROADMAP.md` | Not started | Classes, lesson plans, CBC rubrics, parent reports, server-side assistant, chart dashboards, settings search, fuller profile, Android course pricing |
 | Live streaming | Host, viewer, chat, and attendance code exist | Implemented | Two-device acceptance in `LIVE_ACCEPTANCE_CHECKLIST.md` |
 
 ## October 24, 2026 baseline
