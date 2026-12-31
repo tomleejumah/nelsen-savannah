@@ -42,6 +42,11 @@ public interface LmsApiService {
     @GET("lms/me")
     Call<LmsModels.MeEnvelope> me(@Header("Authorization") String bearer);
 
+    @GET("lms/schools/{schoolId}/dashboard")
+    Call<LmsModels.MapEnvelope> schoolDashboard(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId);
+
     @PATCH("lms/me/profile")
     Call<LmsModels.MeEnvelope> updateMyProfile(
             @Header("Authorization") String bearer,

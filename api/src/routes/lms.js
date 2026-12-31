@@ -30,6 +30,15 @@ const upload = multer({
 const router = express.Router();
 
 router.get("/me", authenticateUser, lmsController.getLmsMe);
+router.get("/assistant", authenticateUser, lmsController.getAssistant);
+router.get("/assistant/history", authenticateUser, lmsController.getAssistantHistory);
+router.post("/assistant/chat", authenticateUser, lmsController.postAssistantChat);
+router.patch(
+  "/assistant/settings",
+  authenticateUser,
+  requireRoles("SuperAdmin"),
+  lmsController.patchAssistantSettings,
+);
 router.patch("/me/profile", authenticateUser, lmsController.patchLmsMeProfile);
 router.get("/me/materials", authenticateUser, lmsController.getMyUploadedMaterials);
 router.get("/me/school-directory", authenticateUser, lmsController.getSchoolDirectory);

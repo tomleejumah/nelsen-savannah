@@ -4,9 +4,6 @@ import android.util.Log
 import com.app.nisisiafrica.DataBase.AppDatabase
 import com.app.nisisiafrica.data.Model.ChatMessage
 import com.app.nisisiafrica.data.Model.ChatMessageEntity
-import com.google.firebase.Firebase
-import com.google.firebase.ai.GenerativeModel
-import com.google.firebase.ai.ai
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -33,7 +30,97 @@ class ChatRepository(private val appDatabase: AppDatabase) {
         replyTo: ChatMessageEntity? = null,
         onComplete: (Boolean) -> Unit
     ) {
+        if (chatroomId == "nelsen_assistant" || chatroomId.startsWith("ai_assistant_")) {
+            sendAssistantMessage(chatroomId, message, onComplete)
+            return
+        }
         writeMessage(chatroomId, message, "text", message, receiverId, replyTo, onComplete)
+    }
+
+    fun loadAssistantHistory(chatroomId: String) {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        user.getIdToken(false).addOnSuccessListener { result ->
+            val token = result.token ?: return@addOnSuccessListener
+            scope.launch {
+                try {
+                    val history = com.app.nisisiafrica.data.remote.AssistantApi.history(token)
+                    history.forEach { item ->
+                        dao.insert(
+                            ChatMessageEntity(
+                                messageId = item.messageId,
+                                chatroomId = chatroomId,
+                                senderId = if (item.role == "user") user.uid else "ai_assistant",
+                                senderName = if (item.role == "user") "You" else "Nelsen assistant",
+                                message = item.text,
+                                timestamp = item.createdAt,
+                                status = "sent",
+                            )
+                        )
+                    }
+                } catch (error: Exception) {
+                    Log.e("Assistant", "history failed", error)
+                }
+            }
+        }
+    }
+
+    private fun sendAssistantMessage(
+        chatroomId: String,
+        message: String,
+        onComplete: (Boolean) -> Unit,
+    ) {
+        val user = FirebaseAuth.getInstance().currentUser
+        if (user == null) {
+            onComplete(false)
+            return
+        }
+        val localId = "local_${System.currentTimeMillis()}"
+        scope.launch {
+            dao.insert(
+                ChatMessageEntity(
+                    messageId = localId,
+                    chatroomId = chatroomId,
+                    senderId = user.uid,
+                    senderName = "You",
+                    message = message,
+                    timestamp = System.currentTimeMillis(),
+                    status = "sending",
+                )
+            )
+        }
+        user.getIdToken(false).addOnSuccessListener { result ->
+            val token = result.token
+            if (token.isNullOrBlank()) {
+                onComplete(false)
+                return@addOnSuccessListener
+            }
+            scope.launch {
+                try {
+                    val reply = com.app.nisisiafrica.data.remote.AssistantApi.chat(
+                        token,
+                        message,
+                        "chat",
+                    )
+                    dao.updateStatus(localId, "sent")
+                    dao.insert(
+                        ChatMessageEntity(
+                            messageId = "ai_${System.currentTimeMillis()}",
+                            chatroomId = chatroomId,
+                            senderId = "ai_assistant",
+                            senderName = "Nelsen assistant",
+                            message = reply,
+                            timestamp = System.currentTimeMillis(),
+                            status = "sent",
+                        )
+                    )
+                    onComplete(true)
+                } catch (error: Exception) {
+                    dao.updateStatus(localId, "failed")
+                    Log.e("Assistant", "chat failed", error)
+                    onComplete(false)
+                }
+            }
+        }.addOnFailureListener { onComplete(false) }
     }
 
     @JvmOverloads
@@ -251,88 +338,12 @@ class ChatRepository(private val appDatabase: AppDatabase) {
                 } else {
                     db.collection("chatRooms").document(chatroomId).update(roomUpdates)
                 }
-                if (chatroomId.startsWith("ai_assistant_") && type == "text") {
-                    sendToGemini(chatroomId, content)
-                }
                 onComplete(true)
             }
             .addOnFailureListener {
                 scope.launch { dao.updateStatus(messageId, "failed") }
                 onComplete(false)
             }
-    }
-
-    private fun sendToGemini(chatroomId: String, userMessage: String) {
-        val db = FirebaseFirestore.getInstance()
-        val typingEntity = ChatMessageEntity(
-            messageId = "typing_indicator",
-            chatroomId = chatroomId,
-            senderId = "ai_assistant",
-            senderName = "AI Assistant",
-            message = "...",
-            timestamp = System.currentTimeMillis(),
-            status = "typing"
-        )
-        scope.launch { dao.insert(typingEntity) }
-
-        scope.launch {
-            try {
-                val model = Firebase.ai.generativeModel("gemini-2.5-flash-lite")
-
-                val reply = model.generateContent(userMessage).text ?: "No response"
-
-                dao.deleteById("typing_indicator")
-                val messageId = db.collection("chatRooms").document(chatroomId)
-                    .collection("messages").document().id
-
-                // Show the reply locally first so it's never lost if the network/write fails.
-                dao.insert(ChatMessageEntity(
-                    messageId = messageId,
-                    chatroomId = chatroomId,
-                    senderId = "ai_assistant",
-                    senderName = "AI Assistant",
-                    message = reply,
-                    timestamp = System.currentTimeMillis(),
-                    status = "sending"
-                ))
-
-                val aiMessage = hashMapOf(
-                    "messageId" to messageId,
-                    "senderId" to "ai_assistant",
-                    "senderName" to "AI Assistant",
-                    "message" to reply,
-                    "timestamp" to FieldValue.serverTimestamp(),
-                    "type" to "text"
-                )
-
-                db.collection("chatRooms").document(chatroomId)
-                    .collection("messages").document(messageId)
-                    .set(aiMessage)
-                    .addOnSuccessListener {
-                        scope.launch { dao.updateStatus(messageId, "sent") }
-                        db.collection("chatRooms").document(chatroomId).update(
-                            "lastMessage", reply,
-                            "lastMessageTimestamp", FieldValue.serverTimestamp()
-                        )
-                    }
-                    .addOnFailureListener { e ->
-                        scope.launch { dao.updateStatus(messageId, "failed") }
-                        Log.e("Gemini", "Failed to save AI reply to Firestore", e)
-                    }
-            } catch (e: Exception) {
-                dao.deleteById("typing_indicator")  // remove typing bubble
-                dao.insert(ChatMessageEntity(
-                    messageId = "err_${System.currentTimeMillis()}",
-                    chatroomId = chatroomId,
-                    senderId = "ai_assistant",
-                    senderName = "AI Assistant",
-                    message = "Failed to get response. Try again.",
-                    timestamp = System.currentTimeMillis(),
-                    status = "failed"
-                ))
-                Log.e("Gemini", "Error: ${e.message}")
-            }
-        }
     }
 
     // Sync Firestore messages → Room on open

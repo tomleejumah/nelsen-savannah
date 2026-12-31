@@ -6,6 +6,8 @@ import com.app.nisisiafrica.data.remote.FirebaseRemoteDataSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+const val ASSISTANT_CHAT_ID = "nelsen_assistant"
+
 class ChatRoomRepository() {
 
     fun getChatRooms(): Flow<PagingData<Chatroom>> {
@@ -20,7 +22,15 @@ class ChatRoomRepository() {
     }
 
     fun getPinnedChatRooms(): Flow<List<Chatroom>> =
-        FirebaseRemoteDataSource.getPinnedChatRooms()
+        FirebaseRemoteDataSource.getPinnedChatRooms().map { rooms ->
+            val assistant = Chatroom(
+                chatroomId = ASSISTANT_CHAT_ID,
+                name = "Nelsen assistant",
+                lastMessage = "Ask about courses and school work",
+                type = "ai",
+            )
+            listOf(assistant) + rooms.filter { it.chatroomId != ASSISTANT_CHAT_ID }
+        }
 
     fun deleteChatRoom(chatroomId: String, onComplete: (Boolean) -> Unit) =
         FirebaseRemoteDataSource.deleteChatRoom(chatroomId, onComplete)

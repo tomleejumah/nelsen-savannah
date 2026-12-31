@@ -108,6 +108,7 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
     private ImageView fabIcon;
     private View bottomBarRow;
     private View fabCard;
+    private View assistantFab;
     private ImageView navHomeIcon, navGroupsIcon, navChatIcon, navProfileIcon;
     private TextView navHomeLabel, navGroupsLabel, navChatLabel, navProfileLabel;
     private TextView navChatBadge;
@@ -335,6 +336,11 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
         bottomBarRow = findViewById(R.id.bottomBarRow);
         fabCard = findViewById(R.id.fabCard);
         fabIcon = findViewById(R.id.fabIcon);
+        assistantFab = findViewById(R.id.assistantFab);
+        if (assistantFab != null) {
+            assistantFab.setOnClickListener(v ->
+                    com.app.nisisiafrica.Utils.AssistantOverlay.open(this));
+        }
         topBarRow = findViewById(R.id.topBarRow);
         topBarTitle = findViewById(R.id.homeTopTitle);
         btnHomeNotifications = findViewById(R.id.btnHomeNotifications);
@@ -485,6 +491,10 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
         boolean hideFab = hiddenForConversation || hiddenForMenteeHome
                 || hiddenForMenteeGroups || hiddenForProfile;
         fabCard.setVisibility(hideFab ? View.GONE : View.VISIBLE);
+        if (assistantFab != null) {
+            boolean hideAssistant = tabId == R.id.chatFragment;
+            assistantFab.setVisibility(hideAssistant ? View.GONE : View.VISIBLE);
+        }
         if (tabId == R.id.chatFragment) {
             fabIcon.setImageResource(R.drawable.ic_add);
             fabCard.setContentDescription("New chat");

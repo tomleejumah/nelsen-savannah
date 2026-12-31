@@ -51,6 +51,7 @@ public class App extends Application {
                     networkBanners.put(activity, banner);
                 }
                 banner.start();
+                com.app.nisisiafrica.Utils.AssistantOverlay.attach(activity);
             }
 
             @Override

@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
+import { AssistantWidget } from "@/components/lms/AssistantWidget";
 
 const themeScript = `(function(){try{var t=localStorage.getItem("ns-theme");if(t==="dark"){document.documentElement.classList.add("dark")}}catch(e){}})();`;
 
@@ -150,6 +151,7 @@ function RootComponent() {
         </main>
         <Footer />
       </div>
+      <AssistantWidget />
       <Toaster />
     </QueryClientProvider>
   );

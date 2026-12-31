@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useChildMatches } from "@tanstack/react-
 import type { User } from "firebase/auth";
 
 import { RoleShellPage } from "@/components/lms/RoleShellPage";
+import { SchoolDashCharts } from "@/components/lms/schoolAdmin/SchoolDashCharts";
 import { useSchoolAdmin } from "@/components/lms/schoolAdmin/useSchoolAdmin";
 import type { MeDto } from "@/lib/lmsApi";
 
@@ -98,6 +99,7 @@ function SchoolHub({ user, me }: { user: User; me: MeDto }) {
           </p>
         </div>
       </div>
+      <SchoolDashCharts dash={dash} />
       <ul className="grid gap-3 sm:grid-cols-2">
         {AREAS.map((area) => (
           <li key={area.to}>

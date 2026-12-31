@@ -17,6 +17,10 @@ School status changes synchronize existing course and school announcement rooms.
 
 **Not yet verified:** FCM delivery and tap navigation, web announcement publishing, and multi-school device isolation. Web has no school-announcement screen yet. The old global `announcements` room is retained for migration; Android no longer auto-adds users to it.
 
+## School assistant
+
+Authenticated clients call `GET /lms/assistant`, `GET /lms/assistant/history`, and `POST /lms/assistant/chat`. The server chooses the model from `assistant_settings` or `ASSISTANT_MODEL`, defaulting to `gemini-3.5-flash-lite`. Set `GEMINI_API_KEY` on the API host. A platform admin can change the model with `PATCH /lms/assistant/settings` without an app release. The client config does not include the model name.
+
 ## Running
 
 From `api/`: `npm ci && npm start`. Firebase Admin credentials and
