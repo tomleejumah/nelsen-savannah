@@ -18,6 +18,8 @@ import {
 } from "@/lib/lmsApi";
 
 const STATUSES = ["present", "late", "absent", "excused"] as const;
+/** Hidden until live sessions and the daily register are streamlined. Code stays. */
+const SHOW_CLASS_REGISTER = false;
 
 type Props = {
   user: User;
@@ -63,13 +65,15 @@ export function ClassDetailBoard({ user, me, classId, backTo }: Props) {
       setSchoolClass(detail.data.class);
       setLearners(detail.data.learners);
       setCanManage(detail.data.canManage);
-      const register = await fetchSchoolClassRegister(token, schoolId, classId, day);
-      if (!register.ok || !register.data) {
-        setError(register.error || "Could not load the register");
-        return;
+      if (SHOW_CLASS_REGISTER) {
+        const register = await fetchSchoolClassRegister(token, schoolId, classId, day);
+        if (!register.ok || !register.data) {
+          setError(register.error || "Could not load the register");
+          return;
+        }
+        setMarks(register.data.marks);
+        setCanMark(register.data.canMark);
       }
-      setMarks(register.data.marks);
-      setCanMark(register.data.canMark);
       if (detail.data.canManage) {
         const options = await fetchClassRosterOptions(token, schoolId);
         setMentees(options.data?.mentees || []);
@@ -187,6 +191,7 @@ export function ClassDetailBoard({ user, me, classId, backTo }: Props) {
         </div>
       ) : null}
 
+      {SHOW_CLASS_REGISTER ? (
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -246,6 +251,7 @@ export function ClassDetailBoard({ user, me, classId, backTo }: Props) {
           </button>
         ) : null}
       </section>
+      ) : null}
 
       <section className="space-y-3">
         <h3 className="font-display text-lg font-semibold">Learners</h3>

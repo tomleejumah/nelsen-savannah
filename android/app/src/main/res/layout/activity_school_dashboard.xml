@@ -24,7 +24,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Classes and register" />
+            android:text="Classes and register"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/schoolDashStatus"

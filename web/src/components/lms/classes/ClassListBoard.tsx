@@ -180,7 +180,7 @@ export function ClassListBoard({ user, me, detailTo }: Props) {
                   {schoolClass.classTeacherName ? ` · ${schoolClass.classTeacherName}` : ""}
                   {schoolClass.status !== "active" ? ` · ${schoolClass.status}` : ""}
                 </p>
-                <p className="mt-3 text-xs font-medium text-ember">Open register →</p>
+                <p className="mt-3 text-xs font-medium text-ember">Open class →</p>
               </Link>
             </li>
           ))}

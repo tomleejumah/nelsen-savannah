@@ -53,6 +53,7 @@ public class SchoolRegisterActivity extends AppCompatActivity {
         findViewById(R.id.schoolRegisterNext).setOnClickListener(v -> shiftDay(1));
         findViewById(R.id.schoolRegisterSave).setOnClickListener(v -> saveRegister());
         findViewById(R.id.schoolLearnerSave).setOnClickListener(v -> saveLearner());
+        hideRegisterUntilLiveIsReady();
         bindDay();
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -66,6 +67,17 @@ public class SchoolRegisterActivity extends AppCompatActivity {
             bearer = "Bearer " + result.getToken();
             loadClass();
         });
+    }
+
+    /** Register marking stays in the activity, hidden until live sessions are streamlined. */
+    private void hideRegisterUntilLiveIsReady() {
+        findViewById(R.id.schoolRegisterPrev).setVisibility(View.GONE);
+        findViewById(R.id.schoolRegisterNext).setVisibility(View.GONE);
+        findViewById(R.id.schoolRegisterDay).setVisibility(View.GONE);
+        findViewById(R.id.schoolRegisterList).setVisibility(View.GONE);
+        findViewById(R.id.schoolRegisterSave).setVisibility(View.GONE);
+        View dayRow = (View) findViewById(R.id.schoolRegisterPrev).getParent();
+        if (dayRow != null) dayRow.setVisibility(View.GONE);
     }
 
     private void shiftDay(int delta) {
@@ -140,6 +152,12 @@ public class SchoolRegisterActivity extends AppCompatActivity {
     }
 
     private void loadRegister() {
+        // Daily register stays implemented and hidden until live sessions are streamlined.
+        if (findViewById(R.id.schoolRegisterList).getVisibility() != View.VISIBLE) {
+            TextView status = findViewById(R.id.schoolRegisterStatus);
+            status.setText("Learners and parent contacts");
+            return;
+        }
         TextView status = findViewById(R.id.schoolRegisterStatus);
         ApiClient.getLmsService().schoolClassRegister(bearer, schoolId, classId, dayString())
                 .enqueue(new Callback<LmsModels.MapEnvelope>() {

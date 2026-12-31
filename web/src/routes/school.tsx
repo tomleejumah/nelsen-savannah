@@ -23,11 +23,6 @@ const AREAS = [
     blurb: "Invite by email, roster, progress / at-risk.",
   },
   {
-    to: "/school/classes" as const,
-    label: "Classes",
-    blurb: "Grades, streams, parent contacts, daily register.",
-  },
-  {
     to: "/school/finances" as const,
     label: "Billing",
     blurb: "Course payments, refunds, and payouts.",

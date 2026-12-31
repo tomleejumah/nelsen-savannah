@@ -167,15 +167,6 @@ function TeachBoard({ user, me }: { user: User; me: MeDto }) {
         </p>
       ) : null}
 
-      <p>
-        <Link
-          to="/teach/classes"
-          className="text-sm font-medium text-ember underline-offset-2 hover:underline"
-        >
-          Open class register →
-        </Link>
-      </p>
-
       <section id="courses">
         <h2 className="font-display text-xl font-semibold">School courses</h2>
         <p className="mt-1 text-sm text-muted-foreground">

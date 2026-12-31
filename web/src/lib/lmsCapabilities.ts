@@ -133,20 +133,6 @@ export const LMS_TOOLS: LmsTool[] = [
     shells: ["school", "admin"],
   },
   {
-    id: "classes",
-    label: "Classes",
-    blurb: "Grades, learners, parent contacts, daily register",
-    to: "/school/classes",
-    shells: ["school", "admin"],
-  },
-  {
-    id: "teach-classes",
-    label: "Class register",
-    blurb: "Take today's register for your class",
-    to: "/teach/classes",
-    shells: ["mentor"],
-  },
-  {
     id: "roster-import",
     label: "Roster CSV",
     blurb: "Bulk import on students screen",

@@ -139,7 +139,8 @@ public class SettingsFragment extends Fragment {
         }
         View schoolClasses = view.findViewById(R.id.tvSchoolClasses);
         if (schoolClasses != null) {
-            schoolClasses.setVisibility(Roles.actsAsMentor() ? View.VISIBLE : View.GONE);
+            // Hidden until live sessions and the daily register are streamlined.
+            schoolClasses.setVisibility(View.GONE);
             schoolClasses.setOnClickListener(v ->
                     startActivity(new Intent(requireContext(), com.app.nisisiafrica.SchoolClassesActivity.class)));
         }
