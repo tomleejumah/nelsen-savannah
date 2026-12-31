@@ -94,7 +94,10 @@ public class PaymentActivity extends AppCompatActivity {
         Uri data = intent.getData();
         if (data != null && "nelsensavannah".equals(data.getScheme())
                 && "payment-result".equals(data.getHost())) {
-            purchaseId = data.getQueryParameter("payment");
+            String returned = data.getQueryParameter("payment");
+            if (returned != null && returned.matches("pur_[a-f0-9]{24}")) {
+                purchaseId = returned;
+            }
         }
         if (TextUtils.isEmpty(purchaseId) && !TextUtils.isEmpty(trackId)) {
             purchaseId = prefs.getString(key(), null);
