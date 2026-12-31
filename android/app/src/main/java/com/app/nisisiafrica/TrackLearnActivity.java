@@ -1475,13 +1475,6 @@ public class TrackLearnActivity extends AppCompatActivity {
                                 .setTitle("My purchases")
                                 .setItems(items, (dialog, which) -> {
                                     LmsModels.PurchaseDto p = purchases.get(which);
-                                    if ("demo".equals(p.provider)) {
-                                        new AlertDialog.Builder(TrackLearnActivity.this)
-                                                .setTitle(p.courseTitle != null ? p.courseTitle : p.trackId)
-                                                .setMessage("This is a previous demo purchase.")
-                                                .setPositiveButton("OK", null).show();
-                                        return;
-                                    }
                                     Intent intent = new Intent(TrackLearnActivity.this, PaymentActivity.class);
                                     intent.putExtra(PaymentActivity.EXTRA_PURCHASE_ID, p.purchaseId);
                                     intent.putExtra(PaymentActivity.EXTRA_TRACK_ID, p.trackId);

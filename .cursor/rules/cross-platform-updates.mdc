@@ -1,0 +1,11 @@
+---
+description: Keep significant product updates consistent across Android, web, and API
+alwaysApply: true
+---
+
+# Cross-platform updates
+
+- Significant updates, such as payments, must be implemented across Android, web, and the API wherever relevant, not only on Android.
+- Keep user-facing flows polished and consistent with the real product. Remove temporary or demo wording from the UI.
+- For features that are not ready yet, such as revenue splits, show a simple "coming soon" message.
+- Future dashboard updates should use graphs to visualize data.

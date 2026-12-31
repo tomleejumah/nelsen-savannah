@@ -86,6 +86,9 @@ export function useEnrollPaywall(
       if (paid.data.status !== "paid") {
         throw new Error("Your payment has not been confirmed. Check your purchases in your profile.");
       }
+      if (paid.data.provider === "direct") {
+        await new Promise((resolve) => window.setTimeout(resolve, 900));
+      }
       const enrolled = await enrollInTrack(token, paywall.trackId);
       if (!enrolled.ok) {
         setError(enrolled.error || "Enroll failed after payment");
@@ -121,7 +124,6 @@ export function EnrollPaywallModal({
 }) {
   const payment = paywall.payment;
   const unavailable = payment?.available === false;
-  const demo = payment?.provider === "demo";
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
       <div
@@ -136,16 +138,11 @@ export function EnrollPaywallModal({
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {unavailable
-            ? "Online payments are temporarily unavailable. Please try again later."
-            : demo
-              ? "Development checkout. No money will be charged."
-              : `Complete your payment securely with ${payment?.displayName || "our payment provider"}. You'll be enrolled automatically after your payment is confirmed.`}
+            ? "Online payments are unavailable. Please try again later."
+            : busy
+              ? "Processing your payment…"
+              : "Review your order and continue to payment. You'll be enrolled automatically after your payment is confirmed."}
         </p>
-        {payment?.mode === "test" ? (
-          <p className="mt-3 rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900">
-            Test mode — use test payment details only.
-          </p>
-        ) : null}
         <div className="mt-5 flex items-center justify-between rounded-2xl bg-muted/50 p-4">
           <span className="text-sm text-muted-foreground">One-time course payment</span>
           <p className="font-display text-2xl font-semibold">
@@ -176,7 +173,7 @@ export function EnrollPaywallModal({
             onClick={onPay}
             className="rounded-full bg-ember-gradient px-5 py-2 text-sm font-semibold text-maroon-foreground disabled:opacity-60"
           >
-            {busy ? "Processing…" : demo ? "Complete test enrollment" : "Continue to payment"}
+            {busy ? "Processing payment…" : "Continue to payment"}
           </button>
           <button
             type="button"

@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { dbAll, dbGet, dbRun, dbTransaction } from "../../db/lmsDb.js";
 import {
   activePaymentProviderName,
-  demoPaymentsEnabled,
+  directCheckoutEnabled,
   getPaymentProvider,
   paymentError,
   requireAvailableProvider,
@@ -33,8 +33,8 @@ export function setPaymentDependenciesForTests(overrides = {}) {
 
 export function paymentDescription() {
   const name = activePaymentProviderName();
-  if (demoPaymentsEnabled()) {
-    return { provider: "demo", displayName: "Demo", available: true, mode: "demo" };
+  if (directCheckoutEnabled()) {
+    return { provider: "direct", displayName: "Nelsen Savannah", available: true, mode: "direct" };
   }
   try {
     const provider = getPaymentProvider(name);
@@ -71,7 +71,7 @@ async function audit(purchaseId, action, actor = "system", details = null) {
 }
 
 async function loadOrder(purchaseId) {
-  return dbGet(
+  const order = await dbGet(
     `SELECT o.*, p.school_id, p.currency, p.amount_minor, p.status, p.paid_at,
             t.title AS course_title
      FROM payment_orders o
@@ -80,6 +80,26 @@ async function loadOrder(purchaseId) {
      WHERE o.purchase_id = ?`,
     [purchaseId],
   );
+  if (order) return order;
+
+  // Older purchases completed before payment orders were introduced.
+  const legacy = await dbGet(
+    `SELECT p.*, t.title AS course_title
+     FROM purchases p LEFT JOIN tracks t ON t.track_id = p.track_id
+     WHERE p.purchase_id = ? AND p.provider = 'demo'`,
+    [purchaseId],
+  );
+  if (!legacy) return null;
+  await dbRun(
+    `INSERT INTO payment_orders (
+       purchase_id, reference, uid, track_id, provider, mode, platform, email,
+       enrollment_done, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, 'demo', 'demo', 'web', '', 1, ?, ?)
+     ON CONFLICT(purchase_id) DO NOTHING`,
+    [legacy.purchase_id, legacy.purchase_id, legacy.uid, legacy.track_id,
+      legacy.created_at, legacy.created_at],
+  );
+  return loadOrder(purchaseId);
 }
 
 export function publicPayment(o) {
@@ -160,7 +180,19 @@ export async function createCheckout(profile, body = {}) {
     };
   }
 
-  if (demoPaymentsEnabled()) return createDemoPurchase(profile, track, amountMinor, currency);
+  if (directCheckoutEnabled()) {
+    if (
+      (body.expectedAmountMinor != null && Number(body.expectedAmountMinor) !== amountMinor) ||
+      (body.expectedCurrency != null && String(body.expectedCurrency).toUpperCase() !== currency)
+    ) {
+      throw paymentError(
+        "The course price has changed. Close this window and review the new price.",
+        409,
+        "PRICE_CHANGED",
+      );
+    }
+    return createDirectPurchase(profile, track, amountMinor, currency, body);
+  }
 
   const { provider, config } = requireAvailableProvider();
   if (!provider.currencies().includes(currency)) {
@@ -324,32 +356,47 @@ export async function createCheckout(profile, body = {}) {
   return publicPayment(await loadOrder(purchaseId));
 }
 
-async function createDemoPurchase(profile, track, amountMinor, currency) {
-  return dbTransaction(async () => {
+async function createDirectPurchase(profile, track, amountMinor, currency, body) {
+  const result = await dbTransaction(async () => {
     const owned = await activeEntitlement(profile.uid, track.track_id);
-    if (owned) {
-      return {
-        purchaseId: owned.purchase_id, trackId: track.track_id, status: "paid",
-        entitlement: { status: "active" }, alreadyOwned: true,
-      };
-    }
+    if (owned) return { owned: owned.purchase_id };
     const purchaseId = token("pur");
+    const reference = token("ns", 16);
     const now = Date.now();
     await dbRun(
       `INSERT INTO purchases (
         purchase_id, uid, school_id, track_id, currency, amount_minor,
         status, provider, provider_reference, created_at, paid_at
-      ) VALUES (?, ?, ?, ?, ?, ?, 'paid', 'demo', ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, 'paid', 'direct', ?, ?, ?)`,
       [purchaseId, profile.uid, track.school_id || "nelsen-digital", track.track_id,
-        currency, amountMinor, purchaseId, now, now],
+        currency, amountMinor, reference, now, now],
+    );
+    await dbRun(
+      `INSERT INTO payment_orders (
+        purchase_id, reference, uid, track_id, provider, mode, platform, email,
+        created_at, updated_at
+      ) VALUES (?, ?, ?, ?, 'direct', 'direct', ?, ?, ?, ?)`,
+      [purchaseId, reference, profile.uid, track.track_id,
+        body.platform === "android" ? "android" : "web",
+        typeof profile.email === "string" ? profile.email : "", now, now],
     );
     await grant(profile.uid, track.track_id, purchaseId, now);
-    await audit(purchaseId, "demo_paid", profile.uid);
-    return {
-      purchaseId, trackId: track.track_id, status: "paid", amountMinor, currency,
-      provider: "demo", paidAt: now, entitlement: { status: "active", grantedAt: now },
-    };
+    await audit(purchaseId, "checkout_completed_without_provider", profile.uid, {
+      amountMinor, currency, charged: false,
+    });
+    return { purchaseId };
   });
+  if (result.owned) {
+    return {
+      purchaseId: result.owned, trackId: track.track_id, status: "paid",
+      entitlement: { status: "active" }, alreadyOwned: true,
+    };
+  }
+  const order = await completeEnrollment(result.purchaseId);
+  return {
+    ...publicPayment(order),
+    entitlement: { status: "active", grantedAt: Number(order.paid_at) },
+  };
 }
 
 async function grant(uid, trackId, purchaseId, now) {
@@ -477,6 +524,21 @@ export async function requestRefund(actorUid, purchaseId, reason) {
 
   const initial = await loadOrder(purchaseId);
   if (!initial) throw paymentError("Payment not found", 404);
+  if (initial.provider === "direct" || initial.provider === "demo") {
+    await dbTransaction(async () => {
+      const current = await loadOrder(purchaseId);
+      if (!["paid", "duplicate"].includes(current.status)) {
+        throw paymentError(`Cannot refund a payment with status ${current.status}`, 409);
+      }
+      await audit(purchaseId, "refund_requested", actorUid, { reason: note, charged: false });
+      await applyRefund(purchaseId, {
+        key: token("ref"),
+        amountMinor: Number(current.amount_minor),
+        apiRefund: true,
+      });
+    });
+    return publicPayment(await loadOrder(purchaseId));
+  }
   const { provider, config } = requireAvailableProvider(initial.provider);
   if (config.mode !== initial.mode) throw paymentError("Payment environment does not match", 409);
 

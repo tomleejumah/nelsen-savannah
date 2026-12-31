@@ -131,6 +131,8 @@ public class SettingsFragment extends Fragment {
         manageBanners.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), BannerAdminActivity.class)));
 
+        com.app.nisisiafrica.Utils.SchoolFinances.bind(this, view.findViewById(R.id.tvSchoolFinances));
+
         handler = new DiditVerificationHandler(
                 requireActivity(),
                 backendApi,

@@ -36,7 +36,7 @@ export const Route = createFileRoute("/profile")({
       { title: "Profile — Nelsen Savannah" },
       {
         name: "description",
-        content: "Your name, email, enrollments, schools, and payment stub.",
+        content: "Your name, email, enrollments, schools, and purchases.",
       },
     ],
   }),
@@ -430,17 +430,14 @@ function ProfilePage() {
                       : p.entitlement?.status === "revoked"
                         ? "Course access removed"
                         : "No course access granted by this payment"}
-                    {p.provider === "demo" ? " · Demo purchase" : ""}
                   </p>
-                  {p.provider !== "demo" ? (
-                    <Link
-                      to="/payment-result"
-                      search={{ payment: p.purchaseId, platform: "web" }}
-                      className="mt-2 inline-block text-xs font-semibold underline"
-                    >
-                      {p.status === "paid" ? "View receipt" : "View payment"}
-                    </Link>
-                  ) : null}
+                  <Link
+                    to="/payment-result"
+                    search={{ payment: p.purchaseId, platform: "web" }}
+                    className="mt-2 inline-block text-xs font-semibold underline"
+                  >
+                    {p.status === "paid" ? "View receipt" : "View payment"}
+                  </Link>
                 </li>
               ))}
             </ul>

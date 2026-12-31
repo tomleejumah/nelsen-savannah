@@ -24,7 +24,7 @@ const AREAS = [
   {
     to: "/school/finances" as const,
     label: "Billing",
-    blurb: "Seats checkout (M-Pesa; card coming soon) and payouts.",
+    blurb: "Course payments, refunds, and payouts.",
   },
   {
     to: "/school/settings" as const,

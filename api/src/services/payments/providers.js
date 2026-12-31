@@ -38,14 +38,18 @@ export function activePaymentProviderName() {
   return String(process.env.PAYMENT_PROVIDER || "paystack").trim().toLowerCase();
 }
 
-export function demoPaymentsEnabled() {
-  return activePaymentProviderName() === "demo" &&
-    ["development", "test"].includes(process.env.NODE_ENV);
+// Until Paystack keys are added, checkout completes without charging.
+// A configured key, including an invalid one, never falls back to this flow.
+export function directCheckoutEnabled() {
+  const name = activePaymentProviderName();
+  if (process.env.PAYMENTS_REQUIRE_PROVIDER === "1") return false;
+  const key = process.env.PAYSTACK_SECRET_KEY?.trim();
+  return (name === "paystack" || name === "demo") && !key;
 }
 
 export function requireAvailableProvider(name = activePaymentProviderName()) {
-  if (name === "demo") {
-    throw paymentError("Demo checkout is not available", 503, "PAYMENT_UNAVAILABLE");
+  if (name === "demo" || name === "direct") {
+    throw paymentError("Online payments are unavailable. Please try again later.", 503, "PAYMENT_UNAVAILABLE");
   }
   const provider = getPaymentProvider(name);
   const config = provider.configuration();
@@ -259,3 +263,23 @@ registerPaymentProvider({
     };
   },
 });
+
+// Read-only adapter for purchases completed before payment keys were configured,
+// including legacy demo purchases. Refunds are handled locally by the service.
+for (const name of ["direct", "demo"]) {
+  const unavailable = async () => {
+    throw paymentError("This payment cannot be processed by an external provider", 409);
+  };
+  registerPaymentProvider({
+    name,
+    displayName: "Nelsen Savannah",
+    configuration: () => ({ available: false, mode: null }),
+    currencies: () => [],
+    initialize: unavailable,
+    verify: unavailable,
+    refund: unavailable,
+    parseWebhook() {
+      throw paymentError("Invalid webhook signature", 401, "INVALID_SIGNATURE");
+    },
+  });
+}
