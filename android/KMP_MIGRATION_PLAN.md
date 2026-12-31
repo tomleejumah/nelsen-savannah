@@ -65,8 +65,8 @@ When billing is split:
   transaction.
 - The API chooses the provider from the verified channel. Older app versions
   that already paid keep their access.
-- `AllCoursesActivity` must use the same paywall as `TrackLearnActivity`.
-  Today the paid flow is enforced in `TrackLearnActivity` and `PaymentActivity`.
+- `AllCoursesActivity` and `TrackLearnActivity` both show the paid-course
+  paywall and open `PaymentActivity`. The KMP app must keep that same flow.
 - Web stays on Paystack. A course bought on the web can open in the mobile apps
   when that course is also sold through the store.
 

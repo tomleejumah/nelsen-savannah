@@ -61,7 +61,7 @@ Most likely Android compile spots: `ChatFragment.showNewChatPicker` (picker sear
 - Rules: a participant may write only their own `lastReadAt.<uid>`.
 
 **F. New-chat picker backed by the school directory (R2-3)**
-- API is done and tested: `GET /lms/me/school-directory?q=&schoolId=&limit=`. Android picker still uses `fetchAllMentors` / enrolled tutors. Switch the picker to the endpoint (Retrofit service in `data/remote`, token via `FirebaseAuth.getIdToken`). **Owner decision needed:** may mentees message any school member, or does the mentor-booking gate still apply?
+- Done in code: `GET /lms/me/school-directory?q=&schoolId=&limit=` and the Android picker now list active school members. School members can message each other without a mentor-booking gate. Device QA is still needed.
 
 **G. Remaining UI roadmap items** — see `android/UI_ROADMAP.md`: R2-4 (group members screen, @mentions, group photo/pin; needs rules), R2-6, R2-7, R2-9 (profile), R2-10 (booking calendar), R2-11 (loading states; booking confirm submit is not a single call site), R2-12 (offline caching beyond the existing banner), R2-13, R2-14.
 
@@ -81,7 +81,8 @@ Goal: one canonical `README.md` (what exists, how to run, how it works) and one 
 - [x] Response reports `retryable` when some recipients failed; legacy claim docs (no status) are treated as complete, so nothing is re-sent.
 - [x] Add `api/scripts/test-chat-notification-claim.mjs` (5 tests, passing locally) and an API CI step.
 - [x] Android: user-facing "Groups" → "Community" (en/fr strings, bottom menu, chat filter, create sheet); "Book now" → "Book mentor"; icon on Settings logout row (R2-8 partial).
-- [x] `GET /lms/me/school-directory`: active-members-only school directory scoped to the caller's active schools, search with literal `%`/`_`, limit clamp, no emails; `api/scripts/test-school-directory.mjs` + CI step (R2-3 API side; Android picker still pending).
+- [x] `GET /lms/me/school-directory`: active-members-only school directory scoped to the caller's active schools, search with literal `%`/`_`, limit clamp, no emails; `api/scripts/test-school-directory.mjs` + CI step.
+- [x] Android new-chat picker loads `GET /lms/me/school-directory` for every role, so school members can message each other. Device QA is still needed.
 - [x] `firestore.rules.draft` added for review (not deployed; not verified against live rules).
 - [x] Android (R2-1/R2-12 partial): never-messaged direct chats are hidden from the list (`Chatroom.hasListActivity()`; groups/AI/school rooms still list); new-chat picker has a name search; chat send is blocked with a toast while offline (`Utils/Connectivity`). The global offline banner already existed (`NetworkStatusBanner`).
 - [x] Android: single chat filter menu (All/Direct/Community in the ⋮ menu; old button bar hidden, not deleted); Edit Profile Save shows "Saving…" and is disabled while the request runs.
