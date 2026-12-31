@@ -151,6 +151,11 @@ public interface LmsApiService {
     @GET("lms/enrollments/me")
     Call<LmsModels.EnrollmentListEnvelope> myEnrollments(@Header("Authorization") String bearer);
 
+    @GET("lms/me/school-directory")
+    Call<LmsModels.SchoolDirectoryEnvelope> schoolDirectory(
+            @Header("Authorization") String bearer,
+            @Query("limit") int limit);
+
     @DELETE("lms/enrollments/{trackId}")
     Call<Void> unenroll(
             @Header("Authorization") String bearer,

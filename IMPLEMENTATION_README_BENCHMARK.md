@@ -2,16 +2,16 @@
 
 ## Current check — 2026-12-31
 
-Baseline is `main` at `41608ce7`, after the school-transfer, payment-roadmap, and version-reset merges. The October table below is retained because several of its field checks are still open.
+Baseline is `main` at `2187ff77`, after the documentation benchmark merge. The October table below is retained because several of its field checks are still open.
 
 | Requirement | What the code provides now | Assessment | Still open |
 | --- | --- | --- | --- |
 | Course chats and school announcements | Course rooms and `school_announcements_<schoolId>` are on `main` | Implemented | Web announcement UI, immediate revocation, device notification QA |
 | Chat unread badge | `MainActivity` and `navChatBadge` | Implemented | Two-account device check |
 | Chat attachment sheet | Bottom sheet with gallery multi-select, camera, video, audio, and document | Implemented for the first sheet | Inline gallery, preview, per-item progress |
-| School directory chat picker | `GET /lms/me/school-directory` exists; Android picker still calls `fetchAllMentors` | API only | Android picker and the booking-gate decision |
+| School directory chat picker | API and Android picker list active school members | Implemented in code | Device QA |
 | Course payments | Paystack hosted checkout on web and Android | Implemented for Paystack | Play Billing, debug-only Paystack, Apple purchase, live keys |
-| Android release version | Published APK is `0.1.01`, version code `1775` | Deployed | Next release should become `0.1.02` / `1776` |
+| Android release version | Published APK is `0.1.02`, version code `1776` | Deployed | Next release should become `0.1.03` / `1777` |
 | Kotlin Multiplatform | Plan only, in `android/KMP_MIGRATION_PLAN.md` | Not started | The whole migration |
 | Live streaming | Host, viewer, chat, and attendance code exist | Implemented | Two-device acceptance in `LIVE_ACCEPTANCE_CHECKLIST.md` |
 

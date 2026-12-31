@@ -572,8 +572,17 @@ public class AllCoursesActivity extends AppCompatActivity {
                                             Toast.LENGTH_SHORT).show();
                                     refreshSchoolMembership();
                                 } else {
+                                    LmsModels.EnrollmentEnvelope error = parseEnrollmentError(response);
+                                    if (error != null && error.data != null
+                                            && "TRACK_PAYMENT_REQUIRED".equals(error.data.code)
+                                            && error.data.price != null) {
+                                        showPaywall(c, error.data.price);
+                                        return;
+                                    }
                                     Toast.makeText(AllCoursesActivity.this,
-                                            "Enroll failed (" + response.code() + ")",
+                                            error != null && error.error != null
+                                                    ? error.error
+                                                    : "Enroll failed (" + response.code() + ")",
                                             Toast.LENGTH_SHORT).show();
                                 }
                             }
@@ -586,6 +595,40 @@ public class AllCoursesActivity extends AppCompatActivity {
                                         "Enroll failed", Toast.LENGTH_SHORT).show();
                             }
                         }));
+    }
+
+    private static final int REQUEST_COURSE_PAYMENT = 7402;
+    private CourseItem pendingPaidCourse;
+
+    private void showPaywall(CourseItem course, LmsModels.TrackPrice price) {
+        pendingPaidCourse = course;
+        String amount = (price.currency == null ? "KES" : price.currency)
+                + " " + String.format(Locale.US, "%.2f", price.amountMinor / 100.0);
+        new AlertDialog.Builder(this)
+                .setTitle("Unlock this track")
+                .setMessage(amount + "\n\nPay securely online. You'll be enrolled after your payment is confirmed.")
+                .setPositiveButton("Continue to payment", (d, w) -> {
+                    Intent intent = new Intent(this, PaymentActivity.class);
+                    intent.putExtra(PaymentActivity.EXTRA_TRACK_ID, course.getCourseId());
+                    intent.putExtra(PaymentActivity.EXTRA_TITLE, course.getCourseTitle());
+                    intent.putExtra(PaymentActivity.EXTRA_AMOUNT, price.amountMinor);
+                    intent.putExtra(PaymentActivity.EXTRA_CURRENCY, price.currency);
+                    startActivityForResult(intent, REQUEST_COURSE_PAYMENT);
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private static LmsModels.EnrollmentEnvelope parseEnrollmentError(
+            Response<LmsModels.EnrollmentEnvelope> response) {
+        try {
+            if (response.errorBody() == null) return null;
+            return new com.google.gson.Gson().fromJson(
+                    response.errorBody().charStream(),
+                    LmsModels.EnrollmentEnvelope.class);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void openTrack(CourseItem c) {
@@ -1095,6 +1138,12 @@ public class AllCoursesActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_COURSE_PAYMENT && resultCode == RESULT_OK && pendingPaidCourse != null) {
+            CourseItem paid = pendingPaidCourse;
+            pendingPaidCourse = null;
+            enrollTrack(paid);
+            return;
+        }
         if (requestCode == REQUEST_ASSIGNMENT_DOCUMENT && resultCode == RESULT_OK && data != null && data.getData() != null) {
             selectedAssignmentDocument = data.getData();
             try { getContentResolver().takePersistableUriPermission(selectedAssignmentDocument, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}

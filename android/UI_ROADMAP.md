@@ -118,9 +118,9 @@ Status key as above. Nothing here is built unless marked `done`. Android changes
 - Open question: confirm "no tick when sent" vs one grey tick for sent.
 
 ### R2-3 — New chat reaches everyone in the school
-**Status:** `in_progress` (API `GET /lms/me/school-directory` done and tested; Android picker pending; booking-gate rule still undecided)
+**Status:** `done` in code (device QA pending). API `GET /lms/me/school-directory` and the Android picker both list active members of the caller's school. School members can message each other without a mentor-booking gate.
 - API: school members endpoint (uid, name, avatar, role), scoped to the caller's active school memberships.
-- Picker: searchable, grouped by role; keeps mentor/mentee rules for booking-gated chats if product wants them (decide).
+- Picker: searchable list of school members from the directory endpoint.
 
 ### R2-4 — Group / community chat features
 **Status:** `pending`

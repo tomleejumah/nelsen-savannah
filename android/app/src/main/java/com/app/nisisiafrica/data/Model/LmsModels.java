@@ -247,6 +247,24 @@ public final class LmsModels {
         public String correctOptionId;
     }
 
+    public static class SchoolDirectoryEnvelope {
+        public boolean ok;
+        public SchoolDirectoryData data;
+        public String error;
+    }
+
+    public static class SchoolDirectoryData {
+        public java.util.List<SchoolDirectoryMember> members;
+    }
+
+    public static class SchoolDirectoryMember {
+        public String uid;
+        public String schoolId;
+        public String name;
+        public String avatarUrl;
+        public String role;
+    }
+
     public static class EnrollmentListEnvelope {
         public boolean ok;
         public String source;

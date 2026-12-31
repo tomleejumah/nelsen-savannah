@@ -221,5 +221,6 @@ Mentors assigned to a course can update each module/unit's unlock and close date
 
 ### Where to continue
 - The chat unread badge and the chat attachment sheet are in the Android app. Device QA is still needed.
-- Still open: chat header layout, message reactions, read ticks, and the school-directory chat picker. The API directory endpoint exists; the Android picker still loads mentors from Firebase.
+- The Android new-chat picker now lists active school members from `GET /lms/me/school-directory`. Device QA is still needed.
+- Still open: chat header layout, message reactions, and read ticks.
 - The pending audit for live streaming, web parity, performance, and the role matrix is in **NELSEN_LMS_ROADMAP.md**.

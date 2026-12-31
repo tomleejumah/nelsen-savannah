@@ -23,7 +23,7 @@ A course bought on either platform unlocks the same course on both, because acce
 ## Phase 0: prepare for launch
 - Complete Paystack business verification and confirm that M-Pesa and KES payments are enabled for the merchant account. Obtain test and live keys and configure the webhook.
 - Create a Google Play payments profile, enable the Google Play Developer API, and create a server service account with access to the app.
-- Set course prices in whole Kenyan shillings (KES) for M-Pesa compatibility. Reject fractional prices in the course editor rather than silently rounding them.
+- Set course prices in whole Kenyan shillings (KES) for M-Pesa compatibility. The API and web course editor reject fractional KES prices rather than rounding them.
 - Decide who can pay for learners under 18, including parent consent, and define the refund window.
 - Extend `api/src/services/payments/providers.js` so the API selects the provider by platform: web → Paystack, Android → Google Play. The current setting selects one provider globally.
 
