@@ -84,13 +84,15 @@ Payment files:
 
 ## Version numbers
 
-GitHub Actions currently sets `VERSION_NAME=1.0.{run_number}` and
-`VERSION_CODE={run_number}+1000` in `.github/workflows/android.yml`. The Android
-workflow run number passed 700, which is why releases reached `1.0.774`. Pull
-request runs also increase that counter, so release tags skip numbers.
+The last published APK before this change was `1.0.774`, version code `1774`.
+GitHub Actions had been setting the name from the workflow run number, which is
+why the display version passed 700.
 
-The displayed version can restart. The version code cannot go down, because
-installed apps compare version codes in
+Release builds now read the published APK from
+`https://api.nelsen-savannah.co.ke/lms/app/android` and choose the next version
+with `android/scripts/next_release_version.py`. The display name restarts at
+`0.1.01`. The version code stays above the published code, because installed
+apps compare version codes in
 `android/app/src/main/java/com/app/nisisiafrica/Utils/AppUpdateManager.kt`.
 
 | Field | Next release |
@@ -103,11 +105,12 @@ After each `.99`, flip the next number and start the patch at `01`:
 - `0.1.01` … `0.1.99`
 - `0.2.01` … `0.2.99`
 - `0.3.01`
+- `0.99.99` … `1.0.01`
 
 `versionCode` increases by 1 on every published release. The local
-`bumpVersion` task in `android/app/build.gradle` must use the same rollover.
-Pull request and manual builds should keep using the committed
-`version.properties` until a release build runs.
+`bumpVersion` task uses the same rollover. Pull request builds use the
+committed `version.properties`. The new name appears on devices after this
+change is merged and the Android release workflow publishes the APK.
 
 ## Approach
 
@@ -160,8 +163,8 @@ receive updates.
 
 ## Where to begin
 
-1. Reset the release version scheme in `.github/workflows/android.yml` and
-   `android/app/build.gradle`.
+1. Release versions restart at `0.1.01` and roll over after `.99`. The version
+   code keeps increasing from `1775`.
 2. Add the KMP modules and confirm the current `android/` app still builds.
 3. Move LMS models and the API client into `shared`.
 4. Build login, home, schools, and the course catalog in Compose Multiplatform.

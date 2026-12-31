@@ -18,21 +18,22 @@ if (versionPropertiesFile.exists()) {
     versionPropertiesFile.withInputStream { versionProperties.load(it) }
 }
 
+def bumpAndroidVersion = {
+    def script = rootProject.file('scripts/next_release_version.py')
+    def properties = rootProject.file('version.properties')
+    def output = new ByteArrayOutputStream()
+    exec {
+        commandLine 'python3', script.absolutePath, '--bump-file', '--properties', properties.absolutePath
+        standardOutput = output
+    }
+    versionProperties.clear()
+    properties.withInputStream { versionProperties.load(it) }
+    print output.toString()
+}
+
 // Optional: ./gradlew bumpVersion  (or assembleRelease -PincVersion)
 if (project.hasProperty('incVersion')) {
-    def code = (versionProperties['VERSION_CODE'] ?: '1').toInteger() + 1
-    def name = versionProperties['VERSION_NAME'] ?: '1.0'
-    def parts = name.tokenize('.')
-    if (parts.size() >= 2) {
-        parts[parts.size() - 1] = (parts.last().toInteger() + 1).toString()
-        name = parts.join('.')
-    } else {
-        name = "${name}.1"
-    }
-    versionProperties['VERSION_CODE'] = code.toString()
-    versionProperties['VERSION_NAME'] = name
-    versionPropertiesFile.withWriter { versionProperties.store(it, 'Bump before Play upload') }
-    println "Bumped to versionName=${name} versionCode=${code}"
+    bumpAndroidVersion()
 }
 
 def versionCodeValue = (versionProperties['VERSION_CODE'] ?: '1').toInteger()
@@ -278,23 +279,8 @@ configurations.configureEach {
 
 tasks.register('bumpVersion') {
     group = 'versioning'
-    description = 'Increment VERSION_CODE and patch VERSION_NAME in version.properties'
+    description = 'Increment VERSION_CODE and VERSION_NAME, rolling over after .99'
     doLast {
-        def file = rootProject.file('version.properties')
-        def props = new Properties()
-        if (file.exists()) file.withInputStream { props.load(it) }
-        def code = (props['VERSION_CODE'] ?: '1').toInteger() + 1
-        def name = props['VERSION_NAME'] ?: '1.0'
-        def parts = name.tokenize('.')
-        if (parts.size() >= 2) {
-            parts[parts.size() - 1] = (parts.last().toInteger() + 1).toString()
-            name = parts.join('.')
-        } else {
-            name = "${name}.1"
-        }
-        props['VERSION_CODE'] = code.toString()
-        props['VERSION_NAME'] = name
-        file.withWriter { props.store(it, 'Bump before Play upload') }
-        println "Bumped to versionName=${name} versionCode=${code}"
+        bumpAndroidVersion()
     }
 }
