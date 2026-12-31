@@ -1,5 +1,6 @@
 package com.app.nisisiafrica;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -23,6 +24,8 @@ public class SchoolDashboardActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_school_dashboard);
+        findViewById(R.id.schoolDashClasses).setOnClickListener(v ->
+                startActivity(new Intent(this, SchoolClassesActivity.class)));
         TextView status = findViewById(R.id.schoolDashStatus);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {

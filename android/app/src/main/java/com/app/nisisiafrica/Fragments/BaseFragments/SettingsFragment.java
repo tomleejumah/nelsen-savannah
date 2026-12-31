@@ -137,6 +137,12 @@ public class SettingsFragment extends Fragment {
             schoolDashboard.setOnClickListener(v ->
                     startActivity(new Intent(requireContext(), com.app.nisisiafrica.SchoolDashboardActivity.class)));
         }
+        View schoolClasses = view.findViewById(R.id.tvSchoolClasses);
+        if (schoolClasses != null) {
+            schoolClasses.setVisibility(Roles.actsAsMentor() ? View.VISIBLE : View.GONE);
+            schoolClasses.setOnClickListener(v ->
+                    startActivity(new Intent(requireContext(), com.app.nisisiafrica.SchoolClassesActivity.class)));
+        }
         com.app.nisisiafrica.Utils.SchoolFinances.bind(this, view.findViewById(R.id.tvSchoolFinances));
 
         handler = new DiditVerificationHandler(

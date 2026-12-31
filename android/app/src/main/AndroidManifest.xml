@@ -279,6 +279,13 @@
         <activity
             android:name=".SchoolDashboardActivity"
             android:exported="false" />
+        <activity
+            android:name=".SchoolClassesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SchoolRegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".MiniAppActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="false" />
     </application>
 

@@ -9,6 +9,7 @@ import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -46,6 +47,49 @@ public interface LmsApiService {
     Call<LmsModels.MapEnvelope> schoolDashboard(
             @Header("Authorization") String bearer,
             @Path("schoolId") String schoolId);
+
+    @GET("lms/schools/{schoolId}/classes")
+    Call<LmsModels.MapEnvelope> schoolClasses(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId);
+
+    @POST("lms/schools/{schoolId}/classes")
+    Call<LmsModels.MapEnvelope> createSchoolClass(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId,
+            @Body java.util.Map<String, Object> body);
+
+    @GET("lms/schools/{schoolId}/class-roster-options")
+    Call<LmsModels.MapEnvelope> classRosterOptions(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId);
+
+    @GET("lms/schools/{schoolId}/classes/{classId}")
+    Call<LmsModels.MapEnvelope> schoolClass(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId,
+            @Path("classId") String classId);
+
+    @POST("lms/schools/{schoolId}/classes/{classId}/learners")
+    Call<LmsModels.MapEnvelope> addSchoolClassLearner(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId,
+            @Path("classId") String classId,
+            @Body java.util.Map<String, Object> body);
+
+    @GET("lms/schools/{schoolId}/classes/{classId}/register")
+    Call<LmsModels.MapEnvelope> schoolClassRegister(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId,
+            @Path("classId") String classId,
+            @Query("day") String day);
+
+    @PUT("lms/schools/{schoolId}/classes/{classId}/register")
+    Call<LmsModels.MapEnvelope> putSchoolClassRegister(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId,
+            @Path("classId") String classId,
+            @Body java.util.Map<String, Object> body);
 
     @PATCH("lms/me/profile")
     Call<LmsModels.MeEnvelope> updateMyProfile(
