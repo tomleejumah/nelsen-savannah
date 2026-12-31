@@ -98,6 +98,8 @@ jobs:
         run: node --test scripts/test-security.mjs
       - name: Assistant model and chat tests
         run: node --test scripts/test-assistant.mjs
+      - name: School class and daily register tests
+        run: node --test scripts/test-school-classes.mjs
 
   deploy:
     needs: check

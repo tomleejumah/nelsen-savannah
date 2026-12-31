@@ -26,6 +26,13 @@ test("new SQLite install creates invite_token before unique index", async () => 
       assert.ok(columns.some((column) => column.name === "attachments_json"),
         `${table}.attachments_json must exist`);
     }
+    for (const table of ["school_classes", "school_class_learners", "school_class_register"]) {
+      const row = await dbGet(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+        [table],
+      );
+      assert.equal(row?.name, table, `${table} must exist`);
+    }
   } finally {
     if (previousDataDir === undefined) delete process.env.LMS_DATA_DIR;
     else process.env.LMS_DATA_DIR = previousDataDir;
