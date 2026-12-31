@@ -919,6 +919,45 @@ async function ensureMigrations() {
       scope_id TEXT NOT NULL,
       created_at BIGINT NOT NULL
     )`,
+    `CREATE TABLE IF NOT EXISTS school_classes (
+      class_id TEXT PRIMARY KEY,
+      school_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      grade TEXT NOT NULL,
+      stream TEXT NOT NULL DEFAULT '',
+      class_teacher_uid TEXT,
+      academic_year TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active',
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS school_class_learners (
+      class_id TEXT NOT NULL,
+      school_id TEXT NOT NULL,
+      uid TEXT NOT NULL,
+      admission_number TEXT,
+      kemis_upi TEXT,
+      gender TEXT,
+      date_of_birth TEXT,
+      special_needs INTEGER NOT NULL DEFAULT 0,
+      parent_name TEXT,
+      parent_phone TEXT,
+      parent_email TEXT,
+      parent_id_number TEXT,
+      status TEXT NOT NULL DEFAULT 'active',
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (class_id, uid)
+    )`,
+    `CREATE TABLE IF NOT EXISTS school_class_register (
+      class_id TEXT NOT NULL,
+      uid TEXT NOT NULL,
+      day TEXT NOT NULL,
+      status TEXT NOT NULL,
+      marked_by TEXT NOT NULL,
+      marked_at INTEGER NOT NULL,
+      PRIMARY KEY (class_id, uid, day)
+    )`,
   ];
   for (const sql of additiveTables) {
     await dbRun(sql);
@@ -1031,6 +1070,10 @@ CREATE TABLE IF NOT EXISTS certificate_exceptions (
     "CREATE INDEX IF NOT EXISTS idx_event_reservations_uid ON event_reservations(uid)",
     "CREATE INDEX IF NOT EXISTS idx_hub_events_date ON hub_events(date_ms)",
     "CREATE INDEX IF NOT EXISTS idx_hub_events_public ON hub_events(is_public, date_ms)",
+    "CREATE INDEX IF NOT EXISTS idx_school_classes_school ON school_classes(school_id, status)",
+    "CREATE INDEX IF NOT EXISTS idx_school_classes_teacher ON school_classes(school_id, class_teacher_uid)",
+    "CREATE INDEX IF NOT EXISTS idx_school_class_learners_school ON school_class_learners(school_id, uid, status)",
+    "CREATE INDEX IF NOT EXISTS idx_school_class_register_day ON school_class_register(class_id, day)",
   ];
   for (const sql of indexes) {
     try {

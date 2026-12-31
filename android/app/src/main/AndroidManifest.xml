@@ -280,6 +280,13 @@
             android:name=".SchoolDashboardActivity"
             android:exported="false" />
         <activity
+            android:name=".SchoolClassesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SchoolRegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".SchoolCertificateAccessActivity"
             android:exported="false" />
         <activity

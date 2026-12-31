@@ -1325,6 +1325,104 @@ export const getSchoolDashboard = handle(
   },
 );
 
+export const listClassRosterOptions = handle(
+  "[GET /lms/schools/:id/class-roster-options]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.listClassRosterOptions(req.user.uid, req.params.id);
+  },
+);
+
+export const listSchoolClasses = handle(
+  "[GET /lms/schools/:id/classes]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.listSchoolClasses(req.user.uid, req.params.id);
+  },
+);
+
+export const createSchoolClass = handle(
+  "[POST /lms/schools/:id/classes]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.createSchoolClass(req.user.uid, req.params.id, req.body || {});
+  },
+);
+
+export const getSchoolClass = handle(
+  "[GET /lms/schools/:id/classes/:classId]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.getSchoolClass(req.user.uid, req.params.id, req.params.classId);
+  },
+);
+
+export const patchSchoolClass = handle(
+  "[PATCH /lms/schools/:id/classes/:classId]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.patchSchoolClass(
+      req.user.uid,
+      req.params.id,
+      req.params.classId,
+      req.body || {},
+    );
+  },
+);
+
+export const addSchoolClassLearner = handle(
+  "[POST /lms/schools/:id/classes/:classId/learners]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.addSchoolClassLearner(
+      req.user.uid,
+      req.params.id,
+      req.params.classId,
+      req.body || {},
+    );
+  },
+);
+
+export const patchSchoolClassLearner = handle(
+  "[PATCH /lms/schools/:id/classes/:classId/learners/:uid]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.patchSchoolClassLearner(
+      req.user.uid,
+      req.params.id,
+      req.params.classId,
+      req.params.uid,
+      req.body || {},
+    );
+  },
+);
+
+export const getSchoolClassRegister = handle(
+  "[GET /lms/schools/:id/classes/:classId/register]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.getSchoolClassRegister(
+      req.user.uid,
+      req.params.id,
+      req.params.classId,
+      req.query.day,
+    );
+  },
+);
+
+export const putSchoolClassRegister = handle(
+  "[PUT /lms/schools/:id/classes/:classId/register]",
+  async (req) => {
+    const svc = await import("../services/lmsClassService.js");
+    return svc.putSchoolClassRegister(
+      req.user.uid,
+      req.params.id,
+      req.params.classId,
+      req.body || {},
+    );
+  },
+);
+
 export const putSchoolTrackMentors = handle(
   "[PUT /lms/schools/:id/tracks/:trackId/mentors]",
   async (req) => {

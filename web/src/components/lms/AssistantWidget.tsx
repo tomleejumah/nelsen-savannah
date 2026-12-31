@@ -189,19 +189,10 @@ export function AssistantWidget() {
     setOpen((value) => !value);
   }
 
-  const panelLeft = Math.min(position.x, Math.max(8, window.innerWidth - 400));
-  const panelAbove = position.y > 280;
-
   return (
     <>
       {open ? (
-        <section
-          className="fixed z-40 flex h-[min(32rem,70vh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-xl"
-          style={{
-            left: panelLeft,
-            top: panelAbove ? Math.max(8, position.y - 12 - Math.min(512, window.innerHeight * 0.7)) : position.y + 68,
-          }}
-        >
+        <section className="ns-chat-panel fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col overflow-hidden border-t border-border bg-card shadow-xl sm:inset-x-auto sm:right-0 sm:top-16 sm:w-[min(28rem,100vw)] sm:border-l">
           <header className="flex items-center justify-between border-b border-border px-4 py-3">
             <div>
               <p className="font-display text-sm font-semibold">{name}</p>

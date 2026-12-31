@@ -240,8 +240,8 @@ School admins and teachers need the same charts on the phone, starting with atte
 
 Implement only after this roadmap is accepted. Each slice should land on API, web, and Android where the role uses that client.
 
-1. **Visual school dashboard from data we already have.** Enrolment, course completion, at-risk, and payments, drawn with the existing Recharts setup. Android school summary with the same series. This is the fastest visible improvement and does not wait for CBC records.
-2. **Classes, learners, parents, and the daily register.** Without this, lesson plans and report cards have nowhere to attach.
+1. **Visual school dashboard from data we already have.** Enrolment, course completion, at-risk, and payments, drawn with the existing Recharts setup. Android school summary with the same series. This is the fastest visible improvement and does not wait for CBC records. Landed on API, web, and Android.
+2. **Classes, learners, parents, and the daily register.** Without this, lesson plans and report cards have nowhere to attach. Classes and learner records with parent contacts are on API, web, and Android. The daily register is built and kept in the code, and it stays hidden until live sessions are streamlined. Parent SMS and the parent role stay in later steps.
 3. **Schemes, lesson plans, and records of work.** Teacher phone entry, web editing, AI draft optional.
 4. **Rubric grid and progress records.** EE/ME/AE/BE by sub-strand. Teacher heatmap.
 5. **Report cards, release, and the parent portal.** SMS or in-app notice on release.

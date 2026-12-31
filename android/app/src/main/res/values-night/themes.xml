@@ -36,5 +36,6 @@
         <item name="actionModeSplitBackground">@color/maroon_700</item>
         <item name="android:actionModeBackground">@color/maroon_700</item>
         <item name="actionModeStyle">@style/Widget.Nelsen.ActionMode</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Nelsen.iOS</item>
     </style>
 </resources>

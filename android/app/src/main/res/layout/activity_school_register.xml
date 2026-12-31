@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ns_page"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/schoolRegisterTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/font_display"
+            android:text="Class register"
+            android:textColor="@color/maroon_900"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/schoolRegisterStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/muted" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/schoolRegisterPrev"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Previous day" />
+
+            <TextView
+                android:id="@+id/schoolRegisterDay"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textColor="@color/ink" />
+
+            <Button
+                android:id="@+id/schoolRegisterNext"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Next day" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/schoolRegisterList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/schoolRegisterParents"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textColor="@color/ink" />
+
+        <Button
+            android:id="@+id/schoolRegisterSave"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Save register" />
+
+        <LinearLayout
+            android:id="@+id/schoolLearnerAdd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Add learner"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/schoolLearnerPick"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp" />
+
+            <EditText
+                android:id="@+id/schoolLearnerAdmission"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Admission number"
+                android:inputType="text"
+                android:minHeight="48dp" />
+
+            <EditText
+                android:id="@+id/schoolLearnerUpi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="KEMIS UPI"
+                android:inputType="text"
+                android:minHeight="48dp" />
+
+            <EditText
+                android:id="@+id/schoolParentName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Parent name"
+                android:inputType="textPersonName"
+                android:minHeight="48dp" />
+
+            <EditText
+                android:id="@+id/schoolParentPhone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Parent phone"
+                android:inputType="phone"
+                android:minHeight="48dp" />
+
+            <Button
+                android:id="@+id/schoolLearnerSave"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Save learner" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

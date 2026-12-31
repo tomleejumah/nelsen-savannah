@@ -40,7 +40,7 @@ export const LMS_WORKSPACES: LmsWorkspace[] = [
   {
     shell: "school",
     label: "School",
-    blurb: "Mentors, courses, cohorts, students, billing",
+    blurb: "Mentors, courses, classes, students, billing",
     to: "/school",
   },
   {
@@ -100,7 +100,7 @@ export const LMS_TOOLS: LmsTool[] = [
   {
     id: "dashboard",
     label: "School hub",
-    blurb: "Mentors, courses, cohorts, students, billing",
+    blurb: "Mentors, courses, classes, students, billing",
     to: "/school",
     shells: ["school", "admin"],
   },

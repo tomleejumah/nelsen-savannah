@@ -309,6 +309,51 @@ router.get(
   requireRoles("SchoolAdmin", "Admin"),
   lmsController.getSchoolDashboard,
 );
+router.get(
+  "/schools/:id/class-roster-options",
+  authenticateUser,
+  lmsController.listClassRosterOptions,
+);
+router.get(
+  "/schools/:id/classes",
+  authenticateUser,
+  lmsController.listSchoolClasses,
+);
+router.post(
+  "/schools/:id/classes",
+  authenticateUser,
+  lmsController.createSchoolClass,
+);
+router.get(
+  "/schools/:id/classes/:classId",
+  authenticateUser,
+  lmsController.getSchoolClass,
+);
+router.patch(
+  "/schools/:id/classes/:classId",
+  authenticateUser,
+  lmsController.patchSchoolClass,
+);
+router.post(
+  "/schools/:id/classes/:classId/learners",
+  authenticateUser,
+  lmsController.addSchoolClassLearner,
+);
+router.patch(
+  "/schools/:id/classes/:classId/learners/:uid",
+  authenticateUser,
+  lmsController.patchSchoolClassLearner,
+);
+router.get(
+  "/schools/:id/classes/:classId/register",
+  authenticateUser,
+  lmsController.getSchoolClassRegister,
+);
+router.put(
+  "/schools/:id/classes/:classId/register",
+  authenticateUser,
+  lmsController.putSchoolClassRegister,
+);
 router.put(
   "/schools/:id/tracks/:trackId/mentors",
   authenticateUser,

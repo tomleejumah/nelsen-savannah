@@ -357,7 +357,8 @@ public class ChatFragment extends Fragment {
         currentReceiverId = ("group".equals(type) || "system".equals(type) || "ai".equals(type))
                 ? null : chatroom.getOtherUserId(currentUserId);
 
-        showChatDetail();
+        boolean assistant = "ai".equals(type) || "nelsen_assistant".equals(chatId);
+        showChatDetail(assistant);
         binding.etMessage.setText("");
         clearReply();
 
@@ -711,6 +712,25 @@ public class ChatFragment extends Fragment {
                 .addOnFailureListener(error -> {
                     if (isAdded()) Toast.makeText(requireContext(), "Couldn't open chat", Toast.LENGTH_SHORT).show();
                 });
+    }
+
+    /** Open the assistant inside the normal chat screen. */
+    public void openAssistantChat() {
+        String me = FirebaseAuth.getInstance().getUid();
+        if (me == null) return;
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        names.put(me, resolveMyDisplayName());
+        Chatroom room = new Chatroom(
+                "nelsen_assistant",
+                java.util.Collections.singletonList(me),
+                names,
+                "Ask about courses and school work",
+                null,
+                "",
+                java.util.Collections.emptyMap(),
+                "ai"
+        );
+        openChat(room);
     }
 
     /** Open an existing direct chat from Profile → Message. */
@@ -1540,8 +1560,17 @@ public class ChatFragment extends Fragment {
         // Tablets keep the master conversation list visible beside the detail pane.
         binding.chatListContainer.setVisibility(isTwoPane() ? View.VISIBLE : View.GONE);
         binding.chatDetailContainer.setVisibility(View.VISIBLE);
+        binding.chatDetailContainer.post(() -> {
+            if (binding == null) return;
+            binding.chatDetailContainer.setTranslationX(binding.chatDetailContainer.getWidth());
+            binding.chatDetailContainer.animate()
+                    .translationX(0f)
+                    .setDuration(320)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
+                    .start();
+        });
         if (getActivity() instanceof MainActivity) {
-            // Keep global navigation available in two-pane mode.
+            // Keep global navigation available in two-pane mode and in the assistant chat.
             ((MainActivity) getActivity()).setChatConversationOpen(true, isTwoPane() || keepBottomNav);
         }
         ViewCompat.requestApplyInsets(binding.chatDetailContainer);
@@ -1554,7 +1583,16 @@ public class ChatFragment extends Fragment {
         isChatOpen = false;
         currentChatId = null;
         hideKeyboard();
-        binding.chatDetailContainer.setVisibility(View.GONE);
+        binding.chatDetailContainer.animate()
+                .translationX(binding.chatDetailContainer.getWidth())
+                .setDuration(280)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator(1.2f))
+                .withEndAction(() -> {
+                    if (binding == null) return;
+                    binding.chatDetailContainer.setVisibility(View.GONE);
+                    binding.chatDetailContainer.setTranslationX(0f);
+                })
+                .start();
         binding.chatListContainer.setVisibility(View.VISIBLE);
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).setChatConversationOpen(false);

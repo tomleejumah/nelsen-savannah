@@ -59,7 +59,7 @@ function SchoolLayout() {
     <RoleShellPage
       shell="school"
       title="School admin"
-      blurb="Mentors → Courses → Cohorts, plus students, billing, and settings."
+      blurb="Mentors → Courses → Cohorts, plus classes, students, billing, and settings."
     >
       {({ user, me }) => <SchoolHub user={user} me={me} />}
     </RoleShellPage>
