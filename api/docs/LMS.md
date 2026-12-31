@@ -132,18 +132,13 @@ and Android CI pass.
 
 ## Active-school permissions and legacy role reconciliation
 
-`roles/{uid}` in RTDB and the LMS `roles` table record a **global**
-legacy identity. `school_memberships` records per-school `Mentee`,
-`Mentor`, or `SchoolAdmin` permission. The selected school is
-`users_mirror.active_school_id`.
+`school_memberships.role` is the role in that school. The same person can be
+a Mentor in one school and a Mentee in another. `GET /lms/me` returns
+`activeSchoolRole` for the selected school, and web and Android both use
+that value. The LMS `roles` table and Firebase `roles/{uid}` are mirrors of
+the active school's role, except SuperAdmin, which stays a platform role.
 
-Never grant a staff permission in another school solely because the user's
-global title says `Mentor` or `SchoolAdmin`. The API's live/course/staff
-gates check the active membership. `GET /lms/me` also returns the
-`activeSchoolRole` consumed by Android. A device-wide cached global role is
-not sufficient to show a staff UI; use the UID-verified server result.
-
-**Security follow-up:** `GET /lms/me` retains a legacy RTDB-over-DB global
-role reconciliation path. Review Firebase database write rules and replace
-this reconciliation only with a tested, authorized migration plan; never
-manually "repair" all school membership roles to match a global role.
+Never grant a staff permission in another school solely because a global
+title says `Mentor` or `SchoolAdmin`. Never copy a Firebase role into a
+school membership. `GET /lms/me` rewrites the mirrors from the active
+membership so the two clients stay aligned.

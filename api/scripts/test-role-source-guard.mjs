@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const source = readFileSync(new URL("../src/services/lmsMeService.js", import.meta.url), "utf8");
 const getMe = source.slice(source.indexOf("export async function getMe("), source.indexOf("export async function listUploadedMaterials("));
 assert.ok(getMe.includes("const role = normalizeRole(user?.role);"), "primary roles must determine global role");
+assert.ok(getMe.includes("reconcileActiveSchoolRole("), "GET /lms/me must project the active school membership");
 assert.ok(!getMe.includes("setUserRole("), "GET /lms/me must not mutate global role based on RTDB");
 assert.ok(!getMe.includes("readRoleFromRtdb("), "GET /lms/me must not use legacy RTDB as a role authority");
 const payloadStart = source.indexOf("function mePayload(");
