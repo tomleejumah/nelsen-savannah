@@ -9,8 +9,11 @@ import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
+import retrofit2.http.Streaming;
+import okhttp3.ResponseBody;
 
 /**
  * LMS endpoints on the same host as notifications
@@ -202,6 +205,24 @@ public interface LmsApiService {
     @GET("lms/certificates/me")
     Call<LmsModels.CertificatesEnvelope> myCertificates(
             @Header("Authorization") String bearer);
+
+    @Streaming
+    @GET("lms/certificates/{trackId}/download")
+    Call<ResponseBody> downloadCertificate(
+            @Header("Authorization") String bearer,
+            @Path("trackId") String trackId);
+
+    @GET("lms/schools/{schoolId}/certificate-exceptions")
+    Call<LmsModels.MapEnvelope> certificateExceptions(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId,
+            @Query("trackId") String trackId);
+
+    @PUT("lms/schools/{schoolId}/certificate-exceptions")
+    Call<LmsModels.MapEnvelope> setCertificateException(
+            @Header("Authorization") String bearer,
+            @Path("schoolId") String schoolId,
+            @Body java.util.Map<String, Object> body);
 
     @GET("lms/submissions/queue")
     Call<LmsModels.QueueEnvelope> submissionQueue(@Header("Authorization") String bearer);

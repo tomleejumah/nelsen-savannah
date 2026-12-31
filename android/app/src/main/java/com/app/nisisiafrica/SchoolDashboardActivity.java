@@ -23,6 +23,8 @@ public class SchoolDashboardActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_school_dashboard);
+        findViewById(R.id.schoolDashCertificates).setOnClickListener(v ->
+                startActivity(new android.content.Intent(this, SchoolCertificateAccessActivity.class)));
         TextView status = findViewById(R.id.schoolDashStatus);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
