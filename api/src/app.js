@@ -1,6 +1,7 @@
 import "./loadEnv.js";
 import express from "express";
 import cors from "cors";
+import { corsOrigin, securityHeaders } from "./middleware/security.js";
 import fs from "fs";
 import path from "path";
 import { ROOT } from "./loadEnv.js";
@@ -30,9 +31,11 @@ fs.mkdirSync(path.join(UPLOAD_DIR, "apk"), { recursive: true });
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const app = express();
+app.disable("x-powered-by");
+app.use(securityHeaders);
 app.use(
   cors({
-    origin: true,
+    origin: corsOrigin,
     credentials: true,
   }),
 );
@@ -42,7 +45,7 @@ app.post(
   express.raw({ type: "application/json", limit: "256kb" }),
   paymentWebhook,
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use("/lms/payments", paymentRoutes);
 
 // Health check

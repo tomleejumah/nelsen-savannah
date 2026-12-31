@@ -149,6 +149,9 @@ public class LiveViewerActivity extends AppCompatActivity {
         webView.getSettings().setUserAgentString(
                 webView.getSettings().getUserAgentString() + " NelsenSavannah/Android");
         webView.getSettings().setDomStorageEnabled(true);
+        webView.getSettings().setAllowFileAccess(false);
+        webView.getSettings().setAllowContentAccess(false);
+        webView.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {

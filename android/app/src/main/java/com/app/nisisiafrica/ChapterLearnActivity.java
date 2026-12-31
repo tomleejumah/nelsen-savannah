@@ -25,6 +25,7 @@ import android.widget.Toast;
 import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -133,6 +134,17 @@ public class ChapterLearnActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (videoFullscreen) {
+                    setVideoFullscreen(false);
+                    return;
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+            }
+        });
         setContentView(R.layout.activity_chapter_learn);
         headerContent = findViewById(R.id.headerContent);
         lessonsSheet = findViewById(R.id.lessonsSheet);
@@ -1203,15 +1215,6 @@ public class ChapterLearnActivity extends AppCompatActivity {
         super.onPause();
         reportVideoPosition(true);
         stopWatchLoop();
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (videoFullscreen) {
-            setVideoFullscreen(false);
-            return;
-        }
-        super.onBackPressed();
     }
 
     @Override

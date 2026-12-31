@@ -94,6 +94,8 @@ jobs:
         run: node --test scripts/test-live-chat-insert.mjs
       - name: Live attendance idempotency tests
         run: node --test scripts/test-live-attendance.mjs
+      - name: API security header and CORS tests
+        run: node --test scripts/test-security.mjs
 
   deploy:
     needs: check

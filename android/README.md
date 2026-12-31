@@ -19,6 +19,8 @@ outside version control. Release signing secrets belong in GitHub Actions, not
 in the repository. **Do not change application ID, signing keys, update URLs
 or the APK installer as part of normal LMS UI work.**
 
+The app targets API 36, the current Google Play requirement for phone and tablet updates. Backups are disabled, cleartext HTTP is blocked, and FileProvider no longer shares the whole external storage root.
+
 ## Authentication, roles and school switching
 
 - Firebase Authentication identifies the current UID. `GET /lms/me` is the
