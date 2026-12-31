@@ -5,7 +5,7 @@ export async function optionalAuthenticate(req, _res, next) {
   const token = req.headers.authorization?.split("Bearer ")[1];
   if (!token) return next();
   try {
-    const decodedToken = await admin.auth().verifyIdToken(token);
+    const decodedToken = await admin.auth().verifyIdToken(token, true);
     req.user = {
       uid: decodedToken.uid,
       email: decodedToken.email || "",

@@ -133,4 +133,7 @@ cd api
 npm ci
 node --test scripts/test-redis-cache.mjs
 node --test scripts/test-db-safety.mjs
+node --test scripts/test-security.mjs
 ```
+
+Authenticated requests verify Firebase ID tokens and reject revoked sessions. Browser calls are limited to the public site origins unless `CORS_ORIGINS` adds another host.
