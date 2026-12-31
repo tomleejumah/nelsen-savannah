@@ -377,6 +377,43 @@ export async function fetchLmsMe(idToken: string) {
   return lmsFetch<MeDto>("/lms/me", idToken);
 }
 
+export type AssistantConfigDto = {
+  name: string;
+  enabled: boolean;
+  available: boolean;
+  dailyCap: number;
+};
+
+export type AssistantMessageDto = {
+  messageId: string;
+  role: "user" | "assistant";
+  text: string;
+  createdAt: number;
+};
+
+export async function fetchAssistantConfig(idToken: string) {
+  return lmsFetch<AssistantConfigDto>("/lms/assistant", idToken);
+}
+
+export async function fetchAssistantHistory(idToken: string) {
+  return lmsFetch<{ messages: AssistantMessageDto[] }>("/lms/assistant/history", idToken);
+}
+
+export async function postAssistantChat(
+  idToken: string,
+  body: { message: string; trackId?: string; screen?: string },
+) {
+  return lmsFetch<{ reply: string; messageId: string; createdAt: number }>(
+    "/lms/assistant/chat",
+    idToken,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
 export async function patchMyProfile(
   idToken: string,
   body: {
