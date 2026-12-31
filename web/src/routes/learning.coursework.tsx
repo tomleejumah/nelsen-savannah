@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { LogIn } from "lucide-react";
 
+import { MediaLightbox } from "@/components/lms/MediaLightbox";
 import { getFirebaseAuth } from "@/lib/firebase";
 import {
   fetchMyAssignments,
@@ -39,12 +40,13 @@ function CourseworkPage() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [submitMsg, setSubmitMsg] = useState<string | null>(null);
   const [files, setFiles] = useState<Record<string, File[]>>({});
+  const [viewer, setViewer] = useState<{ url: string; filename: string; mimeType?: string | null } | null>(null);
 
   async function openAttachment(file: LmsAttachmentDto) {
     if (!user) return;
     const result = await fetchMediaPlaybackUrl(await user.getIdToken(), file.mediaId);
     if (!result.ok || !result.data?.url) { setSubmitMsg(result.error || "Could not open this document."); return; }
-    window.open(result.data.url, "_blank", "noopener,noreferrer");
+    setViewer({ url: result.data.url, filename: file.filename, mimeType: file.mimeType || result.data.mimeType });
   }
 
   const load = useCallback(async (u: User) => {
@@ -182,7 +184,7 @@ function CourseworkPage() {
                           <p className="mt-2 text-sm text-muted-foreground">
                             {a.prompt || "Complete and submit your answer below."}
                           </p>
-                          {a.attachments?.length ? <div className="mt-3 space-y-1"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Assignment documents</p>{a.attachments.map((file) => <button key={file.mediaId} type="button" onClick={() => void openAttachment(file)} className="block text-sm font-medium text-maroon hover:underline">{file.filename} · Open document ↗</button>)}</div> : null}
+                          {a.attachments?.length ? <div className="mt-3 space-y-1"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Assignment documents</p>{a.attachments.map((file) => <button key={file.mediaId} type="button" onClick={() => void openAttachment(file)} className="block text-sm font-medium text-maroon hover:underline">{file.filename} · Open document</button>)}</div> : null}
                           {a.trackId ? (
                             <p className="mt-1 text-xs text-muted-foreground">
                               Track {a.trackId}
@@ -292,6 +294,14 @@ function CourseworkPage() {
           </>
         )}
       </div>
+      {viewer ? (
+        <MediaLightbox
+          url={viewer.url}
+          filename={viewer.filename}
+          mimeType={viewer.mimeType}
+          onClose={() => setViewer(null)}
+        />
+      ) : null}
     </div>
   );
 }

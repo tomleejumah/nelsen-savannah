@@ -119,8 +119,11 @@ public class CommunityPostAdapter extends RecyclerView.Adapter<CommunityPostAdap
                     .placeholder(R.drawable.ic_image_placeholder)
                     .centerCrop()
                     .into(holder.image);
+            holder.image.setOnClickListener(v ->
+                    com.app.nisisiafrica.Utils.InAppMedia.open(v.getContext(), p.getImageUrl(), "image"));
         } else {
             holder.image.setVisibility(View.GONE);
+            holder.image.setOnClickListener(null);
         }
 
         holder.upvote.setOnClickListener(v -> {

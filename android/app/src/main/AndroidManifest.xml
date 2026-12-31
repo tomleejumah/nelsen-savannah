@@ -273,6 +273,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".MediaViewerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.NelsenSavannah" />
+        <activity
             android:name=".SchoolDashboardActivity"
             android:exported="false" />
         <activity android:name=".MiniAppActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="false" />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, Link, Outlet, useChildMatches } from "@tanstack/react-router";
 import type { User } from "firebase/auth";
 
+import { MediaLightbox } from "@/components/lms/MediaLightbox";
 import { RoleShellPage } from "@/components/lms/RoleShellPage";
 import { CatalogCmsPanel } from "@/components/lms/CatalogCmsPanel";
 import {
@@ -72,6 +73,7 @@ function TeachBoard({ user, me }: { user: User; me: MeDto }) {
   const [tracks, setTracks] = useState<TrackCardDto[]>([]);
   const [cmsTrackId, setCmsTrackId] = useState("");
   const [sidePanel, setSidePanel] = useState<SidePanel>(null);
+  const [viewer, setViewer] = useState<{ url: string; filename: string; mimeType?: string | null } | null>(null);
 
   const schoolId = me.activeSchoolId || me.schoolId || "";
 
@@ -127,10 +129,10 @@ function TeachBoard({ user, me }: { user: User; me: MeDto }) {
     void load();
   }, [load]);
 
-  async function openAttachment(mediaId: string) {
+  async function openAttachment(mediaId: string, filename?: string, mimeType?: string | null) {
     const result = await fetchMediaPlaybackUrl(await user.getIdToken(), mediaId);
     if (!result.ok || !result.data?.url) { setError(result.error || "Document unavailable"); return; }
-    window.open(result.data.url, "_blank", "noopener,noreferrer");
+    setViewer({ url: result.data.url, filename: filename || "Document", mimeType: mimeType || result.data.mimeType });
   }
 
   async function onMark(id: string, passed: boolean) {
@@ -282,7 +284,7 @@ function TeachBoard({ user, me }: { user: User; me: MeDto }) {
                 <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
                   {item.text || "(no answer)"}
                 </p>
-                {item.attachments?.length ? <div className="mt-3 space-y-1"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Submitted documents</p>{item.attachments.map((file) => <button key={file.mediaId} type="button" onClick={() => void openAttachment(file.mediaId)} className="block text-sm font-medium text-maroon hover:underline">{file.filename} · Open attachment ↗</button>)}</div> : null}
+                {item.attachments?.length ? <div className="mt-3 space-y-1"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Submitted documents</p>{item.attachments.map((file) => <button key={file.mediaId} type="button" onClick={() => void openAttachment(file.mediaId, file.filename, file.mimeType)} className="block text-sm font-medium text-maroon hover:underline">{file.filename} · Open attachment</button>)}</div> : null}
                 <div className="mt-3 flex flex-wrap items-end gap-3">
                   <label className="text-xs text-muted-foreground">
                     Score
@@ -351,6 +353,14 @@ function TeachBoard({ user, me }: { user: User; me: MeDto }) {
           Revenue split and tutor payouts coming soon.
         </p>
       </section>
+      {viewer ? (
+        <MediaLightbox
+          url={viewer.url}
+          filename={viewer.filename}
+          mimeType={viewer.mimeType}
+          onClose={() => setViewer(null)}
+        />
+      ) : null}
     </div>
   );
 }

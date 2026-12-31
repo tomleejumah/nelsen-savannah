@@ -245,7 +245,9 @@ class ChatAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                         .placeholder(R.drawable.ic_image_placeholder)
                         .into(ivImage)
                     if (!selectionMode) {
-                        ivImage.setOnClickListener { openUrl(it, message.message) }
+                        ivImage.setOnClickListener {
+                            com.app.nisisiafrica.Utils.InAppMedia.open(it.context, message.message, "image")
+                        }
                     }
                 }
                 message.type == "video" && videoBubble != null -> {
@@ -253,8 +255,7 @@ class ChatAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                     videoBubble.visibility = View.VISIBLE
                     if (!selectionMode) {
                         videoBubble.setOnClickListener {
-                            videoBubble.setVideoURI(Uri.parse(message.message))
-                            videoBubble.start()
+                            com.app.nisisiafrica.Utils.InAppMedia.open(it.context, message.message, "video")
                         }
                     }
                 }
@@ -262,7 +263,9 @@ class ChatAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                     tvMessage.visibility = View.VISIBLE
                     tvMessage.text = "Play audio"
                     if (!selectionMode) {
-                        tvMessage.setOnClickListener { toggleAudio(message.message) }
+                        tvMessage.setOnClickListener {
+                            com.app.nisisiafrica.Utils.InAppMedia.open(it.context, message.message, "audio")
+                        }
                     }
                 }
                 message.type == "file" -> {
@@ -271,7 +274,9 @@ class ChatAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                     tvMessage.text = name
                     tvMessage.paintFlags = tvMessage.paintFlags or Paint.UNDERLINE_TEXT_FLAG
                     if (!selectionMode) {
-                        tvMessage.setOnClickListener { openUrl(it, message.message) }
+                        tvMessage.setOnClickListener {
+                            com.app.nisisiafrica.Utils.InAppMedia.open(it.context, message.message, "file")
+                        }
                     }
                 }
                 else -> {
@@ -412,15 +417,5 @@ class ChatAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             audioPlayer = null
         }
 
-        private fun openUrl(v: View, url: String?) {
-            if (url.isNullOrBlank()) return
-            try {
-                v.context.startActivity(
-                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
-                )
-            } catch (e: Exception) {
-                android.widget.Toast.makeText(v.context, "Can't open attachment", android.widget.Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 }

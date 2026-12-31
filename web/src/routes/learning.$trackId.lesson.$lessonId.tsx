@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2, LogIn } from "lucide-react";
 import { toast } from "sonner";
 
 import { getFirebaseAuth } from "@/lib/firebase";
+import { MediaLightbox } from "@/components/lms/MediaLightbox";
 import { PdfReader } from "@/components/lms/PdfReader";
 import { CodeWorkspace } from "@/components/lms/CodeWorkspace";
 // import { CodeLab } from "@/components/lms/CodeLab";
@@ -57,6 +58,7 @@ function SignedMediaPlayer({
   const [speed, setSpeed] = useState(1);
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const lastReport = useRef(0);
   const mediaId = lesson.mediaId ?? null;
   const isPdf = lesson.type === "pdf" || lesson.isPdf === true || /\.pdf(\?|$)/i.test(url);
@@ -165,13 +167,17 @@ function SignedMediaPlayer({
     <div className="space-y-3">
       {isDocument && url ? (
         <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
-          {isImageDocument ? <img src={url} alt={lesson.title} className="max-h-[70vh] w-full object-contain" /> : null}
+          {isImageDocument ? (
+            <button type="button" className="block w-full" onClick={() => setViewerOpen(true)}>
+              <img src={url} alt={lesson.title} className="max-h-[70vh] w-full object-contain" />
+            </button>
+          ) : null}
           {isTextDocument ? <iframe title={lesson.title} src={url} className="h-[65vh] w-full bg-background" /> : null}
           {!isImageDocument && !isTextDocument ? (
             <div className="space-y-2 p-5">
               <p className="font-display text-lg font-semibold">{lesson.title}</p>
-              <p className="text-sm text-muted-foreground">This document format opens in your browser or an installed Office application.</p>
-              <a href={url} target="_blank" rel="noreferrer" className="inline-flex rounded-full bg-ember-gradient px-4 py-2 text-sm font-semibold text-maroon-foreground">Open document</a>
+              <p className="text-sm text-muted-foreground">Open this document in the lesson viewer.</p>
+              <button type="button" onClick={() => setViewerOpen(true)} className="inline-flex rounded-full bg-ember-gradient px-4 py-2 text-sm font-semibold text-maroon-foreground">Open document</button>
             </div>
           ) : null}
         </div>
@@ -280,14 +286,21 @@ function SignedMediaPlayer({
           </div>
         </div>
       ) : null}
-      <a
-        href={url || "#"}
-        target="_blank"
-        rel="noreferrer"
+      <button
+        type="button"
+        onClick={() => setViewerOpen(true)}
         className="inline-flex text-sm font-semibold text-ember hover:underline"
       >
-        {isPdf ? "Open PDF in a new tab" : isDocument ? "Open document in a new tab" : "Open lesson media"}
-      </a>
+        {isPdf ? "Open PDF" : isDocument ? "Open document" : "Open lesson media"}
+      </button>
+      {viewerOpen && url ? (
+        <MediaLightbox
+          url={url}
+          filename={lesson.title}
+          mimeType={isPdf ? "application/pdf" : isImageDocument ? "image/*" : isDocument ? "application/octet-stream" : "video/*"}
+          onClose={() => setViewerOpen(false)}
+        />
+      ) : null}
       {expiresAt ? (
         <p className="text-xs text-muted-foreground">
           {refreshing
