@@ -100,6 +100,8 @@ jobs:
         run: node --test scripts/test-assistant.mjs
       - name: Active-school role authority tests
         run: node --test scripts/test-role-authority.mjs scripts/test-role-reconcile.mjs
+      - name: Certificate exception tests
+        run: node --test scripts/test-certificate-exceptions.mjs
 
   deploy:
     needs: check

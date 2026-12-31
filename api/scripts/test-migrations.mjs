@@ -26,6 +26,11 @@ test("new SQLite install creates invite_token before unique index", async () => 
       ["idx_school_memberships_uid_school"],
     );
     assert.equal(schoolIndex?.name, "idx_school_memberships_uid_school");
+    const exceptions = await dbGet(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      ["certificate_exceptions"],
+    );
+    assert.equal(exceptions?.name, "certificate_exceptions");
     for (const table of ["assignments", "submissions"]) {
       const columns = await dbAll(`PRAGMA table_info(${table})`);
       assert.ok(columns.some((column) => column.name === "attachments_json"),
