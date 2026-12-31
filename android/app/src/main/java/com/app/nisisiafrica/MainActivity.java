@@ -264,6 +264,17 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
         ft.commitNowAllowingStateLoss();
         currentlyDisplayedFragment = fragmentToShow;
         currentTabId = tabIdForFragment(fragmentToShow);
+        View shown = fragmentToShow.getView();
+        if (shown != null) {
+            shown.setAlpha(0.86f);
+            shown.setTranslationX(shown.getWidth() * 0.04f);
+            shown.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .setDuration(280)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.4f))
+                    .start();
+        }
     }
 
     private Fragment fragmentForTab(int tabId) {
@@ -521,8 +532,14 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
         main.setPadding(insetLeft, 0, insetRight, insetBottom);
     }
 
+    public void openAssistantChat() {
+        if (chatFragment == null) return;
+        selectTab(R.id.chatFragment, true);
+        chatFragment.openAssistantChat();
+    }
+
     /** Called by ChatFragment when entering/leaving a conversation.
-     *  Announcements keep the bottom nav so users can switch tabs. */
+     *  Announcements and the assistant keep the bottom nav so users can switch tabs. */
     public void setChatConversationOpen(boolean open) {
         setChatConversationOpen(open, false);
     }
@@ -632,7 +649,9 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
         String otherId = intent.getStringExtra(EXTRA_OPEN_CHAT_OTHER_ID);
         String otherName = intent.getStringExtra(EXTRA_OPEN_CHAT_OTHER_NAME);
         selectTab(R.id.chatFragment, true);
-        if (TextUtils.isEmpty(otherId)) {
+        if ("nelsen_assistant".equals(chatId)) {
+            chatFragment.openAssistantChat();
+        } else if (TextUtils.isEmpty(otherId)) {
             chatFragment.openNotificationChat(chatId);
         } else {
             chatFragment.openDirectChat(chatId, otherId, otherName);

@@ -12,6 +12,7 @@ import android.widget.ImageView;
 
 import com.app.nisisiafrica.AssistantActivity;
 import com.app.nisisiafrica.Auth.LoginSignUpActivity;
+import com.app.nisisiafrica.MainActivity;
 import com.app.nisisiafrica.IntroActivity;
 import com.app.nisisiafrica.LockScreenActivity;
 import com.app.nisisiafrica.MediaViewerActivity;
@@ -66,8 +67,13 @@ public final class AssistantOverlay {
     }
 
     public static void open(Activity activity) {
-        Intent intent = new Intent(activity, AssistantActivity.class);
-        intent.putExtra(AssistantActivity.EXTRA_SCREEN, activity.getClass().getSimpleName());
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openAssistantChat();
+            return;
+        }
+        Intent intent = new Intent(activity, MainActivity.class);
+        intent.putExtra(MainActivity.EXTRA_OPEN_CHAT_ID, "nelsen_assistant");
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         activity.startActivity(intent);
     }
 
