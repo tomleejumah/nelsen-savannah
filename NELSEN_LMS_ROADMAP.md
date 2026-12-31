@@ -1,5 +1,7 @@
 # Nelsen Savannah — LMS Implementation Roadmap
 
+School management, CBC classroom records, the in-app assistant, and visual dashboards are planned in [`SCHOOL_CBC_ROADMAP.md`](./SCHOOL_CBC_ROADMAP.md). That file is research only until implementation is requested.
+
 ## NEXT-AGENT HANDOFF (read this first)
 
 **Owner preferences:** Arch + neovim + tmux, self-hosted Debian server. Be brief and direct. Deliver work as **sequential `git apply` patch files**, each buildable and testable, with a stated verification command. Do not claim anything Android is working: this environment had **no Android SDK**, so every Android change below is **uncompiled and untested on a device**. API changes are covered by `node --test` scripts and all passed locally.

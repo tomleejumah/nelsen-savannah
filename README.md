@@ -10,7 +10,7 @@ Monorepo for the Nelsen Savannah LMS — same API for web + Android. Schools get
 | `api/` | Node LMS API + Firebase auth |
 | `android/` | Android app (Nisisi / Nelsen) |
 
-Open work lives in [`NELSEN_LMS_ROADMAP.md`](./NELSEN_LMS_ROADMAP.md), [`android/UI_ROADMAP.md`](./android/UI_ROADMAP.md), [`PAYMENTS_ROADMAP.md`](./PAYMENTS_ROADMAP.md), and [`android/KMP_MIGRATION_PLAN.md`](./android/KMP_MIGRATION_PLAN.md). [`LMS_ROADMAP.md`](./LMS_ROADMAP.md) is the older capability map and still lists unfinished chat items. [`IMPLEMENTATION_README_BENCHMARK.md`](./IMPLEMENTATION_README_BENCHMARK.md) separates code that exists from behavior verified on devices.
+Open work lives in [`NELSEN_LMS_ROADMAP.md`](./NELSEN_LMS_ROADMAP.md), [`android/UI_ROADMAP.md`](./android/UI_ROADMAP.md), [`PAYMENTS_ROADMAP.md`](./PAYMENTS_ROADMAP.md), [`android/KMP_MIGRATION_PLAN.md`](./android/KMP_MIGRATION_PLAN.md), and [`SCHOOL_CBC_ROADMAP.md`](./SCHOOL_CBC_ROADMAP.md). [`LMS_ROADMAP.md`](./LMS_ROADMAP.md) is the older capability map and still lists unfinished chat items. [`IMPLEMENTATION_README_BENCHMARK.md`](./IMPLEMENTATION_README_BENCHMARK.md) separates code that exists from behavior verified on devices.
 
 ---
 
