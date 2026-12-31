@@ -23,6 +23,11 @@ const AREAS = [
     blurb: "Invite by email, roster, progress / at-risk.",
   },
   {
+    to: "/school/classes" as const,
+    label: "Classes",
+    blurb: "Grades, streams, parent contacts, daily register.",
+  },
+  {
     to: "/school/finances" as const,
     label: "Billing",
     blurb: "Course payments, refunds, and payouts.",
@@ -54,7 +59,7 @@ function SchoolLayout() {
     <RoleShellPage
       shell="school"
       title="School admin"
-      blurb="Mentors → Courses → Cohorts, plus students, billing, and settings."
+      blurb="Mentors → Courses → Cohorts, plus classes, students, billing, and settings."
     >
       {({ user, me }) => <SchoolHub user={user} me={me} />}
     </RoleShellPage>

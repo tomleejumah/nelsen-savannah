@@ -40,7 +40,7 @@ export const LMS_WORKSPACES: LmsWorkspace[] = [
   {
     shell: "school",
     label: "School",
-    blurb: "Mentors, courses, cohorts, students, billing",
+    blurb: "Mentors, courses, classes, students, billing",
     to: "/school",
   },
   {
@@ -100,7 +100,7 @@ export const LMS_TOOLS: LmsTool[] = [
   {
     id: "dashboard",
     label: "School hub",
-    blurb: "Mentors, courses, cohorts, students, billing",
+    blurb: "Mentors, courses, classes, students, billing",
     to: "/school",
     shells: ["school", "admin"],
   },
@@ -131,6 +131,20 @@ export const LMS_TOOLS: LmsTool[] = [
     blurb: "Invite, roster, CSV, progress, at-risk",
     to: "/school/students",
     shells: ["school", "admin"],
+  },
+  {
+    id: "classes",
+    label: "Classes",
+    blurb: "Grades, learners, parent contacts, daily register",
+    to: "/school/classes",
+    shells: ["school", "admin"],
+  },
+  {
+    id: "teach-classes",
+    label: "Class register",
+    blurb: "Take today's register for your class",
+    to: "/teach/classes",
+    shells: ["mentor"],
   },
   {
     id: "roster-import",

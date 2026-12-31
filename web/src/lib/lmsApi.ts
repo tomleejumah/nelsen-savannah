@@ -1936,3 +1936,245 @@ export async function reserveEventSeat(
   }
   return res.data;
 }
+
+export type SchoolClassDto = {
+  classId: string;
+  schoolId: string;
+  name: string;
+  grade: string;
+  stream: string;
+  classTeacherUid: string;
+  classTeacherName: string;
+  academicYear: string;
+  status: string;
+  learnerCount: number;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type SchoolClassLearnerDto = {
+  uid: string;
+  classId: string;
+  displayName: string;
+  admissionNumber: string;
+  kemisUpi: string;
+  gender: string;
+  dateOfBirth: string;
+  specialNeeds: boolean;
+  status: string;
+  parentName?: string;
+  parentPhone?: string;
+  parentEmail?: string;
+  parentIdNumber?: string;
+};
+
+export type ClassRegisterMarkDto = {
+  uid: string;
+  displayName: string;
+  status: "present" | "late" | "absent" | "excused" | null;
+  markedBy: string;
+  markedAt: number | null;
+};
+
+export type ClassRosterPersonDto = {
+  uid: string;
+  displayName: string;
+  role: string;
+};
+
+export async function fetchSchoolClasses(idToken: string, schoolId: string) {
+  return lmsFetch<{ schoolId: string; canManage: boolean; classes: SchoolClassDto[] }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/classes`,
+    idToken,
+  );
+}
+
+export async function createSchoolClass(
+  idToken: string,
+  schoolId: string,
+  body: {
+    name?: string;
+    grade: string;
+    stream?: string;
+    classTeacherUid?: string;
+    academicYear?: string;
+  },
+) {
+  return lmsFetch<{ class: SchoolClassDto }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/classes`,
+    idToken,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function fetchSchoolClass(
+  idToken: string,
+  schoolId: string,
+  classId: string,
+) {
+  return lmsFetch<{
+    class: SchoolClassDto;
+    canManage: boolean;
+    learners: SchoolClassLearnerDto[];
+  }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/classes/${encodeURIComponent(classId)}`,
+    idToken,
+  );
+}
+
+export async function patchSchoolClass(
+  idToken: string,
+  schoolId: string,
+  classId: string,
+  body: Partial<{
+    name: string;
+    grade: string;
+    stream: string;
+    classTeacherUid: string;
+    academicYear: string;
+    status: "active" | "archived";
+  }>,
+) {
+  return lmsFetch<{ class: SchoolClassDto }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/classes/${encodeURIComponent(classId)}`,
+    idToken,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function addSchoolClassLearner(
+  idToken: string,
+  schoolId: string,
+  classId: string,
+  body: {
+    uid: string;
+    admissionNumber?: string;
+    kemisUpi?: string;
+    gender?: string;
+    dateOfBirth?: string;
+    specialNeeds?: boolean;
+    parentName?: string;
+    parentPhone?: string;
+    parentEmail?: string;
+    parentIdNumber?: string;
+  },
+) {
+  return lmsFetch<{
+    class: SchoolClassDto;
+    canManage: boolean;
+    learners: SchoolClassLearnerDto[];
+  }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/classes/${encodeURIComponent(classId)}/learners`,
+    idToken,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function patchSchoolClassLearner(
+  idToken: string,
+  schoolId: string,
+  classId: string,
+  uid: string,
+  body: Partial<{
+    admissionNumber: string;
+    kemisUpi: string;
+    gender: string;
+    dateOfBirth: string;
+    specialNeeds: boolean;
+    parentName: string;
+    parentPhone: string;
+    parentEmail: string;
+    parentIdNumber: string;
+    status: "active" | "transferred";
+  }>,
+) {
+  return lmsFetch<{
+    class: SchoolClassDto;
+    canManage: boolean;
+    learners: SchoolClassLearnerDto[];
+  }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/classes/${encodeURIComponent(classId)}/learners/${encodeURIComponent(uid)}`,
+    idToken,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function fetchSchoolClassRegister(
+  idToken: string,
+  schoolId: string,
+  classId: string,
+  day: string,
+) {
+  return lmsFetch<{
+    class: SchoolClassDto;
+    day: string;
+    canMark: boolean;
+    marks: ClassRegisterMarkDto[];
+    totals: {
+      present: number;
+      late: number;
+      absent: number;
+      excused: number;
+      unmarked: number;
+    };
+  }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/classes/${encodeURIComponent(classId)}/register?day=${encodeURIComponent(day)}`,
+    idToken,
+  );
+}
+
+export async function putSchoolClassRegister(
+  idToken: string,
+  schoolId: string,
+  classId: string,
+  body: { day: string; marks: { uid: string; status: string }[] },
+) {
+  return lmsFetch<{
+    class: SchoolClassDto;
+    day: string;
+    canMark: boolean;
+    marks: ClassRegisterMarkDto[];
+    totals: {
+      present: number;
+      late: number;
+      absent: number;
+      excused: number;
+      unmarked: number;
+    };
+  }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/classes/${encodeURIComponent(classId)}/register`,
+    idToken,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
+}
+
+export async function fetchClassRosterOptions(idToken: string, schoolId: string) {
+  return lmsFetch<{
+    schoolId: string;
+    mentees: ClassRosterPersonDto[];
+    teachers: ClassRosterPersonDto[];
+  }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/class-roster-options`,
+    idToken,
+  );
+}
