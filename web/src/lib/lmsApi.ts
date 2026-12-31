@@ -974,6 +974,41 @@ export async function fetchMySubmissions(idToken: string, trackId?: string) {
   );
 }
 
+export type CertificateExceptionStudentDto = {
+  uid: string;
+  email: string;
+  displayName: string;
+  score: number | null;
+  completedAssessments: number;
+  passed: boolean;
+  enabled: boolean;
+};
+
+export async function fetchCertificateExceptions(
+  idToken: string,
+  schoolId: string,
+  trackId?: string,
+) {
+  const q = trackId ? `?trackId=${encodeURIComponent(trackId)}` : "";
+  return lmsFetch<{
+    courses: { track_id: string; title: string }[];
+    trackId?: string;
+    students: CertificateExceptionStudentDto[];
+  }>(`/lms/schools/${encodeURIComponent(schoolId)}/certificate-exceptions${q}`, idToken);
+}
+
+export async function setCertificateException(
+  idToken: string,
+  schoolId: string,
+  body: { email: string; trackId: string; enabled: boolean },
+) {
+  return lmsFetch<{ email: string; enabled: boolean; certificateIssued: boolean }>(
+    `/lms/schools/${encodeURIComponent(schoolId)}/certificate-exceptions`,
+    idToken,
+    { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+  );
+}
+
 export async function fetchMyCertificates(idToken: string) {
   return lmsFetch<{ certificates: CertificateDto[] }>(
     "/lms/certificates/me",

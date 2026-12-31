@@ -36,6 +36,7 @@ import { Route as LearningCourseworkRouteImport } from './routes/learning.course
 import { Route as LiveEventIdRouteImport } from './routes/live.$eventId'
 import { Route as ProgramsSlugRouteImport } from './routes/programs.$slug'
 import { Route as SSchoolIdRouteImport } from './routes/s.$schoolId'
+import { Route as SchoolCertificatesRouteImport } from './routes/school.certificates'
 import { Route as SchoolCourseworkRouteImport } from './routes/school.coursework'
 import { Route as SchoolFinancesRouteImport } from './routes/school.finances'
 import { Route as SchoolMentorsRouteImport } from './routes/school.mentors'
@@ -182,6 +183,11 @@ const SSchoolIdRoute = SSchoolIdRouteImport.update({
   path: '/s/$schoolId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SchoolCertificatesRoute = SchoolCertificatesRouteImport.update({
+  id: '/certificates',
+  path: '/certificates',
+  getParentRoute: () => SchoolRoute,
+} as any)
 const SchoolCourseworkRoute = SchoolCourseworkRouteImport.update({
   id: '/coursework',
   path: '/coursework',
@@ -262,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/live/$eventId': typeof LiveEventIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/s/$schoolId': typeof SSchoolIdRoute
+  '/school/certificates': typeof SchoolCertificatesRoute
   '/school/coursework': typeof SchoolCourseworkRoute
   '/school/finances': typeof SchoolFinancesRoute
   '/school/mentors': typeof SchoolMentorsRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByTo {
   '/live/$eventId': typeof LiveEventIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/s/$schoolId': typeof SSchoolIdRoute
+  '/school/certificates': typeof SchoolCertificatesRoute
   '/school/coursework': typeof SchoolCourseworkRoute
   '/school/finances': typeof SchoolFinancesRoute
   '/school/mentors': typeof SchoolMentorsRoute
@@ -341,6 +349,7 @@ export interface FileRoutesById {
   '/live/$eventId': typeof LiveEventIdRoute
   '/programs/$slug': typeof ProgramsSlugRoute
   '/s/$schoolId': typeof SSchoolIdRoute
+  '/school/certificates': typeof SchoolCertificatesRoute
   '/school/coursework': typeof SchoolCourseworkRoute
   '/school/finances': typeof SchoolFinancesRoute
   '/school/mentors': typeof SchoolMentorsRoute
@@ -382,6 +391,7 @@ export interface FileRouteTypes {
     | '/live/$eventId'
     | '/programs/$slug'
     | '/s/$schoolId'
+    | '/school/certificates'
     | '/school/coursework'
     | '/school/finances'
     | '/school/mentors'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/live/$eventId'
     | '/programs/$slug'
     | '/s/$schoolId'
+    | '/school/certificates'
     | '/school/coursework'
     | '/school/finances'
     | '/school/mentors'
@@ -460,6 +471,7 @@ export interface FileRouteTypes {
     | '/live/$eventId'
     | '/programs/$slug'
     | '/s/$schoolId'
+    | '/school/certificates'
     | '/school/coursework'
     | '/school/finances'
     | '/school/mentors'
@@ -692,6 +704,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SSchoolIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/school/certificates': {
+      id: '/school/certificates'
+      path: '/certificates'
+      fullPath: '/school/certificates'
+      preLoaderRoute: typeof SchoolCertificatesRouteImport
+      parentRoute: typeof SchoolRoute
+    }
     '/school/coursework': {
       id: '/school/coursework'
       path: '/coursework'
@@ -806,6 +825,7 @@ const ProgramsRouteWithChildren = ProgramsRoute._addFileChildren(
 )
 
 interface SchoolRouteChildren {
+  SchoolCertificatesRoute: typeof SchoolCertificatesRoute
   SchoolCourseworkRoute: typeof SchoolCourseworkRoute
   SchoolFinancesRoute: typeof SchoolFinancesRoute
   SchoolMentorsRoute: typeof SchoolMentorsRoute
@@ -814,6 +834,7 @@ interface SchoolRouteChildren {
 }
 
 const SchoolRouteChildren: SchoolRouteChildren = {
+  SchoolCertificatesRoute: SchoolCertificatesRoute,
   SchoolCourseworkRoute: SchoolCourseworkRoute,
   SchoolFinancesRoute: SchoolFinancesRoute,
   SchoolMentorsRoute: SchoolMentorsRoute,
