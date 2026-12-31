@@ -16,11 +16,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 class ChatRepository(private val appDatabase: AppDatabase) {
-    companion object {
-        @Volatile private var lastAssistantError: String? = null
-        @JvmStatic fun assistantError(): String? = lastAssistantError
-    }
-
     private val dao = appDatabase.chatMessageDao()
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -107,6 +102,7 @@ class ChatRepository(private val appDatabase: AppDatabase) {
                         "chat",
                     )
                     dao.updateStatus(localId, "sent")
+                    lastAssistantError = null
                     dao.insert(
                         ChatMessageEntity(
                             messageId = "ai_${System.currentTimeMillis()}",
@@ -430,5 +426,7 @@ class ChatRepository(private val appDatabase: AppDatabase) {
     companion object {
         const val DELETED_PLACEHOLDER = "This message was deleted"
         private const val SNIPPET_MAX_CHARS = 120
+        @Volatile private var lastAssistantError: String? = null
+        @JvmStatic fun assistantError(): String? = lastAssistantError
     }
 }
