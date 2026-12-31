@@ -96,6 +96,8 @@ jobs:
         run: node --test scripts/test-live-attendance.mjs
       - name: API security header and CORS tests
         run: node --test scripts/test-security.mjs
+      - name: Assistant model and chat tests
+        run: node --test scripts/test-assistant.mjs
 
   deploy:
     needs: check

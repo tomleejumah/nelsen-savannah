@@ -1,5 +1,11 @@
 import { getMe, getStoreHealth, updateMyProfile, listMyUploadedMaterials, listUploadedMaterials } from "../services/lmsMeService.js";
 import {
+  chatWithAssistant,
+  getAssistantConfig,
+  listAssistantHistory,
+  updateAssistantSettings,
+} from "../services/lmsAssistantService.js";
+import {
   getLessonById,
   getModuleById,
   getTrackById,
@@ -26,6 +32,20 @@ function profileFromReq(req) {
     photoUrl: req.user.photoUrl,
   };
 }
+
+export const getAssistant = handle("[GET /lms/assistant]", async () => getAssistantConfig());
+
+export const getAssistantHistory = handle("[GET /lms/assistant/history]", async (req) =>
+  listAssistantHistory(req.user.uid),
+);
+
+export const postAssistantChat = handle("[POST /lms/assistant/chat]", async (req) =>
+  chatWithAssistant(profileFromReq(req), req.body || {}),
+);
+
+export const patchAssistantSettings = handle("[PATCH /lms/assistant/settings]", async (req) =>
+  updateAssistantSettings(req.user.uid, req.body || {}),
+);
 
 export async function getLmsMe(req, res) {
   try {
