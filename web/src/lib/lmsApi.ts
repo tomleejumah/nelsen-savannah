@@ -374,7 +374,12 @@ async function lmsFetch<T>(
 }
 
 export async function fetchLmsMe(idToken: string) {
-  return lmsFetch<MeDto>("/lms/me", idToken);
+  const envelope = await lmsFetch<MeDto>("/lms/me", idToken);
+  if (envelope.ok && envelope.data?.uid) {
+    const { writeCachedMe } = await import("@/lib/lmsMeCache");
+    writeCachedMe(envelope.data);
+  }
+  return envelope;
 }
 
 export type AssistantConfigDto = {

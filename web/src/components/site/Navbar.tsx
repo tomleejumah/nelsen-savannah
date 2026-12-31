@@ -7,6 +7,7 @@ import { PROGRAMS } from "@/data/site";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { getAuthGeneration, syncAuthGeneration } from "@/lib/lmsAuth";
 import { fetchLmsMe, type MeDto } from "@/lib/lmsApi";
+import { readCachedMe } from "@/lib/lmsMeCache";
 import { workspacesForMe } from "@/lib/lmsCapabilities";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "./BrandMark";
@@ -54,16 +55,19 @@ function useWorkspaceNav() {
         setMe(null);
         return;
       }
+      const cached = readCachedMe(user.uid);
+      if (cached) setMe(cached);
       void (async () => {
         try {
           const token = await user.getIdToken();
           if (gen !== getAuthGeneration()) return;
           const envelope = await fetchLmsMe(token);
           if (gen !== getAuthGeneration()) return;
-          setMe(envelope.ok && envelope.data ? envelope.data : null);
+          if (envelope.ok && envelope.data) setMe(envelope.data);
+          else if (!cached) setMe(null);
         } catch {
           if (gen !== getAuthGeneration()) return;
-          setMe(null);
+          if (!cached) setMe(null);
         }
       })();
     });

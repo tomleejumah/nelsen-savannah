@@ -21,6 +21,11 @@ test("new SQLite install creates invite_token before unique index", async () => 
       ["idx_school_memberships_token"],
     );
     assert.equal(index?.name, "idx_school_memberships_token");
+    const schoolIndex = await dbGet(
+      "SELECT name FROM sqlite_master WHERE type = 'index' AND name = ?",
+      ["idx_school_memberships_uid_school"],
+    );
+    assert.equal(schoolIndex?.name, "idx_school_memberships_uid_school");
     const exceptions = await dbGet(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
       ["certificate_exceptions"],

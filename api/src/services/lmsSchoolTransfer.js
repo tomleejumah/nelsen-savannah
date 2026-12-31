@@ -1,11 +1,16 @@
 import crypto from "node:crypto";
 import { dbAll, dbGet, dbRun, dbTransaction } from "../db/lmsDb.js";
-import { DEFAULT_SCHOOL_ID, ROLES, isSuperAdmin } from "../constants/lmsRoles.js";
+import { DEFAULT_SCHOOL_ID, ROLES, isSuperAdmin, normalizeRole } from "../constants/lmsRoles.js";
 import { redisBumpVersion } from "./lmsRedisCache.js";
 
 /** Administrative transfer: the destination becomes the user's only school. */
 export async function transferUserToSchool({ uid, email, displayName = "", schoolId, role }) {
   const normalizedEmail = String(email || "").trim().toLowerCase();
+  const schoolRole = normalizeRole(role);
+  if (![ROLES.Mentee, ROLES.Mentor, ROLES.SchoolAdmin].includes(schoolRole)) {
+    throw new Error("School role must be Mentee, Mentor, or SchoolAdmin");
+  }
+  role = schoolRole;
   const now = Date.now();
 
   return dbTransaction(async () => {

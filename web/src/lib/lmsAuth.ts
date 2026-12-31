@@ -1,6 +1,7 @@
 import { signOut, type Auth } from "firebase/auth";
 
 import { getFirebaseAuth } from "@/lib/firebase";
+import { clearCachedMe } from "@/lib/lmsMeCache";
 
 /**
  * Sign out and ignore stale /lms/me responses that resolve after logout.
@@ -30,6 +31,7 @@ export function bumpAuthGeneration() {
 
 export async function signOutFully(auth?: Auth) {
   bumpAuthGeneration();
+  clearCachedMe();
   const a = auth ?? getFirebaseAuth();
   await signOut(a);
 }

@@ -232,15 +232,8 @@ export async function setActiveSchool(uid, schoolId) {
     `UPDATE users_mirror SET active_school_id = ?, school_id = ?, updated_at = ? WHERE uid = ?`,
     [sid, sid, now, uid],
   );
-  const membership = await dbGet(
-    `SELECT role, status FROM school_memberships
-     WHERE uid = ? AND school_id = ? AND status = 'active'
-     ORDER BY updated_at DESC LIMIT 1`,
-    [uid, sid],
-  );
-  const activeSchoolRole = effectiveSchoolStaffRole(
-    await loadUserRole(uid), membership,
-  );
+  const { reconcileActiveSchoolRole } = await import("./lmsRoleAuthority.js");
+  const activeSchoolRole = await reconcileActiveSchoolRole(uid);
   return {
     source: getPrimaryEngine(),
     data: {
