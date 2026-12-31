@@ -1578,7 +1578,7 @@ public class ChatFragment extends Fragment {
                     .start();
         });
         if (getActivity() instanceof MainActivity) {
-            // Keep global navigation available in two-pane mode and in the assistant chat.
+            // Keep global navigation available in two-pane mode.
             ((MainActivity) getActivity()).setChatConversationOpen(true, isTwoPane() || keepBottomNav);
         }
         ViewCompat.requestApplyInsets(binding.chatDetailContainer);
