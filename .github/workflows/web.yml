@@ -87,6 +87,9 @@ jobs:
           rm -f /tmp/web-dist.zip
           test -n "$(ls -A "${GITHUB_WORKSPACE}/web-dist")"
 
+      - name: Checkout security headers
+        uses: actions/checkout@v4
+
       - name: Deploy to nginx root
         env:
           WEB_DIR: /var/www/nelsen-savannah
@@ -104,6 +107,13 @@ jobs:
           find "$WEB_DIR" "$WEB_DIR_MIRROR" -type f -exec chmod 644 {} +
           test -f "$WEB_DIR/.well-known/assetlinks.json"
           test -f "$WEB_DIR_MIRROR/.well-known/assetlinks.json"
+          if [ -d /etc/nginx/snippets ] && [ -w /etc/nginx/snippets ]; then
+            install -m 644 "${GITHUB_WORKSPACE}/web/security-headers.conf" /etc/nginx/snippets/nelsen-security-headers.conf
+            nginx -t
+            nginx -s reload
+          else
+            echo "::warning::nginx snippets are not writable; copy web/security-headers.conf into the site server block"
+          fi
 
       - name: Live site smoke (nginx + public)
         run: |
@@ -129,5 +139,12 @@ jobs:
             check "public program" --retry 2 --retry-delay 1 https://nelsen-savannah.co.ke/programs/future-safari
           else
             echo "::warning::public HTTPS failed; nginx-local checks passed"
+          fi
+          headers=$(curl -sSI --max-time 15 -H "Host: nelsen-savannah.co.ke" http://127.0.0.1/ || true)
+          if echo "$headers" | grep -qi 'x-content-type-options: nosniff' \
+            && echo "$headers" | grep -qi 'x-frame-options: DENY'; then
+            echo "security headers present"
+          else
+            echo "::warning::nginx is not sending the security headers yet; include web/security-headers.conf in the site server block"
           fi
           echo "web smoke ok"
