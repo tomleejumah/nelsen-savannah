@@ -5,7 +5,9 @@ This is the single plan for Nelsen Savannah payments.
 | Platform | Payment method | Status |
 | --- | --- | --- |
 | Web | M-Pesa and cards through Paystack or another third-party provider | Implemented with Paystack; needs live setup |
-| Android | Google Play Billing Library only | Planned |
+| Android debug | Paystack hosted checkout | Current behavior. Release builds use the same Paystack checkout until Play Billing ships. |
+| Android Play Store | Google Play Billing | Planned |
+| iOS App Store | Apple In-App Purchase | Planned with the KMP app |
 | API | Shared purchases, entitlements, refunds, and ledger | Existing foundation |
 | Both | Revenue split, premium subscriptions, dashboards | Planned |
 
@@ -49,7 +51,7 @@ Keep the provider adapter so another third-party provider can replace Paystack l
 7. On app launch and resume, query existing purchases and send any unfinished ones to the API to recover interrupted payments.
 8. Process Google Play real-time developer notifications and voided purchases to revoke access after refunds or chargebacks.
 
-Google Play Billing is the only payment method in the Android app for all digital course purchases and subscriptions, including builds distributed outside Google Play. The API must enforce this for Android checkouts. The app must not offer Paystack, direct M-Pesa, or links to pay on the web.
+Play Store builds use Google Play Billing for digital course purchases and subscriptions. Debug builds use Paystack so development does not depend on a Play account. A website APK that was not installed from Play cannot rely on Play Billing; paid checkout on that APK stays on Paystack, or paid courses are sold only from the store build. The API must enforce the store channel. A Play Store or App Store build must not offer Paystack, direct M-Pesa, or a link to pay on the web.
 
 Courses are digital goods, so Play Billing is generally required in Kenya. Recheck the current Play policy before release, including Families rules for under-13s. Learners can still access courses previously purchased on the web through their account.
 
@@ -94,7 +96,8 @@ The API owns course prices, payment records, and access. Card details never pass
 
 When migrating:
 - Keep each existing order linked to its original provider so its verification and refunds continue to work.
-- Switch Android to Google Play Billing before releasing paid course purchases on Google Play.
+- Keep debug Android checkout on Paystack, and switch Play Store builds to Google Play Billing before releasing paid courses on Google Play.
+- iOS store builds use Apple In-App Purchase. See `android/KMP_MIGRATION_PLAN.md`.
 - Keep web checkout on Paystack and enable it with live credentials.
 
 ### Existing Paystack configuration

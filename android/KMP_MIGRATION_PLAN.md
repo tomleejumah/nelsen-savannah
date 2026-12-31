@@ -33,10 +33,11 @@ is no Compose UI, no shared module, and no iOS project.
 | Screens | 37 activities and 7 fragments |
 | Modules | `:app`, `:CustomSnackbarLib`, `:overlapimagelistview` |
 | Backend | LMS API at `https://api.nelsen-savannah.co.ke/` plus Firebase Auth, Realtime Database, Firestore, FCM, and Storage |
-| Published APK | `1.0.774`, version code `1774` |
+| Published APK | `0.1.01`, version code `1775` |
 
-`android/version.properties` still says `1.0.74` / `75`. GitHub Actions overwrites
-the version during a `main` release and does not commit that file.
+`android/version.properties` records the next release name and code. GitHub
+Actions chooses the published version from the live APK and does not commit
+that file back to `main`.
 
 ## Payment rules
 
@@ -84,18 +85,18 @@ Payment files:
 
 ## Version numbers
 
-The last published APK before this change was `1.0.774`, version code `1774`.
-GitHub Actions had been setting the name from the workflow run number, which is
-why the display version passed 700.
+The published APK is `0.1.01`, version code `1775`. Earlier releases used the
+workflow run number, which is why the display version passed 700.
 
-Release builds now read the published APK from
+Release builds read the published APK from
 `https://api.nelsen-savannah.co.ke/lms/app/android` and choose the next version
-with `android/scripts/next_release_version.py`. The display name restarts at
-`0.1.01`. The version code stays above the published code, because installed
-apps compare version codes in
+with `android/scripts/next_release_version.py`. After `0.1.01`, the next
+published name is `0.1.02` and the next version code is `1776`. The version
+code stays above the published code, because installed apps compare version
+codes in
 `android/app/src/main/java/com/app/nisisiafrica/Utils/AppUpdateManager.kt`.
 
-| Field | Next release |
+| Field | Published release |
 | --- | --- |
 | versionName | `0.1.01` |
 | versionCode | `1775` |
@@ -109,8 +110,8 @@ After each `.99`, flip the next number and start the patch at `01`:
 
 `versionCode` increases by 1 on every published release. The local
 `bumpVersion` task uses the same rollover. Pull request builds use the
-committed `version.properties`. The new name appears on devices after this
-change is merged and the Android release workflow publishes the APK.
+committed `version.properties` until the release workflow publishes the next
+APK.
 
 ## Approach
 

@@ -10,21 +10,21 @@ Monorepo for the Nelsen Savannah LMS — same API for web + Android. Schools get
 | `api/` | Node LMS API + Firebase auth |
 | `android/` | Android app (Nisisi / Nelsen) |
 
-Historical capability map (some early tables are superseded): [`LMS_ROADMAP.md`](./LMS_ROADMAP.md). Current implementation and acceptance checklist: [`NELSEN_LMS_ROADMAP.md`](./NELSEN_LMS_ROADMAP.md). The dated [implementation-to-README benchmark](./IMPLEMENTATION_README_BENCHMARK.md) distinguishes committed code from field-verified behavior.
+Open work lives in [`NELSEN_LMS_ROADMAP.md`](./NELSEN_LMS_ROADMAP.md), [`android/UI_ROADMAP.md`](./android/UI_ROADMAP.md), [`PAYMENTS_ROADMAP.md`](./PAYMENTS_ROADMAP.md), and [`android/KMP_MIGRATION_PLAN.md`](./android/KMP_MIGRATION_PLAN.md). [`LMS_ROADMAP.md`](./LMS_ROADMAP.md) is the older capability map and still lists unfinished chat items. [`IMPLEMENTATION_README_BENCHMARK.md`](./IMPLEMENTATION_README_BENCHMARK.md) separates code that exists from behavior verified on devices.
 
 ---
 
 
-## Course group chats and school announcements (feature branch; not deployed)
+## Course group chats and school announcements
 
-Development branch: `feat/course-mentor-groups` — [draft PR #88](https://github.com/tomleejumah/nelsen-savannah/pull/88). **Committed code is not proof of a passing build or working device notifications.**
+This code is on `main`. [PR #88](https://github.com/tomleejumah/nelsen-savannah/pull/88) merged on 2026-11-03. Device notification delivery is still unverified.
 
 - **Course groups:** One Firestore `chatRooms/course_<trackId>` per course, created/opened by an assigned mentor. Its membership comes from active school memberships, assigned mentors and eligible course enrollments; all assigned mentors are group admins. Enrollment, unenrollment, mentor reassignment and school status changes trigger synchronization. The API periodically reconciles existing rooms to recover missed events.
 - **School announcements:** Separate `chatRooms/school_announcements_<schoolId>` per school. `GET /chat/schools/announcements` lists a user's active schools; `POST /chat/school/:schoolId/announcements` creates/opens the room for an authorized active school admin. Membership derives from active school memberships and is reconciled after status changes and periodically. The old global `announcements` room is retained for migration; Android no longer automatically adds users to it.
-- **Notifications:** `POST /chat/message` checks sender membership against the Firestore room and fans out to other members of group/school announcement rooms; direct messages require an authorized receiver. Android sends a notification request after successful text-message submission. The API verifies a matching recent persisted Firestore message and transactionally claims it to prevent duplicate fanout; a retry after a partial failure re-sends only to undelivered recipients (see November 2026 note below; CI/device verification pending). School announcement notifications additionally verify active school membership against the LMS database and exclude suspended recipients; Android treats announcements as broadcasts for unread badges. Chat push taps now target MainActivity, which loads the Firestore room and checks membership before opening it. Push delivery and cold-start navigation have not been verified on devices.
+- **Notifications:** `POST /chat/message` checks sender membership against the Firestore room and fans out to other members of group/school announcement rooms; direct messages require an authorized receiver. Android sends a notification request after successful text-message submission. The API verifies a matching recent persisted Firestore message and transactionally claims it to prevent duplicate fanout; a retry after a partial failure re-sends only to undelivered recipients. The claim test runs in API CI; device delivery is still unverified. School announcement notifications additionally verify active school membership against the LMS database and exclude suspended recipients; Android treats announcements as broadcasts for unread badges. Chat push taps now target MainActivity, which loads the Firestore room and checks membership before opening it. Push delivery and cold-start navigation have not been verified on devices.
 - **Security boundary:** Firestore rules are externally managed; review them for school-scoped access, read/write membership and admin-only announcement publishing. API membership sync is best-effort, and the periodic reconciliation is not an immediate-revocation guarantee.
 - **Android (partial):** School-announcement picker loads active schools; school admins can initialize missing rooms; non-admins have a read-only composer. Device verification is pending.
-- **Outstanding:** Web school announcement UI and publishing; revocation guarantees; message unread-count and push-delivery integration tests; deep links; CI; multi-school acceptance testing. Do not merge or deploy without verification.
+- **Outstanding:** Web school announcement UI and publishing; immediate membership revocation; push-delivery and multi-school device testing. The chat notification claim test runs in API CI.
 
 ## How the system works
 
@@ -155,16 +155,16 @@ Course assignments can carry private PDF, Word, Excel, PowerPoint, text and imag
 
 - Mentors can edit a unit's unlock and closing date/time from the course authoring panel.
 - Individual lessons can override their unit schedule with their own unlock and closing date/time; clearing both dates restores the unit schedule.
-### Public website policies (feature branch)
+### Public website policies
 
-The site-wide footer links to full-page Privacy Policy (`/privacy-policy`), Refund Policy (`/refund-policy`), and Shipping Policy (`/shipping-policy`) routes. They use the shared responsive policy layout and existing contact email. **Policy text is a draft requiring owner/legal review before production publication**; in particular confirm refund eligibility, physical-item fulfillment, privacy practices, and applicable law. Web build and browser navigation are not yet verified.
+The site has Privacy Policy (`/privacy-policy`), Refund Policy (`/refund-policy`), and Shipping Policy (`/shipping-policy`) routes. **Policy text still needs owner/legal review** before it is treated as final, including refund eligibility, physical-item fulfillment, privacy practices, and applicable law.
 
 
 ### Chat integration follow-up (fix/chat-integrations-p0)
 
 - School-announcement listing now quotes the PostgreSQL `schoolId` SQL alias so the Android picker receives the expected JSON field on both PostgreSQL and SQLite.
 - School announcement notification authorization accepts both `SchoolAdmin` and `school_admin` role spellings (case-insensitive).
-- **Still outstanding:** Firestore rule compatibility for AI replies, immediate membership revocation, Android debug/release CI, and web policy route generation/build verification. These changes have not been verified by CI.
+- **Still outstanding:** Firestore rule compatibility for AI replies and immediate membership revocation. Policy routes exist in the web app.
 
 
 ### November 2026 web typography and chat diagnostics
@@ -183,9 +183,9 @@ The site-wide footer links to full-page Privacy Policy (`/privacy-policy`), Refu
 
 - Chat creation Logcat on 2026-11-04 confirms Firestore `PERMISSION_DENIED` during the initial `chatRooms/{id}` document get, **before create**. Check deployed Firestore rules for `get` on nonexistent direct rooms; do not attribute this error to billing without additional evidence. No chat/announcement rules changed in this PR.
 
-## Android UI redesign (in progress)
+## Android UI redesign
 
-Reference-driven native XML redesign is underway on `feat/android-home-reference-redesign` ([draft PR #96](https://github.com/tomleejumah/nelsen-savannah/pull/96)). The first Home pass updates the event and enrolled-course item layouts and places the existing Our Schools entry before Upcoming Events. Existing adapter view IDs and app behavior are retained. The populated school-logo rail shown in the design reference is not implemented yet; it needs a real school data source rather than static sample cards. Chat, Community and Book a Mentor remain subsequent screen-by-screen work. Build and device visual QA are still pending.
+[PR #96](https://github.com/tomleejumah/nelsen-savannah/pull/96) merged the Home and Chat redesign. The populated school-logo rail from the design reference is still not implemented; it needs a real school data source. Community and Book a Mentor visual follow-up, plus device QA, remain open.
 
 ### Chat inbox redesign
 - Reworked the Chat inbox in phone and tablet XML layouts to match the supplied reference: title/actions, expandable search, All/Direct/Groups filters, and cleaner conversation rows.
@@ -213,12 +213,13 @@ Mentors assigned to a course can update each module/unit's unlock and close date
 - Certificates are issued by `maybeIssueCertificate` when the average of all assessments reaches `PASS_THRESHOLD` (80). The issue date is the first-issue time; the certificate ID is derived from `uid:trackId:issuedAt`.
 
 ### Chat notification retry and Android copy (November 2026)
-- `POST /chat/message` now tracks per-message delivery state in `chatNotificationClaims` (`processing` / `partial` / `complete` / `failed`, `deliveredTo`, `attempts`, short lease). A retry after a partial fanout failure re-sends only to recipients not yet delivered, respects suspensions recomputed at retry time, and gives up after 5 attempts. Response includes `retryable: true` when some recipients failed. Retry still requires the original message to be within the 2-minute recent-message window. Covered by `api/scripts/test-chat-notification-claim.mjs` (not yet run in CI on this branch).
+- `POST /chat/message` tracks per-message delivery state in `chatNotificationClaims` (`processing` / `partial` / `complete` / `failed`, `deliveredTo`, `attempts`, short lease). A retry after a partial fanout failure re-sends only to recipients not yet delivered, respects suspensions recomputed at retry time, and gives up after 5 attempts. Response includes `retryable: true` when some recipients failed. Retry still requires the original message to be within the 2-minute recent-message window. Covered by `api/scripts/test-chat-notification-claim.mjs` in API CI.
 - Android chat: never-messaged direct chats are hidden, the new-chat picker is searchable, and sending while offline shows a toast instead of failing silently. Not compiled or device-tested.
 - Android: chat filters moved into one menu; Edit Profile shows a saving state. Not compiled or device-tested.
 - `GET /lms/me/school-directory?q=&schoolId=&limit=` lists ACTIVE members (uid, name, avatar, canonical role, schoolId; no emails) of schools where the caller is also an ACTIVE member, for chat pickers (R2-3). Covered by `api/scripts/test-school-directory.mjs`. `firestore.rules.draft` is an unreviewed, undeployed draft matching the rules described above; diff against live rules before use.
 - Android user-facing "Groups" is now "Community"; "Book now" is "Book mentor"; Settings logout row has an icon; Home greets by first name; the Groups chat filter/search now shows the group name (new `Chatroom.listTitle()`, shared by the list, search and filter adapters) instead of the sender's name. Not compiled or device-tested.
 
-### Status and where to continue (November 24, 2026)
-- Five incremental patches were produced this session (chat notification retry, chat list/title fixes, school directory API, hide-empty-chats + picker search + offline guard, filter menu + saving state). API tests pass locally; **Android changes are uncompiled and unverified on a device** — run `./gradlew assembleDebug` before anything else.
-- The ordered work queue (unread badge, header layout, Telegram-style attachment sheet, reactions, read ticks, school-directory picker), the pending audit (live streaming, web parity, performance, role matrix) and the README/roadmap consolidation plan are in **NELSEN_LMS_ROADMAP.md → "NEXT-AGENT HANDOFF"**.
+### Where to continue
+- The chat unread badge and the chat attachment sheet are in the Android app. Device QA is still needed.
+- Still open: chat header layout, message reactions, read ticks, and the school-directory chat picker. The API directory endpoint exists; the Android picker still loads mentors from Firebase.
+- The pending audit for live streaming, web parity, performance, and the role matrix is in **NELSEN_LMS_ROADMAP.md**.

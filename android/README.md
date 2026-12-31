@@ -58,7 +58,24 @@ B, unknown/offline roles, and verified platform SuperAdmin. Android release CI
 builds the APK, but **does not** replace a physical-device test.
 
 The Android and iOS migration plan is in
-[KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md).
+[KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md). Remaining Android UI work is in
+[UI_ROADMAP.md](UI_ROADMAP.md).
+
+User-facing labels can differ from internal names. Keep the internal names:
+
+| UI label | Internal name |
+| --- | --- |
+| Community | `CommunitiesFragment` |
+| Chat | `ChatFragment` |
+| Mentors | Firebase `mentors/` |
+| Courses | LMS `tracks` |
+| Profile | `ProfileFragment` |
+
+Do not rename Firebase or API field keys just to match a label. Do not restore
+bottom-nav scroll hiding.
+
+Release versions start at `0.1.01` and roll the next number after `.99`. The
+version code only increases. See `scripts/next_release_version.py`.
 
 Check [the current implementation roadmap](../NELSEN_LMS_ROADMAP.md) for
 phone/tablet layouts, deep links, offline state, audio/video, permission and

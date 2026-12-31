@@ -1,7 +1,9 @@
 # Nelsen Savannah LMS API
 
 
-## Course chats and school announcements (draft PR #88)
+## Course chats and school announcements
+
+These endpoints are on `main`. [PR #88](https://github.com/tomleejumah/nelsen-savannah/pull/88) merged on 2026-11-03.
 
 Authenticated endpoints (Firebase bearer token):
 
@@ -13,7 +15,7 @@ Authenticated endpoints (Firebase bearer token):
 
 School status changes synchronize existing course and school announcement rooms. An API startup/15-minute reconciliation retries missed updates; set `COURSE_CHAT_RECONCILE=0` to disable. On multi-instance deployments, run reconciliation on one instance. It does not guarantee immediate revocation after Firestore outages. Firestore rules are managed separately and must enforce membership and school-announcement publishing permissions.
 
-**Not yet verified:** FCM delivery/tap navigation, web/Android announcement publishing, multi-school isolation, CI and end-to-end tests. The old global `announcements` room is retained for migration; Android no longer auto-adds users to it.
+**Not yet verified:** FCM delivery and tap navigation, web announcement publishing, and multi-school device isolation. Web has no school-announcement screen yet. The old global `announcements` room is retained for migration; Android no longer auto-adds users to it.
 
 ## Running
 
