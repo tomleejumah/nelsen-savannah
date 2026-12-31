@@ -284,8 +284,12 @@ public class MentorBoardActivity extends AppCompatActivity {
                                     Toast.makeText(MentorBoardActivity.this, "Document unavailable", Toast.LENGTH_SHORT).show();
                                     return;
                                 }
-                                try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(body.data.url))); }
-                                catch (Exception error) { Toast.makeText(MentorBoardActivity.this, "Install a PDF or Office viewer", Toast.LENGTH_LONG).show(); }
+                                com.app.nisisiafrica.Utils.InAppMedia.open(
+                                        MentorBoardActivity.this,
+                                        body.data.url,
+                                        null,
+                                        body.data.mimeType,
+                                        null);
                             }
                             @Override public void onFailure(Call<LmsModels.MediaPlaybackEnvelope> call, Throwable error) {
                                 Toast.makeText(MentorBoardActivity.this, "Could not load document", Toast.LENGTH_SHORT).show();

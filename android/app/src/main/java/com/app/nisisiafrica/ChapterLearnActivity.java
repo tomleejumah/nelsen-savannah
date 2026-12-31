@@ -562,20 +562,13 @@ public class ChapterLearnActivity extends AppCompatActivity {
         if (TextUtils.isEmpty(url)) { showMediaLoadError(); return; }
         hidePlayers();
         tvPlayerPlaceholder.setVisibility(View.VISIBLE);
-        tvPlayerPlaceholder.setText("Opening document in a viewer…");
+        tvPlayerPlaceholder.setText("Opening document…");
         String type = mimeType;
         if (TextUtils.isEmpty(type)) {
             String extension = android.webkit.MimeTypeMap.getFileExtensionFromUrl(url);
             type = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
         }
-        try {
-            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_VIEW);
-            intent.setDataAndType(android.net.Uri.parse(url), TextUtils.isEmpty(type) ? "*/*" : type);
-            startActivity(android.content.Intent.createChooser(intent, "Open document"));
-        } catch (Exception error) {
-            try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))); }
-            catch (Exception ignored) { showMediaLoadError(); }
-        }
+        com.app.nisisiafrica.Utils.InAppMedia.open(this, url, null, type, null);
     }
 
     private static boolean isPdfLesson(LmsModels.LessonDto lesson, String url) {

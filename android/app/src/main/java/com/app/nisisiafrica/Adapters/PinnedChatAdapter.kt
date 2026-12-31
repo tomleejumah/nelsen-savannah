@@ -43,7 +43,7 @@ class PinnedChatAdapter(
                 tvLastMsg.text = chatroom.lastMessage.ifBlank {
                     itemView.context.getString(R.string.chat_virtual_help)
                 }
-                Glide.with(tvAvatar.context).load(R.drawable.nelsen_icon).into(tvAvatar)
+                Glide.with(tvAvatar.context).load(R.drawable.ic_ai_assistant).into(tvAvatar)
                 tvUnread.visibility = View.GONE
             } else if (chatroom.chatroomId == "announcements" || chatroom.type == "system") {
                 itemView.visibility = View.VISIBLE

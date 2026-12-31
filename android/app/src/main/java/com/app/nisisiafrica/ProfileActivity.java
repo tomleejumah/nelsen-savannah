@@ -478,7 +478,13 @@ public class ProfileActivity extends AppCompatActivity implements FirebaseCallba
         rvMediaGrid.setLayoutManager(gridLayoutManager);
 
         // Open full preview
-        mediaAdapter = new MediaGridAdapter(this, this::showMediaPreview);
+        mediaAdapter = new MediaGridAdapter(this, (media, position) ->
+                com.app.nisisiafrica.Utils.InAppMedia.open(
+                        this,
+                        media.getMediaUrl(),
+                        media.getFileType(),
+                        null,
+                        media.getFileName()));
         rvMediaGrid.setAdapter(mediaAdapter);
 
         // Mentor materials are sourced from the LMS media registry. Legacy

@@ -289,25 +289,6 @@
             android:layout_height="1dp" />
 
         <androidx.cardview.widget.CardView
-            android:id="@+id/assistantFab"
-            android:layout_width="54dp"
-            android:layout_height="54dp"
-            android:layout_marginEnd="10dp"
-            android:clickable="true"
-            android:contentDescription="@string/chat_ai_assistant"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/maroon_700"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="0dp">
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
-                android:src="@drawable/nelsen_icon" />
-        </androidx.cardview.widget.CardView>
-
-        <androidx.cardview.widget.CardView
             android:id="@+id/fabCard"
             android:layout_width="54dp"
             android:layout_height="54dp"

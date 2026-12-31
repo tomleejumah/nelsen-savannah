@@ -1168,12 +1168,12 @@ public class AllCoursesActivity extends AppCompatActivity {
                                     Toast.makeText(AllCoursesActivity.this, "Document unavailable", Toast.LENGTH_SHORT).show();
                                     return;
                                 }
-                                try {
-                                    Intent view = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(body.data.url));
-                                    startActivity(view);
-                                } catch (Exception error) {
-                                    Toast.makeText(AllCoursesActivity.this, "Install a PDF or Office viewer to open this file", Toast.LENGTH_LONG).show();
-                                }
+                                com.app.nisisiafrica.Utils.InAppMedia.open(
+                                        AllCoursesActivity.this,
+                                        body.data.url,
+                                        null,
+                                        body.data.mimeType,
+                                        null);
                             }
                             @Override public void onFailure(Call<LmsModels.MediaPlaybackEnvelope> call, Throwable error) {
                                 Toast.makeText(AllCoursesActivity.this, "Could not load document", Toast.LENGTH_SHORT).show();

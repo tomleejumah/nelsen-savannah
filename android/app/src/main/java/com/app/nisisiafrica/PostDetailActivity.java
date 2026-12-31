@@ -194,8 +194,11 @@ public class PostDetailActivity extends AppCompatActivity {
                 ivPostImage.setVisibility(View.VISIBLE);
                 Glide.with(this).load(p.getImageUrl())
                         .placeholder(R.drawable.ic_image_placeholder).into(ivPostImage);
+                ivPostImage.setOnClickListener(v ->
+                        com.app.nisisiafrica.Utils.InAppMedia.open(this, p.getImageUrl(), "image"));
             } else {
                 ivPostImage.setVisibility(View.GONE);
+                ivPostImage.setOnClickListener(null);
             }
         });
 

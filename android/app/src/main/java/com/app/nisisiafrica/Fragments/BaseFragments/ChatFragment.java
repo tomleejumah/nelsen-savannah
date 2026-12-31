@@ -936,7 +936,7 @@ public class ChatFragment extends Fragment {
             case "ai":
                 binding.tvChatName.setText(R.string.chat_ai_assistant);
                 binding.tvChatRole.setText(R.string.chat_virtual_help);
-                Glide.with(this).load(R.drawable.cyborg).circleCrop().into(binding.tvHeaderAvatar);
+                Glide.with(this).load(R.drawable.ic_ai_assistant).circleCrop().into(binding.tvHeaderAvatar);
                 userData = null;
                 selectedOtherUserId = null;
                 break;
