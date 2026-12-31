@@ -57,6 +57,9 @@ The role-policy unit tests cover SchoolAdmin at school A versus Mentee at school
 B, unknown/offline roles, and verified platform SuperAdmin. Android release CI
 builds the APK, but **does not** replace a physical-device test.
 
+The Android and iOS migration plan is in
+[KMP_MIGRATION_PLAN.md](KMP_MIGRATION_PLAN.md).
+
 Check [the current implementation roadmap](../NELSEN_LMS_ROADMAP.md) for
 phone/tablet layouts, deep links, offline state, audio/video, permission and
 notification acceptance cases. The
