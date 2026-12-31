@@ -102,6 +102,7 @@ class ChatRepository(private val appDatabase: AppDatabase) {
                         "chat",
                     )
                     dao.updateStatus(localId, "sent")
+                    lastAssistantError = null
                     dao.insert(
                         ChatMessageEntity(
                             messageId = "ai_${System.currentTimeMillis()}",
@@ -116,6 +117,7 @@ class ChatRepository(private val appDatabase: AppDatabase) {
                     onComplete(true)
                 } catch (error: Exception) {
                     dao.updateStatus(localId, "failed")
+                    lastAssistantError = error.message
                     Log.e("Assistant", "chat failed", error)
                     onComplete(false)
                 }
@@ -424,5 +426,7 @@ class ChatRepository(private val appDatabase: AppDatabase) {
     companion object {
         const val DELETED_PLACEHOLDER = "This message was deleted"
         private const val SNIPPET_MAX_CHARS = 120
+        @Volatile private var lastAssistantError: String? = null
+        @JvmStatic fun assistantError(): String? = lastAssistantError
     }
 }
