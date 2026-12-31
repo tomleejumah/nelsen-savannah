@@ -86,6 +86,8 @@ jobs:
         run: node --test scripts/test-sqlite-multiprocess.mjs
       - name: School directory scope tests
         run: node --test scripts/test-school-directory.mjs
+      - name: Whole-shilling KES price tests
+        run: node --test scripts/test-kes-price.mjs
       - name: Chat notification claim/retry tests
         run: node --test scripts/test-chat-notification-claim.mjs
       - name: Live chat duplicate and cooldown tests

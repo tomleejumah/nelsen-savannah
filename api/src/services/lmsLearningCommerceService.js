@@ -279,6 +279,11 @@ export async function setTrackPricing(actorUid, schoolId, trackId, body = {}) {
     throw err;
   }
   const currency = String(body.currency || "USD").trim().toUpperCase();
+  if (currency === "KES" && amountMinor % 100 !== 0) {
+    const err = new Error("KES prices must be whole shillings");
+    err.status = 400;
+    throw err;
+  }
   const now = Date.now();
   const existing = await dbGet(
     "SELECT track_id FROM track_pricing WHERE track_id = ?",
