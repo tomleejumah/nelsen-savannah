@@ -128,7 +128,7 @@ and Android CI pass.
 - Postgres on VPS + migration from SQLite
 - Verify deployment and HTTP smoke on `api.nelsen-savannah.co.ke` (including a clean school/role/login boundary)
 - Quiz question bank CRUD (beyond score via progress)
-- Certificate PDF generation and `GET /lms/certificates/verify/:uid/:trackId` exist. Learners open certificates at `/learning/certificates`. Device and print QA remain.
+- Certificate PDF generation and `GET /lms/certificates/verify/:uid/:trackId` exist. Learners open certificates at `/learning/certificates`. A school admin can allow a named student to download a certificate even below the pass mark. Device and print QA remain.
 
 ## Active-school permissions and legacy role reconciliation
 
