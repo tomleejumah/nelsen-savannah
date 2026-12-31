@@ -36,6 +36,7 @@ public final class Roles {
 
     private static final String SCHOOL_ROLE_KEY = "LMS_ACTIVE_SCHOOL_ROLE_";
     private static final String PLATFORM_ROLE_KEY = "LMS_VERIFIED_PLATFORM_ROLE_";
+    private static final String SCHOOL_ID_KEY = "LMS_ACTIVE_SCHOOL_ID_";
 
     /**
      * Treat only /lms/me verified roles for this Firebase UID as staff.
@@ -53,10 +54,22 @@ public final class Roles {
 
     /** Apply a complete API /lms/me result only after verifying its UID. */
     public static void storeVerifiedRoles(String uid, String globalRole, String activeSchoolRole) {
+        storeVerifiedRoles(uid, globalRole, activeSchoolRole, null);
+    }
+
+    public static void storeVerifiedRoles(
+            String uid, String globalRole, String activeSchoolRole, String schoolId) {
         if (uid == null || uid.isBlank()) return;
         String platform = isSuperAdmin(globalRole) ? SUPER_ADMIN : MENTEE;
         Util.saveState(PLATFORM_ROLE_KEY + uid, platform);
         storeActiveSchoolRole(uid, activeSchoolRole);
+        if (schoolId != null) Util.saveState(SCHOOL_ID_KEY + uid, schoolId);
+    }
+
+    public static String cachedSchoolId(String uid) {
+        if (uid == null || uid.isBlank()) return "";
+        String schoolId = Util.getState(SCHOOL_ID_KEY + uid, "");
+        return schoolId == null ? "" : schoolId;
     }
 
     /** School role cache is temporary UI state, never a cross-school grant. */

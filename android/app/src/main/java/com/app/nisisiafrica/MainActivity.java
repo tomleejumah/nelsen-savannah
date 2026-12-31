@@ -788,9 +788,8 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
         FirebaseUser current = FirebaseAuth.getInstance().getCurrentUser();
         if (current == null) return;
         final String verifiedUid = current.getUid();
-        // Until we know the currently selected school's role, show mentee
-        // controls. A previous account or school must never inherit a staff FAB.
-        Roles.invalidateVerifiedRoles(verifiedUid);
+        // Keep the last verified role for this account while /lms/me refreshes.
+        // A different account still starts from Mentee because the cache is UID-scoped.
         if (fragmentManager != null) syncChromeToVisibleFragment();
         current.getIdToken(false).addOnSuccessListener(token ->
                 ApiClient.getLmsService().me("Bearer " + token.getToken())
@@ -806,18 +805,26 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
                                 if (!response.isSuccessful() || body == null || !body.ok || body.data == null) return;
                                 Object payloadUid = body.data.get("uid");
                                 if (!(payloadUid instanceof String) || !verifiedUid.equals(payloadUid)) return;
-                                Object global = body.data.get("role");
+                                Object global = body.data.get("globalRole");
+                                if (!(global instanceof String)) global = body.data.get("role");
                                 Object school = body.data.get("activeSchoolRole");
+                                Object schoolId = body.data.get("activeSchoolId");
                                 if (global instanceof String && school instanceof String) {
-                                    Roles.storeVerifiedRoles(verifiedUid, (String) global, (String) school);
+                                    Roles.storeVerifiedRoles(
+                                            verifiedUid,
+                                            (String) global,
+                                            (String) school,
+                                            schoolId instanceof String ? (String) schoolId : "");
+                                    userRole = Roles.current();
+                                    Util.saveState(Constants.USER_ROLE, userRole);
                                     if (fragmentManager != null) syncChromeToVisibleFragment();
                                 }
                             }
                             @Override
                             public void onFailure(
                                     retrofit2.Call<LmsModels.MeEnvelope> call, Throwable error) {
-                                // Stay in mentee UI until revalidated; the API
-                                // always gates any actual staff operation.
+                                // Keep the last verified role for this UID and school.
+                                // The API still gates any actual staff operation.
                             }
                         }));
     }
@@ -1037,8 +1044,7 @@ public class MainActivity extends AppCompatActivity implements HomeFragment.onSc
                 .setRequiresBatteryNotLow(false)
                 .build();
 
-        boolean isMentor = Roles.actsAsMentor(userRole)
-                || Roles.actsAsMentor(Util.getState(Constants.USER_ROLE, "Mentee"));
+        boolean isMentor = Roles.actsAsMentor(Roles.current());
 
         PeriodicWorkRequest periodicWorkRequest = new PeriodicWorkRequest.Builder(
                 EventReminderWorker.class,

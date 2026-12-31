@@ -8,6 +8,11 @@
  *
  * Non-interactive:
  *   node scripts/lms-promote-mentors.mjs "a@x.com, b@y.com" Mentor
+ *   node scripts/lms-promote-mentors.mjs "a@x.com" Mentor school-id
+ *
+ * School roles update that school's active membership only. Other schools stay
+ * unchanged. SuperAdmin is a platform role and does not rewrite memberships.
+ * Omit the school to use each person's active school.
  */
 import "dotenv/config";
 import readline from "node:readline/promises";
@@ -15,7 +20,8 @@ import { stdin as input, stdout as output } from "node:process";
 import admin from "../src/config/firebase.js";
 import { ROLES, normalizeRole } from "../src/constants/lmsRoles.js";
 import { initLmsDb } from "../src/db/lmsDb.js";
-import { setUserRole, upsertUserFromToken } from "../src/services/lmsMeService.js";
+import { upsertUserFromToken } from "../src/services/lmsMeService.js";
+import { applySchoolRoleChange } from "../src/services/lmsRoleAuthority.js";
 
 const ALLOWED = Object.values(ROLES).filter((r) => r !== "Admin");
 
@@ -34,6 +40,7 @@ async function promptInputs() {
     return {
       emails: parseEmails(argvEmails),
       role: normalizeRole(argvRole || "Mentor"),
+      schoolId: String(process.argv[4] || "").trim() || null,
     };
   }
 
@@ -45,6 +52,9 @@ async function promptInputs() {
     const roleLine = await rl.question(
       `Role [${ALLOWED.join(" | ")}] (default Mentor):\n> `,
     );
+    const schoolLine = await rl.question(
+      "School id (blank uses each person's active school):\n> ",
+    );
     const roleRaw = roleLine.trim() || "Mentor";
     if (roleRaw && !ALLOWED.map((r) => r.toLowerCase()).includes(roleRaw.toLowerCase()) && roleRaw.toLowerCase() !== "admin") {
       console.error(`Unknown role "${roleRaw}". Use one of: ${ALLOWED.join(", ")}`);
@@ -53,20 +63,23 @@ async function promptInputs() {
     return {
       emails: parseEmails(emailLine),
       role: normalizeRole(roleRaw),
+      schoolId: schoolLine.trim() || null,
     };
   } finally {
     rl.close();
   }
 }
 
-const { emails, role } = await promptInputs();
+const { emails, role, schoolId } = await promptInputs();
 
 if (!emails.length) {
   console.error("No valid emails provided.");
   process.exit(1);
 }
 
-console.log(`\nUpgrading ${emails.length} user(s) → ${role}\n`);
+console.log(
+  `\nUpgrading ${emails.length} user(s) → ${role}${schoolId ? ` at ${schoolId}` : " at the active school"}\n`,
+);
 await initLmsDb();
 
 let failed = 0;
@@ -80,11 +93,9 @@ for (const email of emails) {
       displayName: user.displayName || "",
       photoUrl: user.photoURL || "",
     });
-    // setUserRole also reconciles legacy /users/{uid} and role-specific
-    // /mentors/{uid}, so Android and web resolve the same upgraded identity.
-    await setUserRole(user.uid, role);
+    const changed = await applySchoolRoleChange(user.uid, role, schoolId);
     console.log(
-      `OK  ${email} → ${role} (${user.uid}) providers=${providers.join(",") || "none"}`,
+      `OK  ${email} → ${changed.schoolRole || changed.platformRole} (${user.uid}) school=${changed.schoolId || "platform"} active=${changed.activeSchoolRole} providers=${providers.join(",") || "none"}`,
     );
   } catch (e) {
     failed++;

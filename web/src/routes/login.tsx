@@ -15,6 +15,7 @@ import { facebookProvider, getFirebaseAuth, googleProvider } from "@/lib/firebas
 import { getAuthGeneration, syncAuthGeneration, signOutFully } from "@/lib/lmsAuth";
 import { workspacesForMe } from "@/lib/lmsCapabilities";
 import { fetchLmsMe, type MeDto } from "@/lib/lmsApi";
+import { readCachedMe } from "@/lib/lmsMeCache";
 import { shellFromMe, shellHomePath } from "@/lib/lmsRoles";
 
 export const Route = createFileRoute("/login")({
@@ -78,13 +79,25 @@ function LoginPage() {
   const loadMe = useCallback(async (u: User, gen: number) => {
     setBusy(true);
     setError(null);
+    const cached = readCachedMe(u.uid);
+    if (cached) setMe(cached);
     try {
-      const token = await u.getIdToken();
+      const token = await Promise.race([
+        u.getIdToken(),
+        new Promise<string>((_, reject) => {
+          window.setTimeout(() => reject(new Error("Sign-in timed out. Try again.")), 12000);
+        }),
+      ]);
       if (gen !== getAuthGeneration()) return;
-      const envelope = await fetchLmsMe(token);
+      const envelope = await Promise.race([
+        fetchLmsMe(token),
+        new Promise<never>((_, reject) => {
+          window.setTimeout(() => reject(new Error("Profile load timed out. Try again.")), 12000);
+        }),
+      ]);
       if (gen !== getAuthGeneration()) return;
       if (!envelope.ok || !envelope.data) {
-        setMe(null);
+        if (!cached) setMe(null);
         setError(envelope.error || "Could not load your profile");
         return;
       }
@@ -92,7 +105,7 @@ function LoginPage() {
     } catch (err) {
       if (gen !== getAuthGeneration()) return;
       setError(err instanceof Error ? err.message : "Network error");
-      setMe(null);
+      if (!cached) setMe(null);
     } finally {
       if (gen === getAuthGeneration()) setBusy(false);
     }
