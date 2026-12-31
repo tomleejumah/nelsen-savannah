@@ -160,7 +160,12 @@ export function CohortIntakesPanel({
               void (async () => {
                 setMaterialsMsg(null);
                 const token = await user.getIdToken();
-                const cents = Math.round(Number(priceAmount || 0) * 100);
+                const amount = Number(priceAmount || 0);
+                if (!Number.isInteger(amount) || amount < 0) {
+                  setMaterialsMsg("Enter a whole KES amount.");
+                  return;
+                }
+                const cents = amount * 100;
                 const result = await setTrackPricing(
                   token,
                   schoolId,
@@ -187,8 +192,8 @@ export function CohortIntakesPanel({
               <input
                 value={priceAmount}
                 onChange={(e) => setPriceAmount(e.target.value)}
-                inputMode="decimal"
-                placeholder="KES amount (0 = free)"
+                inputMode="numeric"
+                placeholder="Whole KES amount (0 = free)"
                 className="w-40 rounded-xl border border-border bg-background px-3 py-2 text-sm"
               />
               <button
